@@ -10,6 +10,10 @@
       "type": "string",
       "title": "Telefone/WhatsApp"
     },
+    "paciente_id": {
+      "type": "string",
+      "title": "ID do paciente"
+    },
     "tipo_consulta": {
       "type": "string",
       "title": "Tipo de consulta"
@@ -23,6 +27,10 @@
       "type": "string",
       "title": "Hor\u00e1rio"
     },
+    "duracao_minutos": {
+      "type": "number",
+      "title": "Dura\u00e7\u00e3o (minutos)"
+    },
     "modalidade": {
       "type": "string",
       "enum": [
@@ -34,18 +42,35 @@
     "status": {
       "type": "string",
       "enum": [
-        "pre_agendado",
-        "confirmado",
+        "aguardando_pagamento",
         "pago",
-        "cancelado",
-        "concluido"
+        "confirmada",
+        "cancelada",
+        "concluida"
       ],
-      "default": "pre_agendado",
+      "default": "aguardando_pagamento",
       "title": "Status"
     },
-    "link_consulta": {
+    "valor": {
+      "type": "number",
+      "title": "Valor (R$)"
+    },
+    "pagamento_link": {
       "type": "string",
-      "title": "Link da consulta online"
+      "title": "Link de pagamento"
+    },
+    "pagamento_manual": {
+      "type": "boolean",
+      "default": false,
+      "title": "Pagamento manual registrado"
+    },
+    "meet_link": {
+      "type": "string",
+      "title": "Link da consulta online (Meet)"
+    },
+    "nutricionista_nome": {
+      "type": "string",
+      "title": "Nutricionista"
     },
     "observacoes": {
       "type": "string",

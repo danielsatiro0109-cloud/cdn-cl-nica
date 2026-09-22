@@ -1,0 +1,45 @@
+{
+  "name": "Paciente",
+  "type": "object",
+  "properties": {
+    "nome_completo": {
+      "type": "string",
+      "title": "Nome completo"
+    },
+    "telefone": {
+      "type": "string",
+      "title": "Telefone/WhatsApp"
+    },
+    "email": {
+      "type": "string",
+      "title": "E-mail"
+    },
+    "data_nascimento": {
+      "type": "string",
+      "format": "date",
+      "title": "Data de nascimento"
+    },
+    "objetivo": {
+      "type": "string",
+      "enum": [
+        "emagrecimento",
+        "ganho_massa",
+        "saude_clinica",
+        "esportivo"
+      ],
+      "title": "Objetivo"
+    },
+    "observacoes": {
+      "type": "string",
+      "title": "Observa\u00e7\u00f5es"
+    },
+    "historico": {
+      "type": "string",
+      "title": "Hist\u00f3rico relevante"
+    }
+  },
+  "required": [
+    "nome_completo",
+    "telefone"
+  ]
+}
