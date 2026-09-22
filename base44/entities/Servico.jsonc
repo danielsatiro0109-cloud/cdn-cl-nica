@@ -1,0 +1,40 @@
+{
+  "name": "Servico",
+  "type": "object",
+  "properties": {
+    "nome": {
+      "type": "string",
+      "title": "Nome do servi\u00e7o"
+    },
+    "descricao": {
+      "type": "string",
+      "title": "Descri\u00e7\u00e3o"
+    },
+    "duracao_minutos": {
+      "type": "number",
+      "title": "Dura\u00e7\u00e3o (minutos)"
+    },
+    "valor": {
+      "type": "number",
+      "title": "Valor (R$)"
+    },
+    "modalidade": {
+      "type": "string",
+      "enum": [
+        "presencial",
+        "online",
+        "ambos"
+      ],
+      "default": "ambos",
+      "title": "Modalidade"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true,
+      "title": "Ativo"
+    }
+  },
+  "required": [
+    "nome"
+  ]
+}

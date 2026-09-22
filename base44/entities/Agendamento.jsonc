@@ -1,0 +1,60 @@
+{
+  "name": "Agendamento",
+  "type": "object",
+  "properties": {
+    "paciente_nome": {
+      "type": "string",
+      "title": "Nome do paciente"
+    },
+    "paciente_telefone": {
+      "type": "string",
+      "title": "Telefone/WhatsApp"
+    },
+    "tipo_consulta": {
+      "type": "string",
+      "title": "Tipo de consulta"
+    },
+    "data": {
+      "type": "string",
+      "format": "date",
+      "title": "Data"
+    },
+    "horario": {
+      "type": "string",
+      "title": "Hor\u00e1rio"
+    },
+    "modalidade": {
+      "type": "string",
+      "enum": [
+        "presencial",
+        "online"
+      ],
+      "title": "Modalidade"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pre_agendado",
+        "confirmado",
+        "pago",
+        "cancelado",
+        "concluido"
+      ],
+      "default": "pre_agendado",
+      "title": "Status"
+    },
+    "link_consulta": {
+      "type": "string",
+      "title": "Link da consulta online"
+    },
+    "observacoes": {
+      "type": "string",
+      "title": "Observa\u00e7\u00f5es"
+    }
+  },
+  "required": [
+    "paciente_nome",
+    "data",
+    "horario"
+  ]
+}
