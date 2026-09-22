@@ -7,6 +7,13 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
+import Layout from '@/components/Layout';
+import Home from './pages/Home';
+import Agendamento from './pages/Agendamento';
+import AgendaNutricionista from './pages/AgendaNutricionista';
+import ListaPacientes from './pages/ListaPacientes';
+import CadastroPaciente from './pages/CadastroPaciente';
+import FichaPaciente from './pages/FichaPaciente';
 import Atendimento from './pages/Atendimento';
 
 const AuthenticatedApp = () => {
@@ -36,8 +43,15 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       {/* Add your page Route elements here */}
-      <Route path="/" element={<Atendimento />} />
-      <Route path="/atendimento" element={<Atendimento />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/agendar" element={<Agendamento />} />
+        <Route path="/agenda" element={<AgendaNutricionista />} />
+        <Route path="/pacientes" element={<ListaPacientes />} />
+        <Route path="/cadastro" element={<CadastroPaciente />} />
+        <Route path="/paciente/:id" element={<FichaPaciente />} />
+        <Route path="/atendimento" element={<Atendimento />} />
+      </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

@@ -113,7 +113,7 @@ export default function Atendimento() {
   };
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-emerald-50/40 via-white to-teal-50/30">
+    <div className="flex h-[calc(100vh-56px)] md:h-[calc(100vh-57px)] bg-gradient-to-br from-emerald-50/40 via-white to-teal-50/30">
       {/* Sidebar */}
       <aside className="hidden md:flex w-72 flex-col border-r border-slate-100 bg-white/70 backdrop-blur-sm">
         <div className="p-5 border-b border-slate-100">
