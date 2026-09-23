@@ -1,22 +1,25 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Leaf, CalendarPlus, MessageCircle, Clock, Video, MapPin, ArrowRight, Sparkles, HeartPulse, Apple } from "lucide-react";
-import ServicoCard from "@/components/ServicoCard";
+import { Image } from "@/components/ui/image";
+import { Leaf, CalendarPlus, HeartPulse, Apple, Share2, Stethoscope } from "lucide-react";
 
 export default function Home() {
-  const [servicos, setServicos] = useState([]);
+  const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    base44.entities.Servico.filter({ ativo: true })
-      .then(setServicos)
+    base44.entities.Profissional.filter({ ativo: true })
+      .then(setProfissionais)
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
+  const shareLink = `${window.location.origin}/cadastro`;
+  const whatsappShare = `https://wa.me/?text=${encodeURIComponent(`Faça seu pré-cadastro na NUTRICLIN! 🌿\nAcesse: ${shareLink}`)}`;
+
   const steps = [
-    { icon: CalendarPlus, title: "Agende sua consulta", desc: "Escolha o serviço, data e horário disponível em segundos." },
+    { icon: CalendarPlus, title: "Agende sua consulta", desc: "Escolha o profissional, serviço, data e horário disponível." },
     { icon: HeartPulse, title: "Receba sua confirmação", desc: "Pagamento e link da consulta online enviados pelo WhatsApp." },
     { icon: Apple, title: "Comece sua evolução", desc: "Atendimento presencial ou online com nutricionista especialista." },
   ];
@@ -44,9 +47,9 @@ export default function Home() {
             <Link to="/agendar" className="inline-flex items-center justify-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
               <CalendarPlus className="w-4.5 h-4.5" /> Agendar consulta
             </Link>
-            <Link to="/atendimento" className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-medium px-6 py-3 rounded-xl border border-white/20 hover:bg-white/25 transition-all">
-              <MessageCircle className="w-4.5 h-4.5" /> Falar com o assistente
-            </Link>
+            <a href={whatsappShare} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-medium px-6 py-3 rounded-xl border border-white/20 hover:bg-white/25 transition-all">
+              <Share2 className="w-4.5 h-4.5" /> Indicar pré-cadastro
+            </a>
           </div>
         </div>
       </section>
@@ -71,39 +74,54 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Services */}
+      {/* Team */}
       <section className="mt-10">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="font-display text-xl font-bold text-slate-800">Nossos serviços</h2>
-          <Link to="/agendar" className="text-sm text-emerald-600 font-medium flex items-center gap-1 hover:gap-2 transition-all">
-            Agendar <ArrowRight className="w-4 h-4" />
+          <h2 className="font-display text-xl font-bold text-slate-800">Nossa equipe</h2>
+          <Link to="/profissionais" className="text-sm text-emerald-600 font-medium hover:underline">
+            Ver todos
           </Link>
         </div>
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-32 rounded-2xl bg-slate-100 animate-pulse" />
-            ))}
+          <div className="flex justify-center py-8">
+            <div className="w-6 h-6 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin" />
+          </div>
+        ) : profissionais.length === 0 ? (
+          <div className="text-center py-8 bg-white rounded-2xl border border-slate-100">
+            <Stethoscope className="w-8 h-8 text-slate-200 mx-auto mb-2" />
+            <p className="text-sm text-slate-400">Nenhum profissional cadastrado.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {servicos.map((s) => (
-              <ServicoCard key={s.id} servico={s} onClick={() => {}} selected={false} />
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {profissionais.slice(0, 6).map((p) => (
+              <div key={p.id} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-center">
+                <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-100 mx-auto mb-3">
+                  {p.foto_url ? (
+                    <Image src={p.foto_url} className="w-full h-full" fittingType="fill" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Stethoscope className="w-7 h-7 text-slate-300" />
+                    </div>
+                  )}
+                </div>
+                <h3 className="font-semibold text-slate-800 text-sm leading-tight">{p.nome_completo}</h3>
+                <p className="text-xs text-emerald-600 mt-0.5">{p.especialidade || "Nutrição"}</p>
+              </div>
             ))}
           </div>
         )}
       </section>
 
-      {/* CTA */}
-      <section className="mt-10 rounded-2xl bg-slate-50 border border-slate-100 p-6 text-center">
-        <Sparkles className="w-8 h-8 text-emerald-500 mx-auto mb-3" />
-        <h2 className="font-display text-lg font-bold text-slate-800">Tire suas dúvidas com nosso assistente</h2>
+      {/* Share pre-registration */}
+      <section className="mt-10 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 p-6 text-center">
+        <Share2 className="w-8 h-8 text-emerald-500 mx-auto mb-3" />
+        <h2 className="font-display text-lg font-bold text-slate-800">Indique a NUTRICLIN</h2>
         <p className="text-sm text-slate-500 mt-1 mb-4 max-w-md mx-auto">
-          Horários de funcionamento, como funciona a primeira consulta, formas de pagamento e muito mais.
+          Envie o link de pré-cadastro pelo WhatsApp para quem quiser agendar sua primeira consulta.
         </p>
-        <Link to="/atendimento" className="inline-flex items-center gap-2 bg-emerald-500 text-white font-medium px-5 py-2.5 rounded-xl shadow-md hover:bg-emerald-600 transition-all">
-          <MessageCircle className="w-4 h-4" /> Iniciar conversa
-        </Link>
+        <a href={whatsappShare} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white font-medium px-5 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-all">
+          <Share2 className="w-4 h-4" /> Enviar pelo WhatsApp
+        </a>
       </section>
     </div>
   );

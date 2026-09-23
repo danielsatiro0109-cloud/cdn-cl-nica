@@ -68,6 +68,10 @@
       "type": "string",
       "title": "Link da consulta online (Meet)"
     },
+    "profissional_id": {
+      "type": "string",
+      "title": "ID do profissional"
+    },
     "nutricionista_nome": {
       "type": "string",
       "title": "Nutricionista"

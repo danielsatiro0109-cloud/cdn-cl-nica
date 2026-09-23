@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Phone, Mail, Cake, Target, Loader2, Calendar, Clock, Video, MapPin, MessageCircle } from "lucide-react";
+import { Image } from "@/components/ui/image";
 import StatusBadge from "@/components/StatusBadge";
 
 const objetivoLabels = {
@@ -62,8 +63,12 @@ export default function FichaPaciente() {
       {/* Header card */}
       <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-md">
-            <span className="text-xl font-bold text-white">{(paciente.nome_completo || "?")[0].toUpperCase()}</span>
+          <div className="w-14 h-14 rounded-full overflow-hidden bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-md">
+            {paciente.foto_url ? (
+              <Image src={paciente.foto_url} className="w-full h-full" fittingType="fill" />
+            ) : (
+              <span className="text-xl font-bold text-white">{(paciente.nome_completo || "?")[0].toUpperCase()}</span>
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <h1 className="font-display text-xl font-bold text-slate-800 leading-tight">{paciente.nome_completo}</h1>

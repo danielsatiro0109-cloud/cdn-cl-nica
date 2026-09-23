@@ -1,13 +1,13 @@
 import React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Leaf, Home, CalendarPlus, Users, CalendarDays, MessageCircle } from "lucide-react";
+import { Leaf, Home, CalendarPlus, Users, CalendarDays, Stethoscope } from "lucide-react";
 
 const navItems = [
   { to: "/", label: "Início", icon: Home },
   { to: "/agendar", label: "Agendar", icon: CalendarPlus },
   { to: "/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/pacientes", label: "Pacientes", icon: Users },
-  { to: "/atendimento", label: "Atendimento", icon: MessageCircle },
+  { to: "/profissionais", label: "Equipe", icon: Stethoscope },
 ];
 
 export default function Layout() {

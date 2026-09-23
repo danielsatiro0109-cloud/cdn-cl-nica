@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, ArrowRight, Check, Clock, Video, MapPin, Calendar, Loader2, MessageCircle, CreditCard } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock, Video, MapPin, Calendar, Loader2, MessageCircle, CreditCard, Stethoscope } from "lucide-react";
 import ServicoCard from "@/components/ServicoCard";
+import ProfissionalCard from "@/components/ProfissionalCard";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
 
@@ -28,8 +29,10 @@ const objetivoOptions = [
 export default function Agendamento() {
   const [step, setStep] = useState(1);
   const [servicos, setServicos] = useState([]);
+  const [profissionais, setProfissionais] = useState([]);
   const [loadingServicos, setLoadingServicos] = useState(true);
   const [selectedServico, setSelectedServico] = useState(null);
+  const [profissional, setProfissional] = useState(null);
   const [data, setData] = useState(todayStr());
   const [horario, setHorario] = useState(null);
   const [bookedSlots, setBookedSlots] = useState([]);
@@ -44,19 +47,24 @@ export default function Agendamento() {
       .then(setServicos)
       .catch(() => {})
       .finally(() => setLoadingServicos(false));
+    base44.entities.Profissional.filter({ ativo: true })
+      .then(setProfissionais)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
     if (!data) return;
     setLoadingSlots(true);
     setHorario(null);
-    base44.entities.Agendamento.filter({ data })
+    const filter = { data };
+    if (profissional?.id) filter.profissional_id = profissional.id;
+    base44.entities.Agendamento.filter(filter)
       .then((list) => {
         setBookedSlots((list || []).filter((a) => a.status !== "cancelada").map((a) => a.horario));
       })
       .catch(() => setBookedSlots([]))
       .finally(() => setLoadingSlots(false));
-  }, [data]);
+  }, [data, profissional]);
 
   const availableSlots = selectedServico
     ? generateTimeSlots(selectedServico.duracao_minutos || 60).filter((s) => !bookedSlots.includes(s))
@@ -75,20 +83,20 @@ export default function Agendamento() {
         modalidade,
         status: "aguardando_pagamento",
         valor: selectedServico.valor,
-        nutricionista_nome: "Nutricionista NUTRICLIN",
+        profissional_id: profissional?.id,
+        nutricionista_nome: profissional?.nome_completo,
       });
       setAgendamento(created);
       setStep(5);
-    } catch (e) {
-      // error
-    } finally {
+    } catch (e) {} finally {
       setSaving(false);
     }
   };
 
   const whatsappLink = () => {
     const phone = (agendamento?.paciente_telefone || "").replace(/\D/g, "");
-    const msg = `Olá ${agendamento?.paciente_nome}! Sua consulta na NUTRICLIN foi pré-agendada:\n\n📅 ${new Date(agendamento?.data + "T00:00").toLocaleDateString("pt-BR")} às ${agendamento?.horario}\n🩺 ${agendamento?.tipo_consulta}\n${agendamento?.modalidade === "online" ? "💻 Consulta online" : "📍 Presencial"}\n💰 Valor: R$ ${Number(agendamento?.valor).toFixed(2)}\n\nPara confirmar, realize o pagamento. Em breve enviaremos o link.`;
+    const prof = agendamento?.nutricionista_nome ? `\n🩺 ${agendamento.nutricionista_nome}` : "";
+    const msg = `Olá ${agendamento?.paciente_nome}! Sua consulta na NUTRICLIN foi pré-agendada:\n\n📅 ${new Date(agendamento?.data + "T00:00").toLocaleDateString("pt-BR")} às ${agendamento?.horario}\n🩺 ${agendamento?.tipo_consulta}${prof}\n${agendamento?.modalidade === "online" ? "💻 Consulta online" : "📍 Presencial"}\n💰 Valor: R$ ${Number(agendamento?.valor).toFixed(2)}\n\nPara confirmar, realize o pagamento. Em breve enviaremos o link.`;
     return `https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`;
   };
 
@@ -100,7 +108,6 @@ export default function Agendamento() {
 
       <h1 className="font-display text-2xl font-bold text-slate-800 mb-1">Agendar consulta</h1>
 
-      {/* Progress */}
       {step < 5 && (
         <div className="flex items-center gap-2 mb-6 mt-4">
           {[1, 2, 3, 4].map((s) => (
@@ -139,9 +146,26 @@ export default function Agendamento() {
         </div>
       )}
 
-      {/* Step 2: Date & Time */}
+      {/* Step 2: Professional + Date & Time */}
       {step === 2 && (
         <div>
+          {/* Professional selection */}
+          <label className="text-sm font-medium text-slate-700 mb-2 block">Quem vai atender?</label>
+          {profissionais.length === 0 ? (
+            <div className="text-center py-6 bg-amber-50 rounded-xl border border-amber-100 mb-4">
+              <Stethoscope className="w-8 h-8 text-amber-300 mx-auto mb-2" />
+              <p className="text-xs text-amber-700">Nenhum profissional cadastrado. O atendimento será designado pela clínica.</p>
+            </div>
+          ) : (
+            <div className="flex gap-3 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
+              {profissionais.map((p) => (
+                <div key={p.id} className="flex-shrink-0">
+                  <ProfissionalCard profissional={p} selected={profissional?.id === p.id} onClick={() => setProfissional(p)} compact />
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="mb-4">
             <label className="text-sm font-medium text-slate-700 mb-2 block">Data</label>
             <input
@@ -156,7 +180,7 @@ export default function Agendamento() {
           {loadingSlots ? (
             <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-emerald-400" /></div>
           ) : availableSlots.length === 0 ? (
-            <p className="text-sm text-slate-400 py-8 text-center">Nenhum horário disponível para esta data. Tente outra data.</p>
+            <p className="text-sm text-slate-400 py-8 text-center">Nenhum horário disponível para esta data. Tente outra data ou profissional.</p>
           ) : (
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
               {availableSlots.map((slot) => (
@@ -269,6 +293,9 @@ export default function Agendamento() {
             </div>
             <div className="text-sm space-y-2 text-slate-600">
               <div className="flex justify-between"><span className="text-slate-400">Serviço</span><span className="font-medium">{selectedServico.nome}</span></div>
+              {profissional && (
+                <div className="flex justify-between"><span className="text-slate-400">Profissional</span><span className="font-medium">{profissional.nome_completo}</span></div>
+              )}
               <div className="flex justify-between"><span className="text-slate-400">Data</span><span className="font-medium">{new Date(data + "T00:00").toLocaleDateString("pt-BR")}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">Horário</span><span className="font-medium">{horario}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">Duração</span><span className="font-medium">{selectedServico.duracao_minutos} min</span></div>
@@ -311,6 +338,9 @@ export default function Agendamento() {
           <div className="bg-white rounded-2xl border border-slate-100 p-5 mt-5 text-left shadow-sm">
             <div className="text-sm space-y-2 text-slate-600">
               <div className="flex justify-between"><span className="text-slate-400">Serviço</span><span className="font-medium">{agendamento.tipo_consulta}</span></div>
+              {agendamento.nutricionista_nome && (
+                <div className="flex justify-between"><span className="text-slate-400">Profissional</span><span className="font-medium">{agendamento.nutricionista_nome}</span></div>
+              )}
               <div className="flex justify-between"><span className="text-slate-400">Data</span><span className="font-medium">{new Date(agendamento.data + "T00:00").toLocaleDateString("pt-BR")}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">Horário</span><span className="font-medium">{agendamento.horario}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">Modalidade</span><span className="font-medium capitalize">{agendamento.modalidade === "online" ? "Online" : "Presencial"}</span></div>

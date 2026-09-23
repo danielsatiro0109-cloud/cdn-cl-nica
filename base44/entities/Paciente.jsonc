@@ -6,6 +6,10 @@
       "type": "string",
       "title": "Nome completo"
     },
+    "foto_url": {
+      "type": "string",
+      "title": "Foto"
+    },
     "telefone": {
       "type": "string",
       "title": "Telefone/WhatsApp"

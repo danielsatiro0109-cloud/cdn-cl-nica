@@ -14,7 +14,8 @@ import AgendaNutricionista from './pages/AgendaNutricionista';
 import ListaPacientes from './pages/ListaPacientes';
 import CadastroPaciente from './pages/CadastroPaciente';
 import FichaPaciente from './pages/FichaPaciente';
-import Atendimento from './pages/Atendimento';
+import CadastroProfissional from './pages/CadastroProfissional';
+import ListaProfissionais from './pages/ListaProfissionais';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -50,7 +51,8 @@ const AuthenticatedApp = () => {
         <Route path="/pacientes" element={<ListaPacientes />} />
         <Route path="/cadastro" element={<CadastroPaciente />} />
         <Route path="/paciente/:id" element={<FichaPaciente />} />
-        <Route path="/atendimento" element={<Atendimento />} />
+        <Route path="/profissionais" element={<ListaProfissionais />} />
+        <Route path="/cadastro-profissional" element={<CadastroProfissional />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

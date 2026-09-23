@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Search, UserPlus, Users, Phone, Loader2, ChevronRight } from "lucide-react";
+import { Image } from "@/components/ui/image";
 
 const objetivoLabels = {
   emagrecimento: "Emagrecimento",
@@ -63,8 +64,12 @@ export default function ListaPacientes() {
               to={`/paciente/${p.id}`}
               className="flex items-center gap-3 bg-white rounded-2xl border border-slate-100 p-4 shadow-sm hover:border-emerald-200 hover:shadow-md transition-all"
             >
-              <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0">
-                <span className="text-sm font-bold text-emerald-600">{(p.nome_completo || "?")[0].toUpperCase()}</span>
+              <div className="w-10 h-10 rounded-full overflow-hidden bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                {p.foto_url ? (
+                  <Image src={p.foto_url} className="w-full h-full" fittingType="fill" />
+                ) : (
+                  <span className="text-sm font-bold text-emerald-600">{(p.nome_completo || "?")[0].toUpperCase()}</span>
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-slate-800 text-sm truncate">{p.nome_completo}</h3>

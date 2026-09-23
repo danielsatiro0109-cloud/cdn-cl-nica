@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Save, Loader2, Check } from "lucide-react";
+import PhotoUpload from "@/components/PhotoUpload";
 
 const objetivoOptions = [
   { value: "emagrecimento", label: "Emagrecimento" },
@@ -14,6 +15,7 @@ export default function CadastroPaciente() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     nome_completo: "",
+    foto_url: "",
     telefone: "",
     email: "",
     data_nascimento: "",
@@ -59,6 +61,7 @@ export default function CadastroPaciente() {
       <p className="text-sm text-slate-500 mb-6">Preencha os dados do paciente.</p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <PhotoUpload value={form.foto_url} onChange={(url) => setField("foto_url", url)} label="Foto do paciente" />
         <div>
           <label className="text-sm font-medium text-slate-700 mb-1.5 block">Nome completo *</label>
           <input
