@@ -7,7 +7,7 @@ const navItems = [
   { to: "/agendar", label: "Agendar", icon: CalendarPlus },
   { to: "/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/pacientes", label: "Pacientes", icon: Users },
-  { to: "/profissionais", label: "Equipe", icon: Stethoscope },
+  { to: "/profissionais", label: "Doutores", icon: Stethoscope },
 ];
 
 export default function Layout() {

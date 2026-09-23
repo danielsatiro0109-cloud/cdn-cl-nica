@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { ArrowLeft, ArrowRight, Check, Clock, Video, MapPin, Calendar, Loader2, MessageCircle, CreditCard, Stethoscope } from "lucide-react";
 import ServicoCard from "@/components/ServicoCard";
 import ProfissionalCard from "@/components/ProfissionalCard";
+import PaymentStep from "@/components/PaymentStep";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
 
@@ -327,39 +328,9 @@ export default function Agendamento() {
         </div>
       )}
 
-      {/* Step 5: Success */}
+      {/* Step 5: Payment */}
       {step === 5 && agendamento && (
-        <div className="text-center py-6">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
-            <Check className="w-8 h-8 text-emerald-600" />
-          </div>
-          <h2 className="font-display text-xl font-bold text-slate-800">Agendamento realizado!</h2>
-          <p className="text-sm text-slate-500 mt-1">Sua consulta foi pré-agendada com sucesso.</p>
-          <div className="bg-white rounded-2xl border border-slate-100 p-5 mt-5 text-left shadow-sm">
-            <div className="text-sm space-y-2 text-slate-600">
-              <div className="flex justify-between"><span className="text-slate-400">Serviço</span><span className="font-medium">{agendamento.tipo_consulta}</span></div>
-              {agendamento.nutricionista_nome && (
-                <div className="flex justify-between"><span className="text-slate-400">Profissional</span><span className="font-medium">{agendamento.nutricionista_nome}</span></div>
-              )}
-              <div className="flex justify-between"><span className="text-slate-400">Data</span><span className="font-medium">{new Date(agendamento.data + "T00:00").toLocaleDateString("pt-BR")}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">Horário</span><span className="font-medium">{agendamento.horario}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">Modalidade</span><span className="font-medium capitalize">{agendamento.modalidade === "online" ? "Online" : "Presencial"}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">Valor</span><span className="font-medium">R$ {Number(agendamento.valor).toFixed(2)}</span></div>
-              <div className="flex justify-between pt-2 border-t border-slate-50"><span className="text-slate-400">Status</span><span className="font-medium text-amber-600">Aguardando pagamento</span></div>
-            </div>
-          </div>
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 w-full flex items-center justify-center gap-2 bg-[#25D366] text-white font-medium py-3 rounded-xl shadow-md hover:opacity-90 transition-all"
-          >
-            <MessageCircle className="w-4 h-4" /> Enviar resumo pelo WhatsApp
-          </a>
-          <Link to="/" className="mt-3 block w-full text-center text-sm text-slate-500 hover:text-emerald-600 transition-colors">
-            Voltar ao início
-          </Link>
-        </div>
+        <PaymentStep agendamento={agendamento} />
       )}
     </div>
   );
