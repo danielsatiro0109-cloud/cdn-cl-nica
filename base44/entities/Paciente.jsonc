@@ -33,6 +33,14 @@
       ],
       "title": "Objetivo"
     },
+    "alergias": {
+      "type": "string",
+      "title": "Alergias"
+    },
+    "medicamentos": {
+      "type": "string",
+      "title": "Medicamentos em uso"
+    },
     "observacoes": {
       "type": "string",
       "title": "Observa\u00e7\u00f5es"

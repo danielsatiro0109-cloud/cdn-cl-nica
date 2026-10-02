@@ -1,0 +1,39 @@
+{
+  "name": "Disponibilidade",
+  "type": "object",
+  "properties": {
+    "profissional_id": {
+      "type": "string",
+      "title": "ID do profissional"
+    },
+    "profissional_nome": {
+      "type": "string",
+      "title": "Nome do profissional"
+    },
+    "dia_semana": {
+      "type": "string",
+      "enum": [
+        "segunda",
+        "terca",
+        "quarta",
+        "quinta",
+        "sexta",
+        "sabado",
+        "domingo"
+      ],
+      "title": "Dia da semana"
+    },
+    "horario_inicio": {
+      "type": "string",
+      "title": "Hor\u00e1rio in\u00edcio"
+    },
+    "horario_fim": {
+      "type": "string",
+      "title": "Hor\u00e1rio fim"
+    }
+  },
+  "required": [
+    "profissional_id",
+    "dia_semana"
+  ]
+}

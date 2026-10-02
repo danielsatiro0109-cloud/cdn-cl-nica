@@ -25,6 +25,22 @@
       "type": "string",
       "title": "Biografia"
     },
+    "whatsapp": {
+      "type": "string",
+      "title": "WhatsApp"
+    },
+    "email": {
+      "type": "string",
+      "title": "E-mail"
+    },
+    "chave_pix": {
+      "type": "string",
+      "title": "Chave Pix"
+    },
+    "valor_consulta": {
+      "type": "number",
+      "title": "Valor da consulta (R$)"
+    },
     "ativo": {
       "type": "boolean",
       "default": true,

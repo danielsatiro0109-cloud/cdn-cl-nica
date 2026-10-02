@@ -1,0 +1,52 @@
+{
+  "name": "Pagamento",
+  "type": "object",
+  "properties": {
+    "consulta_id": {
+      "type": "string",
+      "title": "ID da consulta"
+    },
+    "paciente_nome": {
+      "type": "string",
+      "title": "Nome do paciente"
+    },
+    "valor": {
+      "type": "number",
+      "title": "Valor (R$)"
+    },
+    "metodo": {
+      "type": "string",
+      "enum": [
+        "pix",
+        "cartao"
+      ],
+      "title": "M\u00e9todo de pagamento"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pendente",
+        "aprovado",
+        "cancelado"
+      ],
+      "default": "pendente",
+      "title": "Status do pagamento"
+    },
+    "payment_id": {
+      "type": "string",
+      "title": "Payment ID (Mercado Pago)"
+    },
+    "external_reference": {
+      "type": "string",
+      "title": "External Reference"
+    },
+    "init_point": {
+      "type": "string",
+      "title": "Init Point (URL de checkout)"
+    }
+  },
+  "required": [
+    "consulta_id",
+    "valor"
+  ]
+}

@@ -1,7 +1,11 @@
 {
-  "name": "Agendamento",
+  "name": "Consulta",
   "type": "object",
   "properties": {
+    "paciente_id": {
+      "type": "string",
+      "title": "ID do paciente"
+    },
     "paciente_nome": {
       "type": "string",
       "title": "Nome do paciente"
@@ -10,9 +14,13 @@
       "type": "string",
       "title": "Telefone/WhatsApp"
     },
-    "paciente_id": {
+    "profissional_id": {
       "type": "string",
-      "title": "ID do paciente"
+      "title": "ID do profissional"
+    },
+    "profissional_nome": {
+      "type": "string",
+      "title": "Nome do profissional"
     },
     "tipo_consulta": {
       "type": "string",
@@ -42,39 +50,28 @@
     "status": {
       "type": "string",
       "enum": [
-        "aguardando_pagamento",
-        "pago",
-        "confirmada",
-        "cancelada",
-        "concluida"
+        "SOLICITADA",
+        "ACEITA",
+        "AGUARDANDO_PAGAMENTO",
+        "PAGA",
+        "CONCLUIDA",
+        "RECUSADA",
+        "CANCELADA"
       ],
-      "default": "aguardando_pagamento",
+      "default": "SOLICITADA",
       "title": "Status"
+    },
+    "motivo_recusa": {
+      "type": "string",
+      "title": "Motivo da recusa"
+    },
+    "meet_link": {
+      "type": "string",
+      "title": "Link da videochamada"
     },
     "valor": {
       "type": "number",
       "title": "Valor (R$)"
-    },
-    "pagamento_link": {
-      "type": "string",
-      "title": "Link de pagamento"
-    },
-    "pagamento_manual": {
-      "type": "boolean",
-      "default": false,
-      "title": "Pagamento manual registrado"
-    },
-    "meet_link": {
-      "type": "string",
-      "title": "Link da consulta online (Meet)"
-    },
-    "profissional_id": {
-      "type": "string",
-      "title": "ID do profissional"
-    },
-    "nutricionista_nome": {
-      "type": "string",
-      "title": "Nutricionista"
     },
     "observacoes": {
       "type": "string",

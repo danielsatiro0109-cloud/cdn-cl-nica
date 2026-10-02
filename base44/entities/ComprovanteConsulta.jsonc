@@ -1,0 +1,39 @@
+{
+  "name": "ComprovanteConsulta",
+  "type": "object",
+  "properties": {
+    "consulta_id": {
+      "type": "string",
+      "title": "ID da consulta"
+    },
+    "codigo_unico": {
+      "type": "string",
+      "title": "C\u00f3digo \u00fanico de identifica\u00e7\u00e3o"
+    },
+    "qr_code_url": {
+      "type": "string",
+      "title": "QR Code URL"
+    },
+    "paciente_nome": {
+      "type": "string",
+      "title": "Nome do paciente"
+    },
+    "profissional_nome": {
+      "type": "string",
+      "title": "Nome do profissional"
+    },
+    "data": {
+      "type": "string",
+      "format": "date",
+      "title": "Data da consulta"
+    },
+    "horario": {
+      "type": "string",
+      "title": "Hor\u00e1rio"
+    }
+  },
+  "required": [
+    "consulta_id",
+    "codigo_unico"
+  ]
+}
