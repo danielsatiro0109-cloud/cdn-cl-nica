@@ -28,7 +28,7 @@ export default function FichaPaciente() {
   useEffect(() => {
     Promise.all([
       base44.entities.Paciente.get(id),
-      base44.entities.Agendamento.filter({ paciente_id: id }, "-data"),
+      base44.entities.Consulta.filter({ paciente_id: id }, "-data"),
     ])
       .then(([p, ags]) => {
         setPaciente(p);

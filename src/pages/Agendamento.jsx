@@ -4,7 +4,6 @@ import { base44 } from "@/api/base44Client";
 import { ArrowLeft, ArrowRight, Check, Clock, Video, MapPin, Calendar, Loader2, MessageCircle, CreditCard, Stethoscope } from "lucide-react";
 import ServicoCard from "@/components/ServicoCard";
 import ProfissionalCard from "@/components/ProfissionalCard";
-import PaymentStep from "@/components/PaymentStep";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
 
@@ -59,9 +58,9 @@ export default function Agendamento() {
     setHorario(null);
     const filter = { data };
     if (profissional?.id) filter.profissional_id = profissional.id;
-    base44.entities.Agendamento.filter(filter)
+    base44.entities.Consulta.filter(filter)
       .then((list) => {
-        setBookedSlots((list || []).filter((a) => a.status !== "cancelada").map((a) => a.horario));
+        setBookedSlots((list || []).filter((a) => a.status !== "CANCELADA" && a.status !== "RECUSADA").map((a) => a.horario));
       })
       .catch(() => setBookedSlots([]))
       .finally(() => setLoadingSlots(false));
@@ -74,7 +73,7 @@ export default function Agendamento() {
   const handleSubmit = async () => {
     setSaving(true);
     try {
-      const created = await base44.entities.Agendamento.create({
+      const created = await base44.entities.Consulta.create({
         paciente_nome: paciente.nome_completo,
         paciente_telefone: paciente.telefone,
         tipo_consulta: selectedServico.nome,
@@ -82,10 +81,10 @@ export default function Agendamento() {
         horario,
         duracao_minutos: selectedServico.duracao_minutos,
         modalidade,
-        status: "aguardando_pagamento",
+        status: "SOLICITADA",
         valor: selectedServico.valor,
         profissional_id: profissional?.id,
-        nutricionista_nome: profissional?.nome_completo,
+        profissional_nome: profissional?.nome_completo,
       });
       setAgendamento(created);
       setStep(5);
@@ -96,8 +95,8 @@ export default function Agendamento() {
 
   const whatsappLink = () => {
     const phone = (agendamento?.paciente_telefone || "").replace(/\D/g, "");
-    const prof = agendamento?.nutricionista_nome ? `\n🩺 ${agendamento.nutricionista_nome}` : "";
-    const msg = `Olá ${agendamento?.paciente_nome}! Sua consulta na NUTRICLIN foi pré-agendada:\n\n📅 ${new Date(agendamento?.data + "T00:00").toLocaleDateString("pt-BR")} às ${agendamento?.horario}\n🩺 ${agendamento?.tipo_consulta}${prof}\n${agendamento?.modalidade === "online" ? "💻 Consulta online" : "📍 Presencial"}\n💰 Valor: R$ ${Number(agendamento?.valor).toFixed(2)}\n\nPara confirmar, realize o pagamento. Em breve enviaremos o link.`;
+    const prof = agendamento?.profissional_nome ? `\n🩺 ${agendamento.profissional_nome}` : "";
+    const msg = `Olá ${agendamento?.paciente_nome}! Sua consulta na NUTRICLIN foi solicitada:\n\n📅 ${new Date(agendamento?.data + "T00:00").toLocaleDateString("pt-BR")} às ${agendamento?.horario}\n🩺 ${agendamento?.tipo_consulta}${prof}\n${agendamento?.modalidade === "online" ? "💻 Consulta online" : "📍 Presencial"}\n💰 Valor: R$ ${Number(agendamento?.valor).toFixed(2)}\n\nAguarde a confirmação do profissional. Em breve enviaremos o link de pagamento.`;
     return `https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`;
   };
 
@@ -308,9 +307,9 @@ export default function Agendamento() {
               </div>
             </div>
           </div>
-          <div className="mt-4 bg-amber-50 border border-amber-100 rounded-xl p-4 text-xs text-amber-700 leading-relaxed">
+          <div className="mt-4 bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs text-blue-700 leading-relaxed">
             <CreditCard className="w-4 h-4 inline mr-1" />
-            Após confirmar, sua consulta ficará com status "aguardando pagamento". Você receberá o link de pagamento pelo WhatsApp.
+            Ao confirmar, sua consulta será solicitada. O profissional confirmará e enviará o link de pagamento pelo WhatsApp.
           </div>
           <div className="flex gap-3 mt-6">
             <button onClick={() => setStep(3)} className="flex-1 flex items-center justify-center gap-2 border border-slate-200 text-slate-600 font-medium py-3 rounded-xl hover:bg-slate-50 transition-all">
@@ -328,9 +327,39 @@ export default function Agendamento() {
         </div>
       )}
 
-      {/* Step 5: Payment */}
+      {/* Step 5: Success */}
       {step === 5 && agendamento && (
-        <PaymentStep agendamento={agendamento} />
+        <div className="text-center py-6">
+          <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
+            <Check className="w-8 h-8 text-emerald-600" />
+          </div>
+          <h2 className="font-display text-xl font-bold text-slate-800">Consulta solicitada!</h2>
+          <p className="text-sm text-slate-500 mt-1">Aguarde a confirmação do profissional. Você receberá o link de pagamento pelo WhatsApp.</p>
+          <div className="bg-white rounded-2xl border border-slate-100 p-5 mt-5 text-left shadow-sm">
+            <div className="text-sm space-y-2 text-slate-600">
+              <div className="flex justify-between"><span className="text-slate-400">Serviço</span><span className="font-medium">{agendamento.tipo_consulta}</span></div>
+              {agendamento.profissional_nome && (
+                <div className="flex justify-between"><span className="text-slate-400">Profissional</span><span className="font-medium">{agendamento.profissional_nome}</span></div>
+              )}
+              <div className="flex justify-between"><span className="text-slate-400">Data</span><span className="font-medium">{new Date(agendamento.data + "T00:00").toLocaleDateString("pt-BR")}</span></div>
+              <div className="flex justify-between"><span className="text-slate-400">Horário</span><span className="font-medium">{agendamento.horario}</span></div>
+              <div className="flex justify-between"><span className="text-slate-400">Modalidade</span><span className="font-medium capitalize">{agendamento.modalidade === "online" ? "Online" : "Presencial"}</span></div>
+              <div className="flex justify-between"><span className="text-slate-400">Valor</span><span className="font-medium">R$ {Number(agendamento.valor).toFixed(2)}</span></div>
+              <div className="flex justify-between pt-2 border-t border-slate-50"><span className="text-slate-400">Status</span><span className="font-medium text-blue-600">Solicitada</span></div>
+            </div>
+          </div>
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 w-full flex items-center justify-center gap-2 bg-[#25D366] text-white font-medium py-3 rounded-xl shadow-md hover:opacity-90 transition-all"
+          >
+            <MessageCircle className="w-4 h-4" /> Enviar detalhes pelo WhatsApp
+          </a>
+          <Link to="/" className="mt-3 block w-full text-center text-sm text-slate-500 hover:text-emerald-600 transition-colors">
+            Voltar ao início
+          </Link>
+        </div>
       )}
     </div>
   );

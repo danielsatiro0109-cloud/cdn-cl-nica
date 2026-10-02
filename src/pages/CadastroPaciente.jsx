@@ -20,6 +20,8 @@ export default function CadastroPaciente() {
     email: "",
     data_nascimento: "",
     objetivo: "emagrecimento",
+    alergias: "",
+    medicamentos: "",
     observacoes: "",
     historico: "",
   });
@@ -115,6 +117,26 @@ export default function CadastroPaciente() {
             </select>
           </div>
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Alergias</label>
+            <input
+              value={form.alergias}
+              onChange={(e) => setField("alergias", e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              placeholder="Glúten, lactose, frutos do mar..."
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Medicamentos em uso</label>
+            <input
+              value={form.medicamentos}
+              onChange={(e) => setField("medicamentos", e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              placeholder="Liste os medicamentos atuais"
+            />
+          </div>
+        </div>
         <div>
           <label className="text-sm font-medium text-slate-700 mb-1.5 block">Histórico relevante</label>
           <textarea
@@ -122,7 +144,7 @@ export default function CadastroPaciente() {
             onChange={(e) => setField("historico", e.target.value)}
             rows={3}
             className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none"
-            placeholder="Condições de saúde, alergias, medicamentos em uso, restrições alimentares..."
+            placeholder="Condições de saúde, restrições alimentares..."
           />
         </div>
         <div>

@@ -19,6 +19,10 @@ export default function CadastroProfissional() {
     foto_url: "",
     especialidade: "geral",
     bio: "",
+    whatsapp: "",
+    email: "",
+    chave_pix: "",
+    valor_consulta: "",
     ativo: true,
   });
   const [saving, setSaving] = useState(false);
@@ -89,6 +93,49 @@ export default function CadastroProfissional() {
             className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none"
             placeholder="Breve descrição da formação e experiência..."
           />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">WhatsApp</label>
+            <input
+              value={form.whatsapp}
+              onChange={(e) => setField("whatsapp", e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              placeholder="(11) 99999-9999"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">E-mail</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) => setField("email", e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              placeholder="email@exemplo.com"
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Chave Pix</label>
+            <input
+              value={form.chave_pix}
+              onChange={(e) => setField("chave_pix", e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              placeholder="email, CPF, telefone ou aleatória"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Valor da consulta (R$)</label>
+            <input
+              type="number"
+              step="0.01"
+              value={form.valor_consulta}
+              onChange={(e) => setField("valor_consulta", Number(e.target.value))}
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              placeholder="150.00"
+            />
+          </div>
         </div>
         <button
           type="submit"

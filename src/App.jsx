@@ -16,6 +16,7 @@ import CadastroPaciente from './pages/CadastroPaciente';
 import FichaPaciente from './pages/FichaPaciente';
 import CadastroProfissional from './pages/CadastroProfissional';
 import ListaProfissionais from './pages/ListaProfissionais';
+import PaymentReturn from './pages/PaymentReturn';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -54,6 +55,9 @@ const AuthenticatedApp = () => {
         <Route path="/profissionais" element={<ListaProfissionais />} />
         <Route path="/cadastro-profissional" element={<CadastroProfissional />} />
       </Route>
+      <Route path="/pagamento/sucesso" element={<PaymentReturn status="sucesso" />} />
+      <Route path="/pagamento/falha" element={<PaymentReturn status="falha" />} />
+      <Route path="/pagamento/pendente" element={<PaymentReturn status="pendente" />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

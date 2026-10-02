@@ -1,11 +1,13 @@
 import React from "react";
 
 const statusConfig = {
-  aguardando_pagamento: { label: "Aguardando pagamento", className: "bg-amber-100 text-amber-700 border-amber-200" },
-  pago: { label: "Pago", className: "bg-blue-100 text-blue-700 border-blue-200" },
-  confirmada: { label: "Confirmada", className: "bg-emerald-100 text-emerald-700 border-emerald-200" },
-  cancelada: { label: "Cancelada", className: "bg-rose-100 text-rose-700 border-rose-200" },
-  concluida: { label: "Concluída", className: "bg-slate-100 text-slate-600 border-slate-200" },
+  SOLICITADA: { label: "Solicitada", className: "bg-blue-100 text-blue-700 border-blue-200" },
+  ACEITA: { label: "Aceita", className: "bg-cyan-100 text-cyan-700 border-cyan-200" },
+  AGUARDANDO_PAGAMENTO: { label: "Aguard. pagamento", className: "bg-amber-100 text-amber-700 border-amber-200" },
+  PAGA: { label: "Paga", className: "bg-emerald-100 text-emerald-700 border-emerald-200" },
+  CONCLUIDA: { label: "Concluída", className: "bg-slate-100 text-slate-600 border-slate-200" },
+  RECUSADA: { label: "Recusada", className: "bg-rose-100 text-rose-700 border-rose-200" },
+  CANCELADA: { label: "Cancelada", className: "bg-rose-100 text-rose-700 border-rose-200" },
 };
 
 export default function StatusBadge({ status }) {
