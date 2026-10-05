@@ -1,76 +1,143 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { HeartPulse, Home, CalendarPlus, Users, CalendarDays, Stethoscope } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
+import { useUserRole } from "@/hooks/useUserRole";
+import {
+  HeartPulse, Home, CalendarDays, Users, Stethoscope, Wallet,
+  Receipt, Settings, UserCog, AlertCircle, Menu, X, LogOut,
+} from "lucide-react";
 
-const navItems = [
-  { to: "/", label: "Início", icon: Home },
-  { to: "/agendar", label: "Agendar", icon: CalendarPlus },
-  { to: "/agenda", label: "Agenda", icon: CalendarDays },
-  { to: "/pacientes", label: "Pacientes", icon: Users },
-  { to: "/profissionais", label: "Doutores", icon: Stethoscope },
+const allMenuItems = [
+  { to: "/", label: "Início", icon: Home, roles: ["admin", "profissional", "recepcao", "paciente"] },
+  { to: "/agenda", label: "Agenda", icon: CalendarDays, roles: ["admin", "profissional", "recepcao"] },
+  { to: "/pacientes", label: "Pacientes", icon: Users, roles: ["admin", "profissional", "recepcao"] },
+  { to: "/profissionais", label: "Profissionais", icon: Stethoscope, roles: ["admin", "recepcao", "profissional"] },
+  { to: "/pagamentos", label: "Pagamentos", icon: Wallet, roles: ["admin", "recepcao"] },
+  { to: "/comprovantes", label: "Comprovantes", icon: Receipt, roles: ["admin", "recepcao", "profissional"] },
+  { to: "/configuracoes", label: "Configurações", icon: Settings, roles: ["admin"] },
+  { to: "/usuarios", label: "Usuários", icon: UserCog, roles: ["admin"] },
+  { to: "/pendencias", label: "Pendências", icon: AlertCircle, roles: ["admin"] },
 ];
+
+const roleLabels = {
+  admin: "Administrador",
+  profissional: "Profissional",
+  recepcao: "Recepção",
+  paciente: "Paciente",
+};
+
+const roleBadgeColors = {
+  admin: "bg-emerald-100 text-emerald-700",
+  profissional: "bg-blue-100 text-blue-700",
+  recepcao: "bg-amber-100 text-amber-700",
+  paciente: "bg-slate-100 text-slate-600",
+};
 
 export default function Layout() {
   const location = useLocation();
+  const { logout } = useAuth();
+  const { user, role } = useUserRole();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const menuItems = allMenuItems.filter((item) => item.roles.includes(role));
   const isActive = (path) => location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
 
-  return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50/30 via-white to-teal-50/20">
-      {/* Desktop top nav */}
-      <header className="hidden md:flex sticky top-0 z-40 items-center justify-between px-6 py-3 bg-white/80 backdrop-blur-md border-b border-slate-100">
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md">
-            <HeartPulse className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="font-display font-bold text-slate-800 leading-none">PROCLÍNICA VIRTUAL</h1>
-            <p className="text-[10px] text-slate-400 tracking-wide">CLÍNICA MULTIPROFISSIONAL</p>
-          </div>
-        </Link>
-        <nav className="flex items-center gap-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  isActive(item.to)
-                    ? "bg-emerald-500 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </header>
+  const handleLogout = () => logout();
 
-      {/* Main content */}
-      <main className="flex-1 pb-20 md:pb-0">
-        <Outlet />
-      </main>
+  const SidebarContent = () => (
+    <div className="flex flex-col h-full">
+      <div className="flex items-center gap-2.5 px-5 py-5 border-b border-slate-100">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md flex-shrink-0">
+          <HeartPulse className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <h1 className="font-display font-bold text-slate-800 leading-none text-sm">PROCLÍNICA</h1>
+          <p className="text-[9px] text-slate-400 tracking-wide">VIRTUAL</p>
+        </div>
+        <button onClick={() => setDrawerOpen(false)} className="ml-auto md:hidden p-1 text-slate-400">
+          <X className="w-4 h-4" />
+        </button>
+      </div>
 
-      {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around bg-white/90 backdrop-blur-md border-t border-slate-100 px-2 py-2">
-        {navItems.map((item) => {
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        {menuItems.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.to}
               to={item.to}
-              className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg transition-colors ${
-                isActive(item.to) ? "text-emerald-600" : "text-slate-400"
+              onClick={() => setDrawerOpen(false)}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                isActive(item.to)
+                  ? "bg-emerald-500 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
               }`}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium">{item.label}</span>
+              <Icon className="w-4 h-4 flex-shrink-0" />
+              {item.label}
             </Link>
           );
         })}
       </nav>
+
+      <div className="border-t border-slate-100 px-4 py-4">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+            <span className="text-sm font-bold text-emerald-700">
+              {(user?.full_name || user?.email || "?").charAt(0).toUpperCase()}
+            </span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-slate-700 truncate">{user?.full_name || user?.email}</p>
+            <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full ${roleBadgeColors[role] || ""}`}>
+              {roleLabels[role] || role}
+            </span>
+          </div>
+        </div>
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+        >
+          <LogOut className="w-4 h-4" /> Sair
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-gradient-to-br from-emerald-50/30 via-white to-teal-50/20">
+      <aside className="hidden md:flex w-64 flex-shrink-0 bg-white border-r border-slate-100 sticky top-0 h-screen">
+        <SidebarContent />
+      </aside>
+
+      {drawerOpen && (
+        <>
+          <div className="md:hidden fixed inset-0 z-50 bg-black/30" onClick={() => setDrawerOpen(false)} />
+          <aside className="md:hidden fixed top-0 left-0 bottom-0 z-50 w-72 bg-white shadow-xl">
+            <SidebarContent />
+          </aside>
+        </>
+      )}
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 backdrop-blur-md border-b border-slate-100">
+          <button onClick={() => setDrawerOpen(true)} className="p-2 -ml-2 text-slate-600">
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+              <HeartPulse className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-display font-bold text-slate-800 text-sm">PROCLÍNICA VIRTUAL</span>
+          </div>
+          <div className="w-9" />
+        </header>
+
+        <main className="flex-1 pb-20 md:pb-0">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

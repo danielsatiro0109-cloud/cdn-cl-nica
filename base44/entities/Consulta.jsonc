@@ -82,5 +82,73 @@
     "paciente_nome",
     "data",
     "horario"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "data.profissional_id": "{{user.data.profissional_id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "profissional"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "paciente"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "data.profissional_id": "{{user.data.profissional_id}}"
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }

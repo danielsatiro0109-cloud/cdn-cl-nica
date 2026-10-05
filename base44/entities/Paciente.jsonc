@@ -48,10 +48,82 @@
     "historico": {
       "type": "string",
       "title": "Hist\u00f3rico relevante"
+    },
+    "profissional_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "IDs dos profissionais vinculados"
     }
   },
   "required": [
     "nome_completo",
     "telefone"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "data.profissional_ids": "{{user.data.profissional_id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "profissional"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "profissional"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }

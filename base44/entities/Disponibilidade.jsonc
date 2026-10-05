@@ -35,5 +35,72 @@
   "required": [
     "profissional_id",
     "dia_semana"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "data.profissional_id": "{{user.data.profissional_id}}"
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "profissional"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "data.profissional_id": "{{user.data.profissional_id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.profissional_id": "{{user.data.profissional_id}}"
+        }
+      ]
+    }
+  }
 }

@@ -17,6 +17,12 @@ import FichaPaciente from './pages/FichaPaciente';
 import CadastroProfissional from './pages/CadastroProfissional';
 import ListaProfissionais from './pages/ListaProfissionais';
 import PaymentReturn from './pages/PaymentReturn';
+import Pagamentos from './pages/Pagamentos';
+import Comprovantes from './pages/Comprovantes';
+import Configuracoes from './pages/Configuracoes';
+import UsuariosPermissoes from './pages/UsuariosPermissoes';
+import Pendencias from './pages/Pendencias';
+import RoleGuard from '@/components/RoleGuard';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -48,12 +54,17 @@ const AuthenticatedApp = () => {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/agendar" element={<Agendamento />} />
-        <Route path="/agenda" element={<AgendaNutricionista />} />
-        <Route path="/pacientes" element={<ListaPacientes />} />
-        <Route path="/cadastro" element={<CadastroPaciente />} />
-        <Route path="/paciente/:id" element={<FichaPaciente />} />
-        <Route path="/profissionais" element={<ListaProfissionais />} />
-        <Route path="/cadastro-profissional" element={<CadastroProfissional />} />
+        <Route path="/agenda" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><AgendaNutricionista /></RoleGuard>} />
+        <Route path="/pacientes" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><ListaPacientes /></RoleGuard>} />
+        <Route path="/cadastro" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><CadastroPaciente /></RoleGuard>} />
+        <Route path="/paciente/:id" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><FichaPaciente /></RoleGuard>} />
+        <Route path="/profissionais" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><ListaProfissionais /></RoleGuard>} />
+        <Route path="/cadastro-profissional" element={<RoleGuard allowedRoles={["admin"]}><CadastroProfissional /></RoleGuard>} />
+        <Route path="/pagamentos" element={<RoleGuard allowedRoles={["admin", "recepcao"]}><Pagamentos /></RoleGuard>} />
+        <Route path="/comprovantes" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><Comprovantes /></RoleGuard>} />
+        <Route path="/configuracoes" element={<RoleGuard allowedRoles={["admin"]}><Configuracoes /></RoleGuard>} />
+        <Route path="/usuarios" element={<RoleGuard allowedRoles={["admin"]}><UsuariosPermissoes /></RoleGuard>} />
+        <Route path="/pendencias" element={<RoleGuard allowedRoles={["admin"]}><Pendencias /></RoleGuard>} />
       </Route>
       <Route path="/pagamento/sucesso" element={<PaymentReturn status="sucesso" />} />
       <Route path="/pagamento/falha" element={<PaymentReturn status="falha" />} />

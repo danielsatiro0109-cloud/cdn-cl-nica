@@ -1,17 +1,30 @@
 {
+  "name": "User",
+  "type": "object",
   "properties": {
     "role": {
       "type": "string",
-      "description": "The role of the user in the app",
+      "description": "Papel do usu\u00e1rio no app",
       "enum": [
         "admin",
-        "user"
-      ]
+        "profissional",
+        "recepcao",
+        "paciente"
+      ],
+      "default": "paciente",
+      "title": "Papel"
+    },
+    "profissional_id": {
+      "type": "string",
+      "title": "ID do profissional vinculado"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true,
+      "title": "Ativo"
     }
   },
   "required": [
     "role"
-  ],
-  "name": "User",
-  "type": "object"
+  ]
 }

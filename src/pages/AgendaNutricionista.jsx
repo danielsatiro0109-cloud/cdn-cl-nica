@@ -93,6 +93,7 @@ export default function AgendaNutricionista() {
         codigo_unico: codigoUnico,
         qr_code_url: qrCodeUrl,
         paciente_nome: c.paciente_nome,
+        profissional_id: c.profissional_id,
         profissional_nome: c.profissional_nome,
         data: c.data,
         horario: c.horario,

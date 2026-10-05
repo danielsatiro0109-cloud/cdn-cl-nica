@@ -10,6 +10,14 @@
       "type": "string",
       "title": "Nome do paciente"
     },
+    "profissional_id": {
+      "type": "string",
+      "title": "ID do profissional"
+    },
+    "profissional_nome": {
+      "type": "string",
+      "title": "Nome do profissional"
+    },
     "valor": {
       "type": "number",
       "title": "Valor (R$)"
@@ -48,5 +56,57 @@
   "required": [
     "consulta_id",
     "valor"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        },
+        {
+          "data.profissional_id": "{{user.data.profissional_id}}"
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "recepcao"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }
