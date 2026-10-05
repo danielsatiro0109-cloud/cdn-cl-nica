@@ -3,11 +3,18 @@ import { Image } from "@/components/ui/image";
 import { Stethoscope, Check } from "lucide-react";
 
 const especialidadeLabels = {
+  geral: "Geral",
+  nutricao: "Nutrição",
+  psicologia: "Psicologia",
+  fisioterapia: "Fisioterapia",
+  medicina: "Medicina",
+  odontologia: "Odontologia",
+  enfermagem: "Enfermagem",
+  fonoaudiologia: "Fonoaudiologia",
   emagrecimento: "Emagrecimento",
   ganho_massa: "Ganho de massa",
   saude_clinica: "Saúde clínica",
   esportivo: "Esportivo",
-  geral: "Nutrição geral",
 };
 
 export default function ProfissionalCard({ profissional, selected, onClick, compact }) {
@@ -32,7 +39,7 @@ export default function ProfissionalCard({ profissional, selected, onClick, comp
       </div>
       <div className="flex-1 min-w-0">
         <h3 className="font-semibold text-slate-800 text-sm leading-tight truncate">{profissional.nome_completo}</h3>
-        <p className="text-xs text-emerald-600 mt-0.5">{especialidadeLabels[profissional.especialidade] || "Nutrição"}</p>
+        <p className="text-xs text-emerald-600 mt-0.5">{especialidadeLabels[profissional.especialidade] || "Geral"}</p>
         {!compact && profissional.bio && (
           <p className="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">{profissional.bio}</p>
         )}

@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Leaf, Home, CalendarPlus, Users, CalendarDays, Stethoscope } from "lucide-react";
+import { HeartPulse, Home, CalendarPlus, Users, CalendarDays, Stethoscope } from "lucide-react";
 
 const navItems = [
   { to: "/", label: "Início", icon: Home },
@@ -20,11 +20,11 @@ export default function Layout() {
       <header className="hidden md:flex sticky top-0 z-40 items-center justify-between px-6 py-3 bg-white/80 backdrop-blur-md border-b border-slate-100">
         <Link to="/" className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md">
-            <Leaf className="w-4.5 h-4.5 text-white" />
+            <HeartPulse className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="font-display font-bold text-slate-800 leading-none">NUTRICLIN</h1>
-            <p className="text-[10px] text-slate-400 tracking-wide">CLÍNICA DE NUTRIÇÃO</p>
+            <h1 className="font-display font-bold text-slate-800 leading-none">PROCLÍNICA VIRTUAL</h1>
+            <p className="text-[10px] text-slate-400 tracking-wide">CLÍNICA MULTIPROFISSIONAL</p>
           </div>
         </Link>
         <nav className="flex items-center gap-1">

@@ -85,7 +85,7 @@ export default function AgendaNutricionista() {
     setUpdating(c.id);
     try {
       await base44.entities.Consulta.update(c.id, { status: "PAGA" });
-      const codigoUnico = `NUTRI-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+      const codigoUnico = `PCV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
       const qrData = encodeURIComponent(JSON.stringify({ codigo: codigoUnico, consulta_id: c.id, paciente: c.paciente_nome }));
       const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}`;
       const comp = await base44.entities.ComprovanteConsulta.create({

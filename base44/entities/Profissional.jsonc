@@ -13,11 +13,18 @@
     "especialidade": {
       "type": "string",
       "enum": [
+        "geral",
+        "nutricao",
+        "psicologia",
+        "fisioterapia",
+        "medicina",
+        "odontologia",
+        "enfermagem",
+        "fonoaudiologia",
         "emagrecimento",
         "ganho_massa",
         "saude_clinica",
-        "esportivo",
-        "geral"
+        "esportivo"
       ],
       "title": "Especialidade"
     },

@@ -1,9 +1,18 @@
 import React from "react";
+import { HeartPulse } from "lucide-react";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+              <HeartPulse className="w-4 h-4 text-primary-foreground" />
+            </div>
+            <span className="font-bold text-foreground tracking-tight">PROCLÍNICA VIRTUAL</span>
+          </div>
+        </div>
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
             <Icon className="w-7 h-7 text-primary-foreground" aria-hidden="true" />

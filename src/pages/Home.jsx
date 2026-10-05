@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
-import { Leaf, CalendarPlus, HeartPulse, Apple, Share2, Stethoscope } from "lucide-react";
+import { HeartPulse, CalendarPlus, Apple, Stethoscope, AlertCircle, Clock, MessageCircle, CreditCard } from "lucide-react";
 
 export default function Home() {
   const [profissionais, setProfissionais] = useState([]);
@@ -15,13 +15,16 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const shareLink = `${window.location.origin}/cadastro`;
-  const whatsappShare = `https://wa.me/?text=${encodeURIComponent(`Faça seu pré-cadastro na NUTRICLIN! 🌿\nAcesse: ${shareLink}`)}`;
-
   const steps = [
     { icon: CalendarPlus, title: "Agende sua consulta", desc: "Escolha o profissional, serviço, data e horário disponível." },
     { icon: HeartPulse, title: "Receba sua confirmação", desc: "Pagamento e link da consulta online enviados pelo WhatsApp." },
-    { icon: Apple, title: "Comece sua evolução", desc: "Atendimento presencial ou online com nutricionista especialista." },
+    { icon: Apple, title: "Comece sua evolução", desc: "Atendimento presencial ou online com profissional especialista." },
+  ];
+
+  const pendencias = [
+    { icon: CreditCard, title: "Pagamento automático via Mercado Pago", desc: "As funções de backend (criar cobrança e webhook) exigem plano Builder+. Hoje o profissional marca o pagamento manualmente na agenda." },
+    { icon: MessageCircle, title: "Notificações WhatsApp automáticas", desc: "O envio automático para paciente e profissional exige conector WhatsApp (Builder+). Atualmente os links são gerados para envio manual." },
+    { icon: Clock, title: "Lembretes automáticos (24h e 1h antes)", desc: "Tarefas agendadas exigem plano Builder+." },
   ];
 
   return (
@@ -33,23 +36,20 @@ export default function Home() {
         <div className="relative">
           <div className="flex items-center gap-2.5 mb-4">
             <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <Leaf className="w-5 h-5 text-white" />
+              <HeartPulse className="w-5 h-5 text-white" />
             </div>
-            <span className="text-white/90 font-display font-bold tracking-wide">NUTRICLIN</span>
+            <span className="text-white/90 font-display font-bold tracking-wide">PROCLÍNICA VIRTUAL</span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight max-w-lg">
             Sua jornada de saúde começa aqui
           </h1>
           <p className="text-white/80 mt-3 max-w-md leading-relaxed">
-            Clínica de nutrição com atendimento humanizado. Agende online, pague com Pix ou cartão e faça sua consulta presencial ou por videochamada.
+            Clínica multiprofissional com atendimento humanizado. Agende online, pague com Pix ou cartão e faça sua consulta presencial ou por videochamada.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 mt-6">
             <Link to="/agendar" className="inline-flex items-center justify-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
-              <CalendarPlus className="w-4.5 h-4.5" /> Agendar consulta
+              <CalendarPlus className="w-5 h-5" /> Agendar consulta
             </Link>
-            <a href={whatsappShare} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-medium px-6 py-3 rounded-xl border border-white/20 hover:bg-white/25 transition-all">
-              <Share2 className="w-4.5 h-4.5" /> Indicar pré-cadastro
-            </a>
           </div>
         </div>
       </section>
@@ -105,23 +105,35 @@ export default function Home() {
                   )}
                 </div>
                 <h3 className="font-semibold text-slate-800 text-sm leading-tight">{p.nome_completo}</h3>
-                <p className="text-xs text-emerald-600 mt-0.5">{p.especialidade || "Nutrição"}</p>
+                <p className="text-xs text-emerald-600 mt-0.5 capitalize">{p.especialidade || "Geral"}</p>
               </div>
             ))}
           </div>
         )}
       </section>
 
-      {/* Share pre-registration */}
-      <section className="mt-10 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 p-6 text-center">
-        <Share2 className="w-8 h-8 text-emerald-500 mx-auto mb-3" />
-        <h2 className="font-display text-lg font-bold text-slate-800">Indique a NUTRICLIN</h2>
-        <p className="text-sm text-slate-500 mt-1 mb-4 max-w-md mx-auto">
-          Envie o link de pré-cadastro pelo WhatsApp para quem quiser agendar sua primeira consulta.
-        </p>
-        <a href={whatsappShare} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white font-medium px-5 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-all">
-          <Share2 className="w-4 h-4" /> Enviar pelo WhatsApp
-        </a>
+      {/* Pendências */}
+      <section className="mt-10">
+        <div className="flex items-center gap-2 mb-5">
+          <AlertCircle className="w-5 h-5 text-amber-500" />
+          <h2 className="font-display text-xl font-bold text-slate-800">Pendências</h2>
+        </div>
+        <div className="space-y-3">
+          {pendencias.map((p, i) => {
+            const Icon = p.icon;
+            return (
+              <div key={i} className="flex items-start gap-3 bg-amber-50/50 rounded-2xl border border-amber-100 p-4">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
+                  <Icon className="w-4 h-4 text-amber-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-slate-800 text-sm">{p.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{p.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
     </div>
   );

@@ -96,7 +96,7 @@ export default function Agendamento() {
   const whatsappLink = () => {
     const phone = (agendamento?.paciente_telefone || "").replace(/\D/g, "");
     const prof = agendamento?.profissional_nome ? `\n🩺 ${agendamento.profissional_nome}` : "";
-    const msg = `Olá ${agendamento?.paciente_nome}! Sua consulta na NUTRICLIN foi solicitada:\n\n📅 ${new Date(agendamento?.data + "T00:00").toLocaleDateString("pt-BR")} às ${agendamento?.horario}\n🩺 ${agendamento?.tipo_consulta}${prof}\n${agendamento?.modalidade === "online" ? "💻 Consulta online" : "📍 Presencial"}\n💰 Valor: R$ ${Number(agendamento?.valor).toFixed(2)}\n\nAguarde a confirmação do profissional. Em breve enviaremos o link de pagamento.`;
+    const msg = `Olá ${agendamento?.paciente_nome}! Sua consulta na PROCLÍNICA VIRTUAL foi solicitada:\n\n📅 ${new Date(agendamento?.data + "T00:00").toLocaleDateString("pt-BR")} às ${agendamento?.horario}\n🩺 ${agendamento?.tipo_consulta}${prof}\n${agendamento?.modalidade === "online" ? "💻 Consulta online" : "📍 Presencial"}\n💰 Valor: R$ ${Number(agendamento?.valor).toFixed(2)}\n\nAguarde a confirmação do profissional. Em breve enviaremos o link de pagamento.`;
     return `https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`;
   };
 

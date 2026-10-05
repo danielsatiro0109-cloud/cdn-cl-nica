@@ -5,10 +5,17 @@ import { ArrowLeft, Save, Loader2, Check } from "lucide-react";
 import PhotoUpload from "@/components/PhotoUpload";
 
 const especialidadeOptions = [
-  { value: "geral", label: "Nutrição geral" },
+  { value: "geral", label: "Geral" },
+  { value: "nutricao", label: "Nutrição" },
+  { value: "psicologia", label: "Psicologia" },
+  { value: "fisioterapia", label: "Fisioterapia" },
+  { value: "medicina", label: "Medicina" },
+  { value: "odontologia", label: "Odontologia" },
+  { value: "enfermagem", label: "Enfermagem" },
+  { value: "fonoaudiologia", label: "Fonoaudiologia" },
   { value: "emagrecimento", label: "Emagrecimento" },
   { value: "ganho_massa", label: "Ganho de massa" },
-  { value: "saude_clinica", label: "Saúde/Nutrição clínica" },
+  { value: "saude_clinica", label: "Saúde clínica" },
   { value: "esportivo", label: "Esportivo" },
 ];
 
@@ -60,7 +67,7 @@ export default function CadastroProfissional() {
         <ArrowLeft className="w-4 h-4" /> Voltar
       </Link>
       <h1 className="font-display text-2xl font-bold text-slate-800 mb-1">Cadastrar profissional</h1>
-      <p className="text-sm text-slate-500 mb-6">Registre o perfil do nutricionista.</p>
+      <p className="text-sm text-slate-500 mb-6">Registre o perfil do profissional.</p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <PhotoUpload value={form.foto_url} onChange={(url) => setField("foto_url", url)} label="Foto do profissional" />
@@ -71,7 +78,7 @@ export default function CadastroProfissional() {
             value={form.nome_completo}
             onChange={(e) => setField("nome_completo", e.target.value)}
             className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-            placeholder="Nome do nutricionista"
+            placeholder="Nome do profissional"
           />
         </div>
         <div>
