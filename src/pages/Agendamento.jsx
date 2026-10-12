@@ -7,10 +7,24 @@ import ProfissionalCard from "@/components/ProfissionalCard";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
 
+const nextAllowedDate = () => {
+  const d = new Date();
+  while (d.getDay() !== 1 && d.getDay() !== 3) {
+    d.setDate(d.getDate() + 1);
+  }
+  return d.toISOString().split("T")[0];
+};
+
+const isAllowedDay = (dateStr) => {
+  if (!dateStr) return false;
+  const day = new Date(dateStr + "T00:00").getDay();
+  return day === 1 || day === 3;
+};
+
 function generateTimeSlots(durationMin) {
   const slots = [];
-  const start = 8 * 60;
-  const end = 18 * 60;
+  const start = 9 * 60;
+  const end = 14 * 60;
   for (let t = start; t + durationMin <= end; t += durationMin) {
     const h = Math.floor(t / 60);
     const m = t % 60;
@@ -33,7 +47,7 @@ export default function Agendamento() {
   const [loadingServicos, setLoadingServicos] = useState(true);
   const [selectedServico, setSelectedServico] = useState(null);
   const [profissional, setProfissional] = useState(null);
-  const [data, setData] = useState(todayStr());
+  const [data, setData] = useState(nextAllowedDate());
   const [horario, setHorario] = useState(null);
   const [bookedSlots, setBookedSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
@@ -41,6 +55,10 @@ export default function Agendamento() {
   const [modalidade, setModalidade] = useState("presencial");
   const [saving, setSaving] = useState(false);
   const [agendamento, setAgendamento] = useState(null);
+  const [metodoPagamento, setMetodoPagamento] = useState("pix");
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState(null);
+  const [dataError, setDataError] = useState("");
 
   useEffect(() => {
     base44.entities.Servico.filter({ ativo: true })
@@ -81,7 +99,7 @@ export default function Agendamento() {
         horario,
         duracao_minutos: selectedServico.duracao_minutos,
         modalidade,
-        status: "SOLICITADA",
+        status: "AGUARDANDO_PAGAMENTO",
         valor: selectedServico.valor,
         profissional_id: profissional?.id,
         profissional_nome: profissional?.nome_completo,
@@ -93,11 +111,28 @@ export default function Agendamento() {
     }
   };
 
-  const whatsappLink = () => {
-    const phone = (agendamento?.paciente_telefone || "").replace(/\D/g, "");
-    const prof = agendamento?.profissional_nome ? `\n🩺 ${agendamento.profissional_nome}` : "";
-    const msg = `Olá ${agendamento?.paciente_nome}! Sua consulta na PROCLÍNICA VIRTUAL foi solicitada:\n\n📅 ${new Date(agendamento?.data + "T00:00").toLocaleDateString("pt-BR")} às ${agendamento?.horario}\n🩺 ${agendamento?.tipo_consulta}${prof}\n${agendamento?.modalidade === "online" ? "💻 Consulta online" : "📍 Presencial"}\n💰 Valor: R$ ${Number(agendamento?.valor).toFixed(2)}\n\nAguarde a confirmação do profissional. Em breve enviaremos o link de pagamento.`;
-    return `https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`;
+  const handleCheckout = async () => {
+    setCheckoutLoading(true);
+    setCheckoutError(null);
+    try {
+      const result = await base44.functions.invoke("createMercadoPagoPreference", {
+        consulta_id: agendamento.id,
+        valor: agendamento.valor,
+        titulo: agendamento.tipo_consulta,
+        quantidade: 1,
+        paciente_nome: agendamento.paciente_nome,
+        metodo: metodoPagamento,
+      });
+      if (result?.init_point) {
+        window.location.href = result.init_point;
+      } else {
+        setCheckoutError("Não foi possível gerar o link de pagamento. Tente novamente.");
+      }
+    } catch (e) {
+      setCheckoutError("Pagamento via Mercado Pago indisponível no plano atual. Contate a clínica.");
+    } finally {
+      setCheckoutLoading(false);
+    }
   };
 
   return (
@@ -172,9 +207,18 @@ export default function Agendamento() {
               type="date"
               min={todayStr()}
               value={data}
-              onChange={(e) => setData(e.target.value)}
+              onChange={(e) => {
+                if (isAllowedDay(e.target.value)) {
+                  setData(e.target.value);
+                  setDataError("");
+                } else {
+                  setDataError("Atendemos apenas segundas e quartas-feiras.");
+                }
+              }}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent"
             />
+            {dataError && <p className="text-xs text-rose-500 mt-1">{dataError}</p>}
+            <p className="text-xs text-slate-400 mt-1">Atendemos segundas e quartas-feiras, das 09:00 às 14:00.</p>
           </div>
           <label className="text-sm font-medium text-slate-700 mb-2 block">Horários disponíveis</label>
           {loadingSlots ? (
@@ -309,7 +353,7 @@ export default function Agendamento() {
           </div>
           <div className="mt-4 bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs text-blue-700 leading-relaxed">
             <CreditCard className="w-4 h-4 inline mr-1" />
-            Ao confirmar, sua consulta será solicitada. O profissional confirmará e enviará o link de pagamento pelo WhatsApp.
+            Ao continuar, você será direcionado ao pagamento via Mercado Pago (Pix ou cartão).
           </div>
           <div className="flex gap-3 mt-6">
             <button onClick={() => setStep(3)} className="flex-1 flex items-center justify-center gap-2 border border-slate-200 text-slate-600 font-medium py-3 rounded-xl hover:bg-slate-50 transition-all">
@@ -320,22 +364,23 @@ export default function Agendamento() {
               disabled={saving}
               className="flex-1 flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium py-3 rounded-xl shadow-md hover:bg-emerald-600 transition-all disabled:opacity-50"
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-              Confirmar agendamento
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+              Ir para pagamento
             </button>
           </div>
         </div>
       )}
 
-      {/* Step 5: Success */}
+      {/* Step 5: Checkout */}
       {step === 5 && agendamento && (
-        <div className="text-center py-6">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
-            <Check className="w-8 h-8 text-emerald-600" />
-          </div>
-          <h2 className="font-display text-xl font-bold text-slate-800">Consulta solicitada!</h2>
-          <p className="text-sm text-slate-500 mt-1">Aguarde a confirmação do profissional. Você receberá o link de pagamento pelo WhatsApp.</p>
-          <div className="bg-white rounded-2xl border border-slate-100 p-5 mt-5 text-left shadow-sm">
+        <div>
+          <h2 className="font-display text-xl font-bold text-slate-800 mb-1">Pagamento</h2>
+          <p className="text-sm text-slate-500 mb-5">Escolha a forma de pagamento e finalize.</p>
+
+          <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm mb-4">
+            <div className="flex items-center gap-2 text-slate-800 font-semibold border-b border-slate-50 pb-3 mb-2">
+              <Calendar className="w-4 h-4 text-emerald-500" /> Resumo
+            </div>
             <div className="text-sm space-y-2 text-slate-600">
               <div className="flex justify-between"><span className="text-slate-400">Serviço</span><span className="font-medium">{agendamento.tipo_consulta}</span></div>
               {agendamento.profissional_nome && (
@@ -343,22 +388,44 @@ export default function Agendamento() {
               )}
               <div className="flex justify-between"><span className="text-slate-400">Data</span><span className="font-medium">{new Date(agendamento.data + "T00:00").toLocaleDateString("pt-BR")}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">Horário</span><span className="font-medium">{agendamento.horario}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">Modalidade</span><span className="font-medium capitalize">{agendamento.modalidade === "online" ? "Online" : "Presencial"}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">Valor</span><span className="font-medium">R$ {Number(agendamento.valor).toFixed(2)}</span></div>
-              <div className="flex justify-between pt-2 border-t border-slate-50"><span className="text-slate-400">Status</span><span className="font-medium text-blue-600">Solicitada</span></div>
+              <div className="flex justify-between"><span className="text-slate-400">Modalidade</span><span className="font-medium">{agendamento.modalidade === "online" ? "Online" : "Presencial"}</span></div>
+              <div className="flex justify-between items-center pt-2 border-t border-slate-50">
+                <span className="text-slate-400">Valor</span>
+                <span className="font-bold text-emerald-600 text-lg">R$ {Number(agendamento.valor).toFixed(2)}</span>
+              </div>
             </div>
           </div>
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 w-full flex items-center justify-center gap-2 bg-[#25D366] text-white font-medium py-3 rounded-xl shadow-md hover:opacity-90 transition-all"
+
+          <label className="text-sm font-medium text-slate-700 mb-2 block">Forma de pagamento</label>
+          <div className="flex gap-3 mb-5">
+            <button
+              onClick={() => setMetodoPagamento("pix")}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium border-2 transition-all ${metodoPagamento === "pix" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500"}`}
+            >
+              Pix
+            </button>
+            <button
+              onClick={() => setMetodoPagamento("cartao")}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium border-2 transition-all ${metodoPagamento === "cartao" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500"}`}
+            >
+              <CreditCard className="w-4 h-4" /> Cartão
+            </button>
+          </div>
+
+          <button
+            onClick={handleCheckout}
+            disabled={checkoutLoading}
+            className="w-full flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium py-3 rounded-xl shadow-md hover:bg-emerald-600 transition-all disabled:opacity-50"
           >
-            <MessageCircle className="w-4 h-4" /> Enviar detalhes pelo WhatsApp
-          </a>
-          <Link to="/" className="mt-3 block w-full text-center text-sm text-slate-500 hover:text-emerald-600 transition-colors">
-            Voltar ao início
-          </Link>
+            {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+            Pagar agora
+          </button>
+          {checkoutError && (
+            <p className="text-xs text-rose-500 mt-3 text-center">{checkoutError}</p>
+          )}
+          <button onClick={() => setStep(4)} className="mt-3 block w-full text-center text-sm text-slate-500 hover:text-emerald-600 transition-colors">
+            Voltar
+          </button>
         </div>
       )}
     </div>

@@ -18,7 +18,7 @@ export default function Home() {
   const steps = [
     { icon: CalendarPlus, title: "Agende sua consulta", desc: "Escolha o profissional, serviço, data e horário disponível." },
     { icon: HeartPulse, title: "Receba sua confirmação", desc: "Pagamento e link da consulta online enviados pelo WhatsApp." },
-    { icon: Apple, title: "Comece sua evolução", desc: "Atendimento presencial ou online com profissional especialista." },
+    { icon: Apple, title: "Comece sua evolução", desc: "Atendimento online com profissional especialista." },
   ];
 
   const pendencias = [
@@ -44,7 +44,7 @@ export default function Home() {
             Sua jornada de saúde começa aqui
           </h1>
           <p className="text-white/80 mt-3 max-w-md leading-relaxed">
-            Clínica multiprofissional com atendimento humanizado. Agende online, pague com Pix ou cartão e faça sua consulta presencial ou por videochamada.
+            Clínica multiprofissional com atendimento humanizado. Agende online, pague com Pix ou cartão e faça sua consulta por videochamada.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 mt-6">
             <Link to="/agendar" className="inline-flex items-center justify-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">

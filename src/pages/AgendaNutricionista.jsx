@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, X, Phone, User, QrCode, Ban } from "lucide-react";
+import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, Phone, User, QrCode, Ban } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import ComprovanteCard from "@/components/ComprovanteCard";
 
@@ -12,8 +12,6 @@ export default function AgendaNutricionista() {
   const [consultas, setConsultas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(null);
-  const [recusaId, setRecusaId] = useState(null);
-  const [motivoRecusa, setMotivoRecusa] = useState("");
   const [comprovantes, setComprovantes] = useState({});
   const [showComprovante, setShowComprovante] = useState(null);
 
@@ -42,43 +40,6 @@ export default function AgendaNutricionista() {
 
   const updateLocal = (id, changes) => {
     setConsultas((prev) => prev.map((c) => (c.id === id ? { ...c, ...changes } : c)));
-  };
-
-  const handleConfirm = async (c) => {
-    setUpdating(c.id);
-    try {
-      await base44.entities.Consulta.update(c.id, { status: "ACEITA" });
-      try {
-        const result = await base44.functions.invoke("createMercadoPagoPreference", {
-          consulta_id: c.id,
-          valor: c.valor,
-          titulo: c.tipo_consulta,
-          quantidade: 1,
-          paciente_nome: c.paciente_nome,
-        });
-        updateLocal(c.id, { status: "AGUARDANDO_PAGAMENTO" });
-        const phone = (c.paciente_telefone || "").replace(/\D/g, "");
-        const msg = `Olá ${c.paciente_nome}! Sua consulta foi confirmada ✅\n\n📅 ${new Date(c.data + "T00:00").toLocaleDateString("pt-BR")} às ${c.horario}\n🩺 ${c.profissional_nome || ""}\n💰 Valor: ${formatCurrency(c.valor)}\n\nLink de pagamento: ${result.init_point}`;
-        window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, "_blank");
-      } catch (e) {
-        updateLocal(c.id, { status: "ACEITA" });
-      }
-    } catch (e) {} finally {
-      setUpdating(null);
-    }
-  };
-
-  const handleRecusar = async (c) => {
-    if (!motivoRecusa.trim()) return;
-    setUpdating(c.id);
-    try {
-      await base44.entities.Consulta.update(c.id, { status: "RECUSADA", motivo_recusa: motivoRecusa });
-      updateLocal(c.id, { status: "RECUSADA", motivo_recusa: motivoRecusa });
-      setRecusaId(null);
-      setMotivoRecusa("");
-    } catch (e) {} finally {
-      setUpdating(null);
-    }
   };
 
   const handleMarcarPago = async (c) => {
@@ -129,9 +90,7 @@ export default function AgendaNutricionista() {
     const phone = (c.paciente_telefone || "").replace(/\D/g, "");
     let msg = "";
     if (type === "pagamento") {
-      msg = `Olá ${c.paciente_nome}! Sua consulta está confirmada. Realize o pagamento para garantir sua reserva.\n\n💰 Valor: ${formatCurrency(c.valor)}\n📅 ${new Date(c.data + "T00:00").toLocaleDateString("pt-BR")} às ${c.horario}`;
-    } else if (type === "recusa") {
-      msg = `Olá ${c.paciente_nome}. Não foi possível confirmar sua consulta para ${new Date(c.data + "T00:00").toLocaleDateString("pt-BR")} às ${c.horario}.\n\nMotivo: ${c.motivo_recusa || "Horário indisponível"}\n\nEntre em contato para reagendar.`;
+      msg = `Olá ${c.paciente_nome}! Realize o pagamento para garantir sua reserva.\n\n💰 Valor: ${formatCurrency(c.valor)}\n📅 ${new Date(c.data + "T00:00").toLocaleDateString("pt-BR")} às ${c.horario}`;
     } else if (type === "comprovante") {
       const comp = comprovantes[c.id];
       msg = `Olá ${c.paciente_nome}! Sua consulta está CONFIRMADA e PAGA ✅\n\n📅 ${new Date(c.data + "T00:00").toLocaleDateString("pt-BR")} às ${c.horario}\n🩺 ${c.profissional_nome || ""}\n💰 Valor: ${formatCurrency(c.valor)}\n\nCódigo de identificação: ${comp?.codigo_unico || ""}\nApresente este código na recepção.`;
@@ -141,15 +100,15 @@ export default function AgendaNutricionista() {
 
   const stats = {
     total: consultas.filter((c) => c.status !== "CANCELADA" && c.status !== "RECUSADA").length,
-    solicitadas: consultas.filter((c) => c.status === "SOLICITADA").length,
     aguardando: consultas.filter((c) => c.status === "AGUARDANDO_PAGAMENTO").length,
     pagas: consultas.filter((c) => c.status === "PAGA").length,
+    concluidas: consultas.filter((c) => c.status === "CONCLUIDA").length,
   };
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <h1 className="font-display text-2xl font-bold text-slate-800 mb-1">Agenda do dia</h1>
-      <p className="text-sm text-slate-500 mb-5">Confirme consultas e gerencie pagamentos.</p>
+      <p className="text-sm text-slate-500 mb-5">Visualização da agenda e controle de pagamentos.</p>
 
       <input
         type="date"
@@ -161,9 +120,9 @@ export default function AgendaNutricionista() {
       <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-6">
         {[
           { label: "Total", value: stats.total, color: "text-slate-800", bg: "bg-slate-50" },
-          { label: "Solicitadas", value: stats.solicitadas, color: "text-blue-600", bg: "bg-blue-50" },
           { label: "Aguardando", value: stats.aguardando, color: "text-amber-600", bg: "bg-amber-50" },
           { label: "Pagas", value: stats.pagas, color: "text-emerald-600", bg: "bg-emerald-50" },
+          { label: "Concluídas", value: stats.concluidas, color: "text-blue-600", bg: "bg-blue-50" },
         ].map((s, i) => (
           <div key={i} className={`rounded-xl ${s.bg} p-3 text-center`}>
             <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
@@ -216,24 +175,6 @@ export default function AgendaNutricionista() {
               )}
 
               <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-50">
-                {c.status === "SOLICITADA" && (
-                  <>
-                    <button onClick={() => handleConfirm(c)} disabled={updating === c.id} className="flex items-center gap-1.5 text-xs bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-600 transition-all disabled:opacity-50">
-                      {updating === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />} Confirmar
-                    </button>
-                    {recusaId === c.id ? (
-                      <div className="flex items-center gap-1.5 flex-1 min-w-[180px]">
-                        <input value={motivoRecusa} onChange={(e) => setMotivoRecusa(e.target.value)} placeholder="Motivo da recusa..." className="flex-1 text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-rose-400" />
-                        <button onClick={() => handleRecusar(c)} disabled={!motivoRecusa.trim() || updating === c.id} className="text-xs bg-rose-500 text-white px-2.5 py-1.5 rounded-lg font-medium hover:bg-rose-600 disabled:opacity-50">OK</button>
-                        <button onClick={() => { setRecusaId(null); setMotivoRecusa(""); }} className="text-xs text-slate-400 px-1.5">✕</button>
-                      </div>
-                    ) : (
-                      <button onClick={() => setRecusaId(c.id)} className="flex items-center gap-1.5 text-xs bg-rose-50 text-rose-600 px-3 py-1.5 rounded-lg font-medium hover:bg-rose-100 transition-all">
-                        <X className="w-3 h-3" /> Recusar
-                      </button>
-                    )}
-                  </>
-                )}
                 {(c.status === "ACEITA" || c.status === "AGUARDANDO_PAGAMENTO") && (
                   <>
                     <button onClick={() => handleMarcarPago(c)} disabled={updating === c.id} className="flex items-center gap-1.5 text-xs bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-600 transition-all disabled:opacity-50">
