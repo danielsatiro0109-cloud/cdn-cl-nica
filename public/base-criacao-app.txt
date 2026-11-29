@@ -1,0 +1,301 @@
+=======================================================================
+PROCLÍNICA VIRTUAL — BASE DE CRIAÇÃO DO APP
+Documento gerado em 29/11/2026
+=======================================================================
+
+1. VISÃO GERAL
+-----------------------------------------------------------------------
+Aplicação de gestão para clínica multiprofissional com atendimento
+online. Cobre cadastro de profissionais e pacientes, configuração de
+serviços, agendamento com controle de disponibilidade, checkout de
+pagamento (Pix ou cartão), comprovante com QR Code e painel
+administrativo com controle de acesso por perfil.
+
+Principais objetivos:
+- Automatizar o agendamento de consultas.
+- Direcionar o paciente do resumo do agendamento direto ao checkout.
+- Registrar pagamentos e gerar comprovante de consulta.
+- Manter a agenda do profissional como visualização e controle.
+- Restringir dados e telas conforme o papel do usuário.
+
+2. ARQUITETURA E STACK
+-----------------------------------------------------------------------
+- Frontend: React + Vite + Tailwind CSS (mobile-first).
+- Componentes de UI: shadcn/ui + ícones lucide-react.
+- Roteamento: react-router-dom (src/App.jsx).
+- Backend: Base44 (autenticação, entidades, RLS, funções).
+- SDK: @base44/sdk (cliente pré-inicializado em src/api/base44Client.js).
+- Idioma: português do Brasil.
+- App publicado em: https://cheerful-nutri-clin-flow.base44.app
+
+3. PERFIS DE ACESSO E PERMISSÕES
+-----------------------------------------------------------------------
+O papel do usuário fica no campo "role" da entidade User:
+  admin | profissional | recepcao | paciente  (padrão: paciente)
+
+ADMIN
+- Acesso total a todas as telas e menus.
+- Gerencia profissionais, serviços, usuários, permissões e configurações.
+- Vê todos os pacientes, consultas, pagamentos e comprovantes.
+
+PROFISSIONAL
+- Vê a própria agenda (somente visualização da agenda do dia).
+- Vê pacientes e consultas vinculadas ao seu profissional_id.
+- Pode marcar pagamento manual, concluir e cancelar consultas.
+- Vê comprovantes das próprias consultas.
+- Não acessa configurações nem gestão de usuários.
+
+RECEPÇÃO
+- Vê todos os pacientes, agenda de todos os profissionais,
+  pagamentos e comprovantes.
+- Pode cadastrar pacientes e profissionais.
+- Não acessa configurações nem gestão de usuários.
+
+PACIENTE
+- Acessa a página inicial e o fluxo de agendamento.
+- Vê apenas as próprias consultas (created_by_id).
+
+Proteção em duas camadas:
+- Frontend: componente RoleGuard bloqueia rotas por papel.
+- Backend: RLS configurado em cada entidade.
+
+4. MODELO DE DADOS (ENTIDADES)
+-----------------------------------------------------------------------
+Todas as entidades possuem os campos automáticos: id, created_date,
+updated_date, created_by_id.
+
+4.1 User (entidade nativa)
+- role: enum [admin, profissional, recepcao, paciente] (padrão paciente)
+- profissional_id: vínculo com a entidade Profissional
+- ativo: boolean (padrão true)
+
+4.2 Profissional
+- nome_completo (obrigatório)
+- foto_url
+- especialidade: geral, nutricao, psicologia, fisioterapia, medicina,
+  odontologia, enfermagem, fonoaudiologia, emagrecimento,
+  ganho_massa, saude_clinica, esportivo
+- bio
+- whatsapp
+- email
+- chave_pix
+- valor_consulta (number)
+- ativo (boolean, padrão true)
+RLS: leitura para admin, recepcao, paciente e o próprio profissional;
+criação/exclusão apenas admin; edição admin ou o próprio profissional.
+
+4.3 Servico
+- nome (obrigatório)
+- descricao
+- duracao_minutos (number) -> define os intervalos da agenda
+- valor (number)
+- modalidade: presencial | online | ambos (padrão ambos)
+- ativo (boolean, padrão true)
+RLS: leitura aberta; criação/edição/exclusão apenas admin.
+
+4.4 Paciente
+- nome_completo (obrigatório)
+- telefone (obrigatório)
+- foto_url
+- email
+- data_nascimento (date)
+- objetivo: emagrecimento | ganho_massa | saude_clinica | esportivo
+- alergias
+- medicamentos
+- observacoes
+- historico
+- profissional_ids: array de IDs dos profissionais vinculados
+RLS: leitura para admin, recepcao, profissional vinculado e o próprio
+criador; criação/edição para admin, recepcao e profissional; exclusão
+apenas admin.
+
+4.5 Disponibilidade
+- profissional_id (obrigatório)
+- profissional_nome
+- dia_semana: segunda, terca, quarta, quinta, sexta, sabado, domingo
+- horario_inicio
+- horario_fim
+Padrão atual da clínica: segunda 09:00-14:00 e quarta 09:00-14:00.
+Nenhum outro dia ou horário é exibido como agendável ao paciente.
+RLS: leitura para admin, recepcao e o próprio profissional; criação
+para admin, recepcao e profissional; edição/exclusão admin ou o
+próprio profissional.
+
+4.6 Consulta
+- paciente_id, paciente_nome, paciente_telefone
+- profissional_id, profissional_nome
+- tipo_consulta
+- data (date, obrigatório)
+- horario (obrigatório)
+- duracao_minutos
+- modalidade: presencial | online
+- status: SOLICITADA | ACEITA | AGUARDANDO_PAGAMENTO | PAGA |
+  CONCLUIDA | RECUSADA | CANCELADA (padrão SOLICITADA)
+- motivo_recusa
+- meet_link
+- valor (number)
+- observacoes
+RLS: leitura para admin, recepcao, profissional vinculado e criador;
+criação para todos os papéis; edição para admin, recepcao e
+profissional vinculado; exclusão apenas admin.
+
+4.7 Pagamento
+- consulta_id (obrigatório)
+- paciente_nome
+- profissional_id, profissional_nome
+- valor (obrigatório)
+- metodo: pix | cartao
+- status: pendente | aprovado | cancelado (padrão pendente)
+- payment_id (Mercado Pago)
+- external_reference (= consulta_id)
+- init_point (URL de checkout)
+RLS: leitura para admin, recepcao e profissional vinculado; criação e
+edição para admin e recepcao; exclusão apenas admin.
+
+4.8 ComprovanteConsulta
+- consulta_id (obrigatório)
+- codigo_unico (obrigatório)
+- qr_code_url
+- paciente_nome
+- profissional_id, profissional_nome
+- data (date)
+- horario
+RLS: leitura para admin, recepcao e profissional vinculado; criação
+para admin, recepcao e profissional; edição/exclusão apenas admin.
+
+VÍNCULOS ENTRE ENTIDADES
+Profissional <-> Disponibilidade (profissional_id)
+Profissional <-> Paciente (profissional_ids)
+Profissional <-> Consulta (profissional_id / profissional_nome)
+Paciente <-> Consulta (paciente_id / paciente_nome)
+Consulta <-> Pagamento (consulta_id)
+Consulta <-> ComprovanteConsulta (consulta_id)
+User <-> Profissional (profissional_id)
+
+5. TELAS E ROTAS
+-----------------------------------------------------------------------
+Públicas / autenticação:
+  /login, /register, /forgot-password, /reset-password, /mfa
+  /pagamento/sucesso, /pagamento/falha, /pagamento/pendente
+  /oauth/consent (consentimento OAuth)
+
+Área autenticada (layout com sidebar):
+  /                    Início (hero, como funciona, equipe, pendências)
+  /agendar             Agendamento em etapas + checkout
+  /agenda              Agenda do dia (admin, profissional, recepcao)
+  /pacientes           Lista de pacientes
+  /cadastro            Cadastro de paciente
+  /paciente/:id        Ficha do paciente + histórico
+  /profissionais       Lista de profissionais
+  /cadastro-profissional  Cadastro de profissional (admin)
+  /pagamentos          Lista de pagamentos (admin, recepcao)
+  /comprovantes        Comprovantes emitidos
+  /configuracoes       Serviços e configurações (admin)
+  /usuarios            Usuários e permissões (admin)
+  /pendencias          Pendências técnicas (admin)
+  /*                   Página não encontrada
+
+6. COMPONENTES PRINCIPAIS
+-----------------------------------------------------------------------
+- Layout.jsx: sidebar desktop + drawer mobile, menu filtrado por papel.
+- RoleGuard.jsx: bloqueia rotas por papel.
+- ProtectedRoute.jsx: exige autenticação.
+- StatusBadge.jsx: etiqueta visual de status da consulta.
+- ComprovanteCard.jsx: QR Code + código único do comprovante.
+- PhotoUpload.jsx: foto de perfil (galeria/câmera, upload privado).
+- ProfissionalCard.jsx / ServicoCard.jsx: seleção em cards.
+- MfaFlow / MfaManage / MfaParts: autenticação em dois fatores.
+- Componentes shadcn/ui em src/components/ui.
+
+7. FLUXO DE AGENDAMENTO E PAGAMENTO
+-----------------------------------------------------------------------
+ETAPA 1 — Escolha do serviço (duração e valor definem a agenda).
+ETAPA 2 — Profissional, data e horário.
+  - Dias permitidos: segunda-feira e quarta-feira.
+  - Janela: 09:00 às 14:00.
+  - Horários gerados respeitam a duração do serviço escolhido.
+  - Horários já ocupados são removidos.
+ETAPA 3 — Dados do paciente (nome, telefone, e-mail, objetivo) e
+  modalidade (presencial/online).
+ETAPA 4 — Resumo do agendamento -> botão "Ir para pagamento".
+  - Cria a Consulta já com status AGUARDANDO_PAGAMENTO
+    (não existe mais etapa de aceite do profissional).
+ETAPA 5 — Checkout direto:
+  - Resumo (profissional, data, horário, valor).
+  - Escolha Pix ou cartão.
+  - Botão "Pagar agora" chama a função createMercadoPagoPreference e
+    redireciona ao init_point do Mercado Pago.
+  - external_reference = consulta_id; back_urls de retorno para
+    /pagamento/sucesso, /pagamento/falha e /pagamento/pendente.
+
+CICLO DE VIDA DA CONSULTA
+  AGUARDANDO_PAGAMENTO -> PAGA -> CONCLUIDA
+  Cancelamentos: CANCELADA.
+  (Status legados SOLICITADA/ACEITA/RECUSADA permanecem no schema para
+  compatibilidade com registros antigos.)
+
+APÓS PAGAMENTO APROVADO
+  - Consulta passa a PAGA.
+  - Gera ComprovanteConsulta (código único + QR Code).
+  - Notificação ao paciente e ao profissional via WhatsApp.
+
+PAINEL DO PROFISSIONAL
+  - Apenas visualização da agenda (dia, hora, paciente, modalidade).
+  - Sem botões de confirmar/recusar.
+  - Mantém: marcar pago (confirmação manual), gerar comprovante,
+    enviar WhatsApp, concluir e cancelar.
+
+8. REGRAS DE NEGÓCIO
+-----------------------------------------------------------------------
+- Não é possível agendar fora de segunda e quarta, nem fora de
+  09:00-14:00.
+- Os intervalos da agenda derivam da duração do serviço.
+- Dupla reserva evitada pela verificação de horários ocupados.
+- Valores e durações vêm sempre do cadastro de Servico; nunca são
+  inventados.
+- Consulta criada sem status intermediário de aceite.
+- Comprovante só é emitido para consulta PAGA.
+- Acesso a dados filtrado por RLS no backend, além do RoleGuard.
+
+9. AGENTE DE IA
+-----------------------------------------------------------------------
+Arquivo: base44/agents/nutriclin_atendente.jsonc
+- Assistente de atendimento da clínica (tom acolhedor e profissional).
+- Sem diagnósticos, prescrições ou orientações clínicas.
+- Ferramentas: leitura de Servico, Profissional, ComprovanteConsulta;
+  leitura/criação/edição de Consulta; leitura/criação/edição de
+  Paciente.
+- Encaminha para atendimento humano quando necessário.
+- Observação: as instruções do agente ainda descrevem o ciclo antigo
+  (SOLICITADA -> ACEITA). Recomenda-se alinhar ao fluxo atual.
+
+10. INTEGRAÇÕES E PENDÊNCIAS
+-----------------------------------------------------------------------
+- Mercado Pago: função createMercadoPagoPreference (backend) e
+  webhook de confirmação. Requer plano Builder+.
+- Notificações automáticas de WhatsApp (paciente e profissional).
+  Requer conector WhatsApp (Builder+). Hoje os links são gerados para
+  envio manual.
+- Lembretes automáticos 24h e 1h antes da consulta. Requer tarefas
+  agendadas (Builder+).
+
+11. ESTRUTURA DE ARQUIVOS
+-----------------------------------------------------------------------
+src/
+  App.jsx                    Rotas e provedores
+  pages/                     Telas (Home, Agendamento, Agenda, etc.)
+  components/                Componentes de UI e domínio
+  components/ui/             Componentes shadcn/ui
+  lib/                       AuthContext, utils, PageNotFound
+  hooks/                     useUserRole, use-mobile, use-size
+  api/base44Client.js        Cliente SDK
+base44/
+  entities/                  Schemas JSONC das 8 entidades
+  agents/                    Agente de atendimento
+  config.jsonc               Nome e comandos do app
+index.html                   Metadados da página
+tailwind.config.js           Tokens e tema
+
+=======================================================================
+FIM DO DOCUMENTO
+=======================================================================
