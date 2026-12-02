@@ -115,21 +115,18 @@ export default function Agendamento() {
     setCheckoutLoading(true);
     setCheckoutError(null);
     try {
-      const result = await base44.functions.invoke("createMercadoPagoPreference", {
+      const response = await base44.functions.invoke("createMercadoPagoPreference", {
         consulta_id: agendamento.id,
-        valor: agendamento.valor,
-        titulo: agendamento.tipo_consulta,
-        quantidade: 1,
-        paciente_nome: agendamento.paciente_nome,
         metodo: metodoPagamento,
       });
-      if (result?.init_point) {
-        window.location.href = result.init_point;
+      const initPoint = response?.data?.init_point;
+      if (initPoint) {
+        window.location.href = initPoint;
       } else {
         setCheckoutError("Não foi possível gerar o link de pagamento. Tente novamente.");
       }
     } catch (e) {
-      setCheckoutError("Pagamento via Mercado Pago indisponível no plano atual. Contate a clínica.");
+      setCheckoutError(e?.response?.data?.error || "Não foi possível iniciar o pagamento. Tente novamente.");
     } finally {
       setCheckoutLoading(false);
     }

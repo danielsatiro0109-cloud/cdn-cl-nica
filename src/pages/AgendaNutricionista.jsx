@@ -3,11 +3,13 @@ import { base44 } from "@/api/base44Client";
 import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, Phone, User, QrCode, Ban } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import ComprovanteCard from "@/components/ComprovanteCard";
+import { useUserRole } from "@/hooks/useUserRole";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
 const formatCurrency = (v) => `R$ ${Number(v || 0).toFixed(2)}`;
 
 export default function AgendaNutricionista() {
+  const { canSeePayments } = useUserRole();
   const [data, setData] = useState(todayStr());
   const [consultas, setConsultas] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -177,9 +179,11 @@ export default function AgendaNutricionista() {
               <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-50">
                 {(c.status === "ACEITA" || c.status === "AGUARDANDO_PAGAMENTO") && (
                   <>
-                    <button onClick={() => handleMarcarPago(c)} disabled={updating === c.id} className="flex items-center gap-1.5 text-xs bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-600 transition-all disabled:opacity-50">
-                      {updating === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />} {c.status === "ACEITA" ? "Marcar pago" : "Confirmar pagamento"}
-                    </button>
+                    {canSeePayments && (
+                      <button onClick={() => handleMarcarPago(c)} disabled={updating === c.id} className="flex items-center gap-1.5 text-xs bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-600 transition-all disabled:opacity-50">
+                        {updating === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />} {c.status === "ACEITA" ? "Marcar pago" : "Confirmar pagamento"}
+                      </button>
+                    )}
                     <a href={whatsappLink(c, "pagamento")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs bg-[#25D366]/10 text-[#1a9c50] px-3 py-1.5 rounded-lg font-medium hover:bg-[#25D366]/20 transition-all">
                       <MessageCircle className="w-3 h-3" /> WhatsApp
                     </a>
