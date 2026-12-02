@@ -7,15 +7,12 @@ const PIX_EXCLUDED = [
   { id: 'debit_card' },
   { id: 'ticket' },
   { id: 'atm' },
-  { id: 'account_money' },
   { id: 'prepaid_card' },
 ];
 
 const CARD_EXCLUDED = [
   { id: 'bank_transfer' },
   { id: 'ticket' },
-  { id: 'atm' },
-  { id: 'account_money' },
 ];
 
 export default async function (req) {
