@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
-import { HeartPulse, CalendarPlus, Apple, Stethoscope } from "lucide-react";
+import { HeartPulse, CalendarPlus, Apple, Stethoscope, UserPlus } from "lucide-react";
 
 export default function Home() {
   const [profissionais, setProfissionais] = useState([]);
@@ -43,6 +43,9 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row gap-3 mt-6">
             <Link to="/agendar" className="inline-flex items-center justify-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
               <CalendarPlus className="w-5 h-5" /> Agendar consulta
+            </Link>
+            <Link to="/seja-profissional" className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all">
+              <UserPlus className="w-5 h-5" /> Indique um profissional
             </Link>
           </div>
         </div>

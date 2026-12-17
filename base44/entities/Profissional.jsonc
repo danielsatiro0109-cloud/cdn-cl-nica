@@ -30,7 +30,36 @@
     },
     "bio": {
       "type": "string",
-      "title": "Biografia"
+      "title": "Descri\u00e7\u00e3o do profissional"
+    },
+    "rg": {
+      "type": "string",
+      "title": "RG"
+    },
+    "cpf": {
+      "type": "string",
+      "title": "CPF"
+    },
+    "endereco": {
+      "type": "string",
+      "title": "Endere\u00e7o"
+    },
+    "documentos": {
+      "type": "array",
+      "title": "Documentos (PDF)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome do arquivo"
+          },
+          "file_uri": {
+            "type": "string",
+            "title": "Arquivo"
+          }
+        }
+      }
     },
     "whatsapp": {
       "type": "string",

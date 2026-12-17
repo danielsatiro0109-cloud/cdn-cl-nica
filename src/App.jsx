@@ -30,6 +30,7 @@ import Mfa from './pages/Mfa';
 import Indicacao from './pages/Indicacao';
 import PortalPaciente from './pages/PortalPaciente';
 import ConvitePaciente from './pages/ConvitePaciente';
+import SejaProfissional from './pages/SejaProfissional';
 import RoleGuard from '@/components/RoleGuard';
 
 const AuthenticatedApp = () => {
@@ -77,6 +78,7 @@ const AuthenticatedApp = () => {
         <Route path="/convite" element={<RoleGuard allowedRoles={["profissional", "admin"]}><ConvitePaciente /></RoleGuard>} />
       </Route>
       <Route path="/indicacao/:codigo" element={<Indicacao />} />
+      <Route path="/seja-profissional" element={<SejaProfissional />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
