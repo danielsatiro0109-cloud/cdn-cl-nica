@@ -2,11 +2,12 @@ import React, { useState, useRef } from "react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { Upload, Loader2, X, User, Camera } from "lucide-react";
+import CameraCapture from "@/components/CameraCapture";
 
 export default function PhotoUpload({ value, onChange, label = "Foto" }) {
   const [uploading, setUploading] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const inputRef = useRef(null);
-  const cameraRef = useRef(null);
 
   const handleFile = async (file) => {
     if (!file) return;
@@ -51,7 +52,7 @@ export default function PhotoUpload({ value, onChange, label = "Foto" }) {
           </button>
           <button
             type="button"
-            onClick={() => cameraRef.current?.click()}
+            onClick={() => setCameraOpen(true)}
             disabled={uploading}
             className="flex items-center gap-2 text-sm text-slate-600 font-medium px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all disabled:opacity-50"
           >
@@ -66,13 +67,10 @@ export default function PhotoUpload({ value, onChange, label = "Foto" }) {
           className="hidden"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
-        <input
-          ref={cameraRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="hidden"
-          onChange={(e) => handleFile(e.target.files?.[0])}
+        <CameraCapture
+          open={cameraOpen}
+          onClose={() => setCameraOpen(false)}
+          onCapture={handleFile}
         />
       </div>
     </div>
