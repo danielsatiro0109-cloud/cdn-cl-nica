@@ -3,7 +3,7 @@ import { Copy, Check, MessageCircle, Link2 } from "lucide-react";
 
 export default function ConviteProfissionalCard() {
   const [copiado, setCopiado] = useState(false);
-  const link = `${window.location.origin}/seja-profissional`;
+  const link = "https://preview-sandbox--6ab263ac0b816fd1777e47c3.base44.app/seja-profissional";
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(link)}`;
 
   const copiar = async () => {
