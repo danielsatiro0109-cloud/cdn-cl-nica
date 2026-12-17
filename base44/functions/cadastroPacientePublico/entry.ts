@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
-const CAMPOS = ['nome_completo', 'foto_url', 'telefone', 'email', 'data_nascimento', 'objetivo', 'alergias', 'medicamentos', 'observacoes', 'historico'];
+const CAMPOS = ['nome_completo', 'foto_url', 'telefone', 'email', 'cpf', 'rg', 'endereco', 'data_nascimento', 'objetivo', 'alergias', 'medicamentos', 'observacoes', 'historico'];
 
 export default async function (req) {
   try {

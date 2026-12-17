@@ -14,6 +14,9 @@ const formInicial = {
   foto_url: "",
   telefone: "",
   email: "",
+  cpf: "",
+  rg: "",
+  endereco: "",
   data_nascimento: "",
   objetivo: "emagrecimento",
   alergias: "",
@@ -71,6 +74,37 @@ export default function PacienteForm({ onSubmit, submitLabel = "Salvar paciente"
             placeholder="email@exemplo.com"
           />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="text-sm font-medium text-slate-700 mb-1.5 block">CPF</label>
+          <input
+            value={form.cpf}
+            onChange={(e) => setField("cpf", e.target.value)}
+            className={inputClass}
+            placeholder="000.000.000-00"
+          />
+        </div>
+        <div>
+          <label className="text-sm font-medium text-slate-700 mb-1.5 block">RG</label>
+          <input
+            value={form.rg}
+            onChange={(e) => setField("rg", e.target.value)}
+            className={inputClass}
+            placeholder="00.000.000-0"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="text-sm font-medium text-slate-700 mb-1.5 block">Endereço</label>
+        <input
+          value={form.endereco}
+          onChange={(e) => setField("endereco", e.target.value)}
+          className={inputClass}
+          placeholder="Rua, número, bairro, cidade"
+        />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

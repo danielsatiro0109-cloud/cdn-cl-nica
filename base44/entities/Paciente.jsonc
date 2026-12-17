@@ -18,6 +18,18 @@
       "type": "string",
       "title": "E-mail"
     },
+    "cpf": {
+      "type": "string",
+      "title": "CPF"
+    },
+    "rg": {
+      "type": "string",
+      "title": "RG"
+    },
+    "endereco": {
+      "type": "string",
+      "title": "Endere\u00e7o"
+    },
     "data_nascimento": {
       "type": "string",
       "format": "date",

@@ -97,6 +97,29 @@ export default function FichaPaciente() {
           </div>
         )}
 
+        {(paciente.cpf || paciente.rg || paciente.endereco) && (
+          <div className="mt-4 pt-4 border-t border-slate-50 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+            {paciente.cpf && (
+              <div>
+                <p className="text-[11px] text-slate-400">CPF</p>
+                <p className="text-sm text-slate-700">{paciente.cpf}</p>
+              </div>
+            )}
+            {paciente.rg && (
+              <div>
+                <p className="text-[11px] text-slate-400">RG</p>
+                <p className="text-sm text-slate-700">{paciente.rg}</p>
+              </div>
+            )}
+            {paciente.endereco && (
+              <div className="sm:col-span-2">
+                <p className="text-[11px] text-slate-400">Endereço</p>
+                <p className="text-sm text-slate-700">{paciente.endereco}</p>
+              </div>
+            )}
+          </div>
+        )}
+
         {paciente.historico && (
           <div className="mt-4 pt-4 border-t border-slate-50">
             <p className="text-xs font-semibold text-slate-700 mb-1">Histórico relevante</p>
