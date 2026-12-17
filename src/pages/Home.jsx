@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
-import { HeartPulse, CalendarPlus, Apple, Stethoscope, AlertCircle, Clock, MessageCircle, CreditCard } from "lucide-react";
+import { HeartPulse, CalendarPlus, Apple, Stethoscope } from "lucide-react";
 
 export default function Home() {
   const [profissionais, setProfissionais] = useState([]);
@@ -19,12 +19,6 @@ export default function Home() {
     { icon: CalendarPlus, title: "Agende sua consulta", desc: "Escolha o profissional, serviço, data e horário disponível." },
     { icon: HeartPulse, title: "Receba sua confirmação", desc: "Pagamento e link da consulta online enviados pelo WhatsApp." },
     { icon: Apple, title: "Comece sua evolução", desc: "Atendimento online com profissional especialista." },
-  ];
-
-  const pendencias = [
-    { icon: CreditCard, title: "Pagamento automático via Mercado Pago", desc: "As funções de backend (criar cobrança e webhook) exigem plano Builder+. Hoje o profissional marca o pagamento manualmente na agenda." },
-    { icon: MessageCircle, title: "Notificações WhatsApp automáticas", desc: "O envio automático para paciente e profissional exige conector WhatsApp (Builder+). Atualmente os links são gerados para envio manual." },
-    { icon: Clock, title: "Lembretes automáticos (24h e 1h antes)", desc: "Tarefas agendadas exigem plano Builder+." },
   ];
 
   return (
@@ -112,29 +106,6 @@ export default function Home() {
         )}
       </section>
 
-      {/* Pendências */}
-      <section className="mt-10">
-        <div className="flex items-center gap-2 mb-5">
-          <AlertCircle className="w-5 h-5 text-amber-500" />
-          <h2 className="font-display text-xl font-bold text-slate-800">Pendências</h2>
-        </div>
-        <div className="space-y-3">
-          {pendencias.map((p, i) => {
-            const Icon = p.icon;
-            return (
-              <div key={i} className="flex items-start gap-3 bg-amber-50/50 rounded-2xl border border-amber-100 p-4">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
-                  <Icon className="w-4 h-4 text-amber-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-slate-800 text-sm">{p.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{p.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 }
