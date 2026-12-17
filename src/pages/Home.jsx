@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
 import { HeartPulse, CalendarPlus, Apple, Stethoscope, UserPlus } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ConviteProfissionalCard from "@/components/ConviteProfissionalCard";
 
 export default function Home() {
   const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [conviteOpen, setConviteOpen] = useState(false);
 
   useEffect(() => {
     base44.entities.Profissional.filter({ ativo: true })
@@ -44,9 +47,13 @@ export default function Home() {
             <Link to="/agendar" className="inline-flex items-center justify-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
               <CalendarPlus className="w-5 h-5" /> Agendar consulta
             </Link>
-            <Link to="/seja-profissional" className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all">
+            <button
+              type="button"
+              onClick={() => setConviteOpen(true)}
+              className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all"
+            >
               <UserPlus className="w-5 h-5" /> Indique um profissional
-            </Link>
+            </button>
           </div>
         </div>
       </section>
@@ -108,6 +115,21 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      <Dialog open={conviteOpen} onOpenChange={setConviteOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg">Indique um profissional</DialogTitle>
+          </DialogHeader>
+          <ConviteProfissionalCard />
+          <Link
+            to="/seja-profissional"
+            className="flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium text-sm py-3 rounded-xl hover:bg-emerald-600 transition-all"
+          >
+            <UserPlus className="w-4 h-4" /> Ir para o cadastro do profissional
+          </Link>
+        </DialogContent>
+      </Dialog>
 
     </div>
   );
