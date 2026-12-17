@@ -84,65 +84,63 @@ export default function Home() {
       )}
 
       {!isProfissional && (
-        <>
-      {/* How it works */}
-      <section className="mt-10">
-        <h2 className="font-display text-xl font-bold text-slate-800 mb-5">Como funciona</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {steps.map((s, i) => {
-            const Icon = s.icon;
-            return (
-              <div key={i} className="relative bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
-                <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center mb-3">
-                  <Icon className="w-5 h-5 text-emerald-600" />
+        <section className="mt-10">
+          <h2 className="font-display text-xl font-bold text-slate-800 mb-5">Como funciona</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {steps.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <div key={i} className="relative bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center mb-3">
+                    <Icon className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <h3 className="font-semibold text-slate-800 text-sm">{s.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{s.desc}</p>
+                  <span className="absolute top-4 right-4 text-3xl font-bold text-emerald-50">{i + 1}</span>
                 </div>
-                <h3 className="font-semibold text-slate-800 text-sm">{s.title}</h3>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed">{s.desc}</p>
-                <span className="absolute top-4 right-4 text-3xl font-bold text-emerald-50">{i + 1}</span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-      {/* Team */}
-      <section className="mt-10">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="font-display text-xl font-bold text-slate-800">Nossa equipe</h2>
-          <Link to="/profissionais" className="text-sm text-emerald-600 font-medium hover:underline">
-            Ver todos
-          </Link>
-        </div>
-        {loading ? (
-          <div className="flex justify-center py-8">
-            <div className="w-6 h-6 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin" />
+      {!isProfissional && !isPaciente && (
+        <section className="mt-10">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="font-display text-xl font-bold text-slate-800">Nossa equipe</h2>
+            <Link to="/profissionais" className="text-sm text-emerald-600 font-medium hover:underline">
+              Ver todos
+            </Link>
           </div>
-        ) : profissionais.length === 0 ? (
-          <div className="text-center py-8 bg-white rounded-2xl border border-slate-100">
-            <Stethoscope className="w-8 h-8 text-slate-200 mx-auto mb-2" />
-            <p className="text-sm text-slate-400">Nenhum profissional cadastrado.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {profissionais.slice(0, 6).map((p) => (
-              <div key={p.id} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-center">
-                <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-100 mx-auto mb-3">
-                  {p.foto_url ? (
-                    <Image src={p.foto_url} className="w-full h-full" fittingType="fill" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Stethoscope className="w-7 h-7 text-slate-300" />
-                    </div>
-                  )}
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <div className="w-6 h-6 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin" />
+            </div>
+          ) : profissionais.length === 0 ? (
+            <div className="text-center py-8 bg-white rounded-2xl border border-slate-100">
+              <Stethoscope className="w-8 h-8 text-slate-200 mx-auto mb-2" />
+              <p className="text-sm text-slate-400">Nenhum profissional cadastrado.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {profissionais.slice(0, 6).map((p) => (
+                <div key={p.id} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-center">
+                  <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-100 mx-auto mb-3">
+                    {p.foto_url ? (
+                      <Image src={p.foto_url} className="w-full h-full" fittingType="fill" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <Stethoscope className="w-7 h-7 text-slate-300" />
+                      </div>
+                    )}
+                  </div>
+                  <h3 className="font-semibold text-slate-800 text-sm leading-tight">{p.nome_completo}</h3>
+                  <p className="text-xs text-emerald-600 mt-0.5 capitalize">{p.especialidade || "Geral"}</p>
                 </div>
-                <h3 className="font-semibold text-slate-800 text-sm leading-tight">{p.nome_completo}</h3>
-                <p className="text-xs text-emerald-600 mt-0.5 capitalize">{p.especialidade || "Geral"}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-        </>
+              ))}
+            </div>
+          )}
+        </section>
       )}
 
       <Dialog open={conviteOpen} onOpenChange={setConviteOpen}>
