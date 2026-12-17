@@ -45,7 +45,7 @@ export default function Home() {
             </div>
             <span className="text-white/90 font-display font-bold tracking-wide text-2xl sm:text-3xl">PROCLÍNICA VIRTUAL</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight max-w-lg">
+          <h1 className="font-display text-6xl sm:text-7xl font-bold text-white leading-tight max-w-3xl">
             Sua jornada de saúde começa aqui
           </h1>
           <p className="text-white/80 mt-3 max-w-md leading-relaxed">
