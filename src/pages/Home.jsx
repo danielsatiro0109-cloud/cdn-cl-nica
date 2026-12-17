@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
-import { HeartPulse, CalendarPlus, Apple, Stethoscope, UserPlus } from "lucide-react";
+import { HeartPulse, CalendarPlus, Apple, Stethoscope, UserPlus, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ConviteProfissionalCard from "@/components/ConviteProfissionalCard";
 import ConviteLinkCard from "@/components/ConviteLinkCard";
@@ -56,6 +56,13 @@ export default function Home() {
               className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all"
             >
               <UserPlus className="w-5 h-5" /> Indique um profissional
+            </button>
+            <button
+              type="button"
+              onClick={() => setConvitePacienteOpen(true)}
+              className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all"
+            >
+              <Users className="w-5 h-5" /> Indique um paciente
             </button>
           </div>
         </div>
@@ -130,6 +137,26 @@ export default function Home() {
             className="flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium text-sm py-3 rounded-xl hover:bg-emerald-600 transition-all"
           >
             <UserPlus className="w-4 h-4" /> Ir para o cadastro do profissional
+          </Link>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={convitePacienteOpen} onOpenChange={setConvitePacienteOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg">Indique um paciente</DialogTitle>
+          </DialogHeader>
+          <ConviteLinkCard
+            link={LINK_CADASTRO_PACIENTE}
+            titulo="Link e QR Code de cadastro de paciente"
+            descricao="Compartilhe com o paciente para ele mesmo preencher os dados."
+            whatsappTexto="Olá! Cadastre seus dados na PROCLÍNICA VIRTUAL:"
+          />
+          <Link
+            to="/seja-paciente"
+            className="flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium text-sm py-3 rounded-xl hover:bg-emerald-600 transition-all"
+          >
+            <Users className="w-4 h-4" /> Ir para o cadastro do paciente
           </Link>
         </DialogContent>
       </Dialog>
