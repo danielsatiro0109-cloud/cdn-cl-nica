@@ -1,0 +1,5 @@
+export const APP_BASE_URL = "https://proclinica.base44.app";
+
+export const LINK_CADASTRO_PROFISSIONAL = `${APP_BASE_URL}/seja-profissional`;
+
+export const linkIndicacaoPaciente = (codigo) => `${APP_BASE_URL}/indicacao/${codigo}`;

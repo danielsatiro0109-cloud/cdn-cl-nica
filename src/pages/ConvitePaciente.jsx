@@ -4,6 +4,7 @@ import { Image } from "@/components/ui/image";
 import { useUserRole } from "@/hooks/useUserRole";
 import { toast } from "@/components/ui/use-toast";
 import { AlertCircle, Check, Copy, Loader2, MessageCircle, QrCode } from "lucide-react";
+import { linkIndicacaoPaciente } from "@/lib/appLinks";
 
 const gerarCodigo = () => `pcv-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -36,7 +37,7 @@ export default function ConvitePaciente() {
   }, [profissionalId]);
 
   const link = profissional
-    ? `${window.location.origin}/indicacao/${profissional.codigo_indicacao}`
+    ? linkIndicacaoPaciente(profissional.codigo_indicacao)
     : "";
   const qrUrl = link
     ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(link)}`
