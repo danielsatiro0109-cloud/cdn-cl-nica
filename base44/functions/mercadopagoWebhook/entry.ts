@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { mpRequest, firstItem } from '../../shared/mercadopago.ts';
+import { enviarMensagemWhatsApp, textoConfirmacao } from '../../shared/whatsapp.ts';
 
 function parseSignature(header) {
   const parts = {};
@@ -78,8 +79,10 @@ export default async function (req) {
       const comprovante = firstItem(
         await base44.asServiceRole.entities.ComprovanteConsulta.filter({ consulta_id: consulta.id }, { limit: 1 })
       );
+      let codigoConfirmacao = comprovante?.codigo_unico || '';
       if (!comprovante) {
         const codigoUnico = `PCV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        codigoConfirmacao = codigoUnico;
         const qrData = encodeURIComponent(JSON.stringify({ codigo: codigoUnico, consulta_id: consulta.id, paciente: consulta.paciente_nome }));
         await base44.asServiceRole.entities.ComprovanteConsulta.create({
           consulta_id: consulta.id,
@@ -92,6 +95,11 @@ export default async function (req) {
           horario: consulta.horario,
         });
       }
+      await enviarMensagemWhatsApp(base44, {
+        consulta,
+        tipo: 'confirmacao',
+        texto: textoConfirmacao(consulta, codigoConfirmacao),
+      }).catch(() => null);
     } else if (status === 'rejected' || status === 'cancelled') {
       if (pagamento && pagamento.status !== 'cancelado') {
         await base44.asServiceRole.entities.Pagamento.update(pagamento.id, {

@@ -1,0 +1,44 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Manaus",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Lembretes de consulta por WhatsApp",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "lembretes_consultas_whatsapp",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "enviar_lembretes": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "enviarLembretes"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Enviar lembretes",
+            "description": "24h e 1h antes da consulta"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Envia lembrete por WhatsApp 24 horas e 1 hora antes de cada consulta paga."
+}

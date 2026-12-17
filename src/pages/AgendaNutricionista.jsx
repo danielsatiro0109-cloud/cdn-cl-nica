@@ -16,12 +16,25 @@ export default function AgendaNutricionista() {
   const [updating, setUpdating] = useState(null);
   const [comprovantes, setComprovantes] = useState({});
   const [showComprovante, setShowComprovante] = useState(null);
+  const [mensagensPendentes, setMensagensPendentes] = useState({});
 
   const load = async () => {
     setLoading(true);
     try {
       const list = await base44.entities.Consulta.filter({ data }, "horario");
       setConsultas(list || []);
+      const ids = (list || []).map((c) => c.id);
+      if (ids.length > 0) {
+        const pend = await base44.entities.MensagemWhatsApp
+          .filter({ consulta_id: { $in: ids }, status: "pendente" }, { limit: 100 })
+          .catch(() => []);
+        const lista = Array.isArray(pend) ? pend : (pend?.items || []);
+        const mapa = {};
+        lista.forEach((m) => { mapa[m.consulta_id] = m; });
+        setMensagensPendentes(mapa);
+      } else {
+        setMensagensPendentes({});
+      }
       const pagas = (list || []).filter((c) => c.status === "PAGA");
       if (pagas.length > 0) {
         const comps = await Promise.all(
@@ -194,7 +207,7 @@ export default function AgendaNutricionista() {
                     <button onClick={() => setShowComprovante(showComprovante === c.id ? null : c.id)} className="flex items-center gap-1.5 text-xs bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg font-medium hover:bg-slate-200 transition-all">
                       <QrCode className="w-3 h-3" /> {showComprovante === c.id ? "Ocultar" : "Comprovante"}
                     </button>
-                    <a href={whatsappLink(c, "comprovante")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs bg-[#25D366]/10 text-[#1a9c50] px-3 py-1.5 rounded-lg font-medium hover:bg-[#25D366]/20 transition-all">
+                    <a href={mensagensPendentes[c.id]?.link_manual || whatsappLink(c, "comprovante")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs bg-[#25D366]/10 text-[#1a9c50] px-3 py-1.5 rounded-lg font-medium hover:bg-[#25D366]/20 transition-all">
                       <MessageCircle className="w-3 h-3" /> Enviar
                     </a>
                     <button onClick={() => handleConcluir(c)} disabled={updating === c.id} className="flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg font-medium hover:bg-slate-200 transition-all disabled:opacity-50">
