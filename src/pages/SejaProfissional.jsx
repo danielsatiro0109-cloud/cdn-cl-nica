@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Check, HeartPulse, UserPlus } from "lucide-react";
 import ProfissionalForm from "@/components/ProfissionalForm";
-import ConviteProfissionalCard from "@/components/ConviteProfissionalCard";
 
 export default function SejaProfissional() {
   const [saving, setSaving] = useState(false);
@@ -37,9 +36,9 @@ export default function SejaProfissional() {
             </div>
             <span className="text-white/90 font-display font-bold tracking-wide text-sm">PROCLÍNICA VIRTUAL</span>
           </div>
-          <h1 className="font-display text-2xl font-bold text-white">Indique um profissional</h1>
+          <h1 className="font-display text-2xl font-bold text-white">Cadastro do Profissional</h1>
           <p className="text-white/80 text-sm mt-1.5 leading-relaxed">
-            Preencha os dados do profissional ou compartilhe o link abaixo para que ele mesmo faça o cadastro.
+            Preencha seus dados para fazer parte da equipe da PROCLÍNICA VIRTUAL.
           </p>
         </div>
 
@@ -56,7 +55,6 @@ export default function SejaProfissional() {
           </div>
         ) : (
           <div className="space-y-6">
-            <ConviteProfissionalCard />
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
                 <UserPlus className="w-4 h-4 text-emerald-600" />
