@@ -7,8 +7,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import ConviteProfissionalCard from "@/components/ConviteProfissionalCard";
 import ConviteLinkCard from "@/components/ConviteLinkCard";
 import { LINK_CADASTRO_PACIENTE } from "@/lib/appLinks";
+import { useUserRole } from "@/hooks/useUserRole";
+import AgendaCalendario from "@/components/AgendaCalendario";
 
 export default function Home() {
+  const { role } = useUserRole();
+  const isProfissional = role === "profissional";
   const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
   const [conviteOpen, setConviteOpen] = useState(false);
@@ -29,6 +33,12 @@ export default function Home() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+      {isProfissional && (
+        <section className="mb-6">
+          <AgendaCalendario />
+        </section>
+      )}
+
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-500 to-emerald-600 px-6 sm:px-10 py-10 sm:py-16 shadow-xl">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32" />
@@ -68,6 +78,8 @@ export default function Home() {
         </div>
       </section>
 
+      {!isProfissional && (
+        <>
       {/* How it works */}
       <section className="mt-10">
         <h2 className="font-display text-xl font-bold text-slate-800 mb-5">Como funciona</h2>
@@ -125,6 +137,8 @@ export default function Home() {
           </div>
         )}
       </section>
+        </>
+      )}
 
       <Dialog open={conviteOpen} onOpenChange={setConviteOpen}>
         <DialogContent className="max-w-lg">
