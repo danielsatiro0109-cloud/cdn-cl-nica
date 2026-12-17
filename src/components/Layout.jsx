@@ -11,7 +11,7 @@ import {
 const allMenuItems = [
   { to: "/", label: "Início", icon: Home, roles: ["admin", "profissional", "recepcao", "paciente"] },
   { to: "/portal", label: "Meu portal", icon: Activity, roles: ["paciente"] },
-  { to: "/agenda", label: "Agenda", icon: CalendarDays, roles: ["admin", "recepcao"] },
+  { to: "/agenda", label: "Agenda", icon: CalendarDays, roles: ["admin", "recepcao", "profissional"] },
   { to: "/pacientes", label: "Pacientes", icon: Users, roles: ["admin", "recepcao"] },
   { to: "/profissionais", label: "Profissionais", icon: Stethoscope, roles: ["admin", "recepcao"] },
   { to: "/pagamentos", label: "Pagamentos", icon: Wallet, roles: ["admin", "recepcao"] },
