@@ -5,12 +5,14 @@ import { useAuth } from "@/lib/AuthContext";
 import { useUserRole } from "@/hooks/useUserRole";
 import {
   HeartPulse, Home, CalendarDays, Users, Stethoscope, Wallet,
-  Receipt, Settings, UserCog, AlertCircle, Menu, X, LogOut, LogIn,
+  Receipt, Settings, UserCog, AlertCircle, Menu, X, LogOut, LogIn, Activity, QrCode,
 } from "lucide-react";
 
 const allMenuItems = [
   { to: "/", label: "Início", icon: Home, roles: ["admin", "profissional", "recepcao", "paciente"] },
+  { to: "/portal", label: "Meu portal", icon: Activity, roles: ["paciente"] },
   { to: "/agenda", label: "Agenda", icon: CalendarDays, roles: ["admin", "profissional", "recepcao"] },
+  { to: "/convite", label: "Convidar paciente", icon: QrCode, roles: ["profissional"] },
   { to: "/pacientes", label: "Pacientes", icon: Users, roles: ["admin", "profissional", "recepcao"] },
   { to: "/profissionais", label: "Profissionais", icon: Stethoscope, roles: ["admin", "recepcao", "profissional"] },
   { to: "/pagamentos", label: "Pagamentos", icon: Wallet, roles: ["admin", "recepcao"] },

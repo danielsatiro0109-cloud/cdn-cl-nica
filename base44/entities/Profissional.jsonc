@@ -48,6 +48,10 @@
       "type": "number",
       "title": "Valor da consulta (R$)"
     },
+    "codigo_indicacao": {
+      "type": "string",
+      "title": "C\u00f3digo de indica\u00e7\u00e3o"
+    },
     "ativo": {
       "type": "boolean",
       "default": true,

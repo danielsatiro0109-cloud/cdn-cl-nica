@@ -27,6 +27,9 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Mfa from './pages/Mfa';
+import Indicacao from './pages/Indicacao';
+import PortalPaciente from './pages/PortalPaciente';
+import ConvitePaciente from './pages/ConvitePaciente';
 import RoleGuard from '@/components/RoleGuard';
 
 const AuthenticatedApp = () => {
@@ -70,7 +73,10 @@ const AuthenticatedApp = () => {
         <Route path="/configuracoes" element={<RoleGuard allowedRoles={["admin"]}><Configuracoes /></RoleGuard>} />
         <Route path="/usuarios" element={<RoleGuard allowedRoles={["admin"]}><UsuariosPermissoes /></RoleGuard>} />
         <Route path="/pendencias" element={<RoleGuard allowedRoles={["admin"]}><Pendencias /></RoleGuard>} />
+        <Route path="/portal" element={<PortalPaciente />} />
+        <Route path="/convite" element={<RoleGuard allowedRoles={["profissional", "admin"]}><ConvitePaciente /></RoleGuard>} />
       </Route>
+      <Route path="/indicacao/:codigo" element={<Indicacao />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
