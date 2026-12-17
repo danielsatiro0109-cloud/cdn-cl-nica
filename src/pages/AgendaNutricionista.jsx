@@ -5,13 +5,14 @@ import StatusBadge from "@/components/StatusBadge";
 import ComprovanteCard from "@/components/ComprovanteCard";
 import AgendaCalendarioMensal from "@/components/AgendaCalendarioMensal";
 import AgendaVazia from "@/components/AgendaVazia";
+import GestaoDisponibilidade from "@/components/GestaoDisponibilidade";
 import { useUserRole } from "@/hooks/useUserRole";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
 const formatCurrency = (v) => `R$ ${Number(v || 0).toFixed(2)}`;
 
 export default function AgendaNutricionista() {
-  const { canSeePayments } = useUserRole();
+  const { canSeePayments, isAdmin } = useUserRole();
   const [data, setData] = useState(todayStr());
   const [contagens, setContagens] = useState({});
   const [mesVisivel, setMesVisivel] = useState(() => {
@@ -285,6 +286,12 @@ export default function AgendaNutricionista() {
               )}
             </div>
           ))}
+        </div>
+      )}
+
+      {isAdmin && (
+        <div className="mt-6">
+          <GestaoDisponibilidade />
         </div>
       )}
       </div>
