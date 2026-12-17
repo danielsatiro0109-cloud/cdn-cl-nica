@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { vincularUsuario } from '../../shared/usuarios.ts';
 
 const CAMPOS = ['nome_completo', 'foto_url', 'especialidade', 'bio', 'rg', 'cpf', 'endereco', 'whatsapp', 'email', 'chave_pix'];
 
@@ -50,15 +51,24 @@ export default async function (req) {
 
     const criado = await base44.asServiceRole.entities.Profissional.create(dados);
 
-    // Quem se cadastra pelo link entra como profissional da clínica.
+    // Quem se cadastra entra direto em Usuários do app, com o papel e o vínculo das regras de acesso.
+    let usuarioVinculado = false;
     if (user && (!user.role || user.role === 'user')) {
       await base44.asServiceRole.entities.User.update(user.id, {
         role: 'profissional',
         data: { ...(user.data || {}), profissional_id: criado.id },
       });
+      usuarioVinculado = true;
+    } else {
+      const usuario = await vincularUsuario(base44, {
+        email: dados.email,
+        role: 'profissional',
+        dados: { profissional_id: criado.id },
+      }).catch(() => null);
+      usuarioVinculado = !!usuario;
     }
 
-    return Response.json({ id: criado.id, codigo_indicacao: criado.codigo_indicacao });
+    return Response.json({ id: criado.id, codigo_indicacao: criado.codigo_indicacao, usuario_vinculado: usuarioVinculado });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

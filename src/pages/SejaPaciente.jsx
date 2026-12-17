@@ -49,9 +49,17 @@ export default function SejaPaciente() {
             </div>
             <h2 className="font-display text-xl font-bold text-slate-800">Cadastro enviado!</h2>
             <p className="text-sm text-slate-500 mt-1">Nossa equipe vai revisar seus dados.</p>
-            <Link to="/agendar" className="inline-block mt-5 text-sm font-medium text-emerald-600 hover:underline">
-              Agendar consulta
+            <p className="text-sm text-slate-500 mt-3">
+              Crie seu acesso com este mesmo e-mail para entrar em Usuários do app e acompanhar suas consultas.
+            </p>
+            <Link to="/register" className="inline-block mt-4 text-sm font-medium text-emerald-600 hover:underline">
+              Criar acesso
             </Link>
+            <div>
+              <Link to="/agendar" className="inline-block mt-2 text-sm font-medium text-emerald-600 hover:underline">
+                Agendar consulta
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
