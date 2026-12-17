@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
 import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, Phone, User, QrCode, Ban } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
@@ -13,6 +13,11 @@ const formatCurrency = (v) => `R$ ${Number(v || 0).toFixed(2)}`;
 export default function AgendaNutricionista() {
   const { canSeePayments } = useUserRole();
   const [data, setData] = useState(todayStr());
+  const [contagens, setContagens] = useState({});
+  const [mesVisivel, setMesVisivel] = useState(() => {
+    const [ano, mes] = todayStr().split("-").map(Number);
+    return { ano, mes: mes - 1 };
+  });
   const [consultas, setConsultas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(null);
@@ -55,10 +60,37 @@ export default function AgendaNutricionista() {
 
   useEffect(() => { load(); }, [data]);
 
+  const carregarContagens = useCallback(async (ano, mes) => {
+    const pad = (n) => String(n).padStart(2, "0");
+    const inicio = `${ano}-${pad(mes + 1)}-01`;
+    const fim = `${ano}-${pad(mes + 1)}-${new Date(ano, mes + 1, 0).getDate()}`;
+    const res = await base44.entities.Consulta.filter(
+      { data: { $gte: inicio, $lte: fim } },
+      { sort: "data", limit: 500 }
+    );
+    const itens = res?.items || res || [];
+    const mapa = {};
+    itens.forEach((c) => {
+      if (c.data) mapa[c.data] = (mapa[c.data] || 0) + 1;
+    });
+    setContagens(mapa);
+  }, []);
+
   useEffect(() => {
-    const unsubscribe = base44.entities.Consulta.subscribe(() => load(true));
+    carregarContagens(mesVisivel.ano, mesVisivel.mes);
+  }, [mesVisivel, carregarContagens]);
+
+  const handleMes = useCallback(({ ano, mes }) => {
+    setMesVisivel((prev) => (prev.ano === ano && prev.mes === mes ? prev : { ano, mes }));
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = base44.entities.Consulta.subscribe(() => {
+      load(true);
+      carregarContagens(mesVisivel.ano, mesVisivel.mes);
+    });
     return unsubscribe;
-  }, [data]);
+  }, [data, mesVisivel, carregarContagens]);
 
   const updateLocal = (id, changes) => {
     setConsultas((prev) => prev.map((c) => (c.id === id ? { ...c, ...changes } : c)));
@@ -146,9 +178,18 @@ export default function AgendaNutricionista() {
               {dataFormatada}
             </h1>
           </div>
+          <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-600">
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
+            Atualização automática
+          </p>
         </header>
 
-        <AgendaCalendarioMensal value={data} onChange={setData} />
+        <AgendaCalendarioMensal
+          value={data}
+          onChange={setData}
+          contagens={contagens}
+          onMonthChange={handleMes}
+        />
 
       <div className="grid grid-cols-4 gap-2 sm:gap-3 mt-6 mb-6">
         {[

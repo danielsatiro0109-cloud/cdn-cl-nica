@@ -10,7 +10,7 @@ const MESES = [
 const iso = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-export default function AgendaCalendarioMensal({ value, onChange }) {
+export default function AgendaCalendarioMensal({ value, onChange, contagens = {}, onMonthChange }) {
   const selecionado = value || iso(new Date());
   const [anoSel, mesSel] = selecionado.split("-").map(Number);
   const [cursor, setCursor] = useState({ ano: anoSel, mes: mesSel - 1 });
@@ -18,6 +18,10 @@ export default function AgendaCalendarioMensal({ value, onChange }) {
   useEffect(() => {
     setCursor({ ano: anoSel, mes: mesSel - 1 });
   }, [anoSel, mesSel]);
+
+  useEffect(() => {
+    onMonthChange?.({ ano: cursor.ano, mes: cursor.mes });
+  }, [cursor, onMonthChange]);
 
   const hoje = iso(new Date());
   const primeiroDia = new Date(cursor.ano, cursor.mes, 1);
@@ -72,6 +76,7 @@ export default function AgendaCalendarioMensal({ value, onChange }) {
           const outroMes = dia.getMonth() !== cursor.mes;
           const ativo = chave === selecionado;
           const ehHoje = chave === hoje;
+          const temConsulta = (contagens[chave] || 0) > 0;
 
           return (
             <button
@@ -91,13 +96,19 @@ export default function AgendaCalendarioMensal({ value, onChange }) {
               >
                 {dia.getDate()}
               </span>
-              {ehHoje && (
+              {ehHoje ? (
                 <span
                   className={`text-[9px] leading-none mt-0.5 ${
                     ativo ? "text-teal-700 font-semibold" : "text-teal-600"
                   }`}
                 >
                   Hoje
+                </span>
+              ) : (
+                <span className="h-1.5 flex items-center">
+                  {temConsulta && (
+                    <span className={`w-1.5 h-1.5 rounded-full ${ativo ? "bg-white" : "bg-teal-500"}`} />
+                  )}
                 </span>
               )}
             </button>
