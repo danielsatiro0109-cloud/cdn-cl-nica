@@ -51,18 +51,22 @@ export default function Home() {
             Clínica multiprofissional com atendimento humanizado. Agende online, pague com Pix ou cartão e faça sua consulta por videochamada.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 mt-6">
-            <Link to="/agendar" className="inline-flex items-center justify-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
-              <CalendarPlus className="w-5 h-5" /> Agendar consulta
-            </Link>
+            {!isProfissional && (
+              <Link to="/agendar" className="inline-flex items-center justify-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
+                <CalendarPlus className="w-5 h-5" /> Agendar consulta
+              </Link>
+            )}
             {!isPaciente && (
               <>
-                <button
-                  type="button"
-                  onClick={() => setConviteOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all"
-                >
-                  <UserPlus className="w-5 h-5" /> Indique um profissional
-                </button>
+                {!isProfissional && (
+                  <button
+                    type="button"
+                    onClick={() => setConviteOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all"
+                  >
+                    <UserPlus className="w-5 h-5" /> Indique um profissional
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setConvitePacienteOpen(true)}
