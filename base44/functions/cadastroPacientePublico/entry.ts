@@ -12,12 +12,29 @@ export default async function (req) {
     if (!nome) return Response.json({ error: 'nome_completo é obrigatório' }, { status: 400 });
     if (!telefone) return Response.json({ error: 'telefone é obrigatório' }, { status: 400 });
 
-    const dados = {};
+    const dados: Record<string, any> = {};
     CAMPOS.forEach((campo) => {
       if (body[campo] !== undefined && body[campo] !== null && body[campo] !== '') {
         dados[campo] = String(body[campo]);
       }
     });
+
+    const digitos = (v: unknown) => String(v || '').replace(/\D/g, '');
+    const cpfNovo = digitos(dados.cpf);
+    const emailNovo = String(dados.email || '').trim().toLowerCase();
+
+    const existentes = await base44.asServiceRole.entities.Paciente.list();
+    const duplicado = existentes.find((p: any) => {
+      if (cpfNovo && digitos(p.cpf) === cpfNovo) return true;
+      if (emailNovo && String(p.email || '').trim().toLowerCase() === emailNovo) return true;
+      return false;
+    });
+    if (duplicado) {
+      return Response.json(
+        { error: `Já existe um cadastro com esse CPF ou e-mail (${duplicado.nome_completo}).` },
+        { status: 409 }
+      );
+    }
 
     const criado = await base44.asServiceRole.entities.Paciente.create(dados);
 

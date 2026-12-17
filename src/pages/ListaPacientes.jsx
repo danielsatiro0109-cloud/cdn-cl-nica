@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Search, UserPlus, Users, Phone, Loader2, ChevronRight } from "lucide-react";
+import { Search, UserPlus, Users, Phone, Loader2, ChevronRight, Trash2 } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { useUserRole } from "@/hooks/useUserRole";
 
 const objetivoLabels = {
   emagrecimento: "Emagrecimento",
@@ -12,9 +13,24 @@ const objetivoLabels = {
 };
 
 export default function ListaPacientes() {
+  const { isAdmin } = useUserRole();
   const [pacientes, setPacientes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [deleting, setDeleting] = useState(null);
+
+  const handleDelete = async (p) => {
+    if (!window.confirm(`Excluir o cadastro de ${p.nome_completo}?`)) return;
+    setDeleting(p.id);
+    try {
+      await base44.entities.Paciente.delete(p.id);
+      setPacientes((prev) => prev.filter((x) => x.id !== p.id));
+    } catch (e) {
+      window.alert("Não foi possível excluir este cadastro.");
+    } finally {
+      setDeleting(null);
+    }
+  };
 
   useEffect(() => {
     base44.entities.Paciente.list("-created_date")
@@ -59,33 +75,45 @@ export default function ListaPacientes() {
       ) : (
         <div className="space-y-2">
           {filtered.map((p) => (
-            <Link
+            <div
               key={p.id}
-              to={`/paciente/${p.id}`}
-              className="flex items-center gap-3 bg-white rounded-2xl border border-slate-100 p-4 shadow-sm hover:border-emerald-200 hover:shadow-md transition-all"
+              className="flex items-center gap-2 bg-white rounded-2xl border border-slate-100 p-4 shadow-sm hover:border-emerald-200 hover:shadow-md transition-all"
             >
-              <div className="w-10 h-10 rounded-full overflow-hidden bg-emerald-50 flex items-center justify-center flex-shrink-0">
-                {p.foto_url ? (
-                  <Image src={p.foto_url} className="w-full h-full" fittingType="fill" />
-                ) : (
-                  <span className="text-sm font-bold text-emerald-600">{(p.nome_completo || "?")[0].toUpperCase()}</span>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-slate-800 text-sm truncate">{p.nome_completo}</h3>
-                <div className="flex items-center gap-3 mt-0.5">
-                  {p.telefone && (
-                    <span className="flex items-center gap-1 text-xs text-slate-400">
-                      <Phone className="w-3 h-3" /> {p.telefone}
-                    </span>
-                  )}
-                  {p.objetivo && (
-                    <span className="text-xs text-slate-400">{objetivoLabels[p.objetivo] || p.objetivo}</span>
+              <Link to={`/paciente/${p.id}`} className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                  {p.foto_url ? (
+                    <Image src={p.foto_url} className="w-full h-full" fittingType="fill" />
+                  ) : (
+                    <span className="text-sm font-bold text-emerald-600">{(p.nome_completo || "?")[0].toUpperCase()}</span>
                   )}
                 </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-300 flex-shrink-0" />
-            </Link>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold text-slate-800 text-sm truncate">{p.nome_completo}</h3>
+                  <div className="flex items-center gap-3 mt-0.5">
+                    {p.telefone && (
+                      <span className="flex items-center gap-1 text-xs text-slate-400">
+                        <Phone className="w-3 h-3" /> {p.telefone}
+                      </span>
+                    )}
+                    {p.objetivo && (
+                      <span className="text-xs text-slate-400">{objetivoLabels[p.objetivo] || p.objetivo}</span>
+                    )}
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-300 flex-shrink-0" />
+              </Link>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(p)}
+                  disabled={deleting === p.id}
+                  title="Excluir"
+                  className="p-2 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-50 flex-shrink-0"
+                >
+                  {deleting === p.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                </button>
+              )}
+            </div>
           ))}
         </div>
       )}

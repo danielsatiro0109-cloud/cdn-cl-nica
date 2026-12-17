@@ -1,12 +1,28 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { UserPlus, Stethoscope, Loader2 } from "lucide-react";
+import { UserPlus, Stethoscope, Loader2, Trash2 } from "lucide-react";
 import ProfissionalCard from "@/components/ProfissionalCard";
+import { useUserRole } from "@/hooks/useUserRole";
 
 export default function ListaProfissionais() {
+  const { isAdmin } = useUserRole();
   const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(null);
+
+  const handleDelete = async (p) => {
+    if (!window.confirm(`Excluir o cadastro de ${p.nome_completo}?`)) return;
+    setDeleting(p.id);
+    try {
+      await base44.entities.Profissional.delete(p.id);
+      setProfissionais((prev) => prev.filter((x) => x.id !== p.id));
+    } catch (e) {
+      window.alert("Não foi possível excluir este cadastro.");
+    } finally {
+      setDeleting(null);
+    }
+  };
 
   useEffect(() => {
     base44.entities.Profissional.list("-created_date")
@@ -38,7 +54,20 @@ export default function ListaProfissionais() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {profissionais.map((p) => (
-            <ProfissionalCard key={p.id} profissional={p} />
+            <div key={p.id} className="relative">
+              <ProfissionalCard profissional={p} />
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(p)}
+                  disabled={deleting === p.id}
+                  title="Excluir"
+                  className="absolute top-2 right-2 p-1.5 rounded-lg bg-white text-slate-400 shadow-sm hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-50"
+                >
+                  {deleting === p.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                </button>
+              )}
+            </div>
           ))}
         </div>
       )}

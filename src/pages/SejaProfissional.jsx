@@ -16,7 +16,7 @@ export default function SejaProfissional() {
       await base44.functions.invoke("cadastroProfissionalPublico", dados);
       setSuccess(true);
     } catch (e) {
-      setErro("Não foi possível enviar o cadastro. Tente novamente.");
+      setErro(e?.response?.data?.error || e?.data?.error || "Não foi possível enviar o cadastro. Tente novamente.");
     } finally {
       setSaving(false);
     }

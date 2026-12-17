@@ -20,7 +20,7 @@ export default async function (req) {
     const nome = String(body.nome_completo || '').trim();
     if (!nome) return Response.json({ error: 'nome_completo é obrigatório' }, { status: 400 });
 
-    const dados = { ativo: true, codigo_indicacao: gerarCodigo(nome) };
+    const dados: Record<string, any> = { ativo: true, codigo_indicacao: gerarCodigo(nome) };
     CAMPOS.forEach((campo) => {
       if (body[campo] !== undefined && body[campo] !== null) dados[campo] = String(body[campo]);
     });
@@ -29,6 +29,23 @@ export default async function (req) {
       dados.documentos = body.documentos
         .filter((d) => d && d.file_uri)
         .map((d) => ({ nome: String(d.nome || 'documento.pdf'), file_uri: String(d.file_uri) }));
+    }
+
+    const digitos = (v: unknown) => String(v || '').replace(/\D/g, '');
+    const cpfNovo = digitos(dados.cpf);
+    const emailNovo = String(dados.email || '').trim().toLowerCase();
+
+    const existentes = await base44.asServiceRole.entities.Profissional.list();
+    const duplicado = existentes.find((p: any) => {
+      if (cpfNovo && digitos(p.cpf) === cpfNovo) return true;
+      if (emailNovo && String(p.email || '').trim().toLowerCase() === emailNovo) return true;
+      return false;
+    });
+    if (duplicado) {
+      return Response.json(
+        { error: `Já existe um profissional cadastrado com esse CPF ou e-mail (${duplicado.nome_completo}).` },
+        { status: 409 }
+      );
     }
 
     const criado = await base44.asServiceRole.entities.Profissional.create(dados);
