@@ -5,11 +5,14 @@ import { Image } from "@/components/ui/image";
 import { HeartPulse, CalendarPlus, Apple, Stethoscope, UserPlus } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ConviteProfissionalCard from "@/components/ConviteProfissionalCard";
+import ConviteLinkCard from "@/components/ConviteLinkCard";
+import { LINK_CADASTRO_PACIENTE } from "@/lib/appLinks";
 
 export default function Home() {
   const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
   const [conviteOpen, setConviteOpen] = useState(false);
+  const [convitePacienteOpen, setConvitePacienteOpen] = useState(false);
 
   useEffect(() => {
     base44.entities.Profissional.filter({ ativo: true })

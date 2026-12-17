@@ -3,8 +3,6 @@ import { useNavigate, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Check } from "lucide-react";
 import PacienteForm from "@/components/PacienteForm";
-import ConviteLinkCard from "@/components/ConviteLinkCard";
-import { LINK_CADASTRO_PACIENTE } from "@/lib/appLinks";
 
 export default function CadastroPaciente() {
   const navigate = useNavigate();
@@ -45,15 +43,6 @@ export default function CadastroPaciente() {
       </Link>
       <h1 className="font-display text-2xl font-bold text-slate-800 mb-1">Cadastrar paciente</h1>
       <p className="text-sm text-slate-500 mb-6">Preencha os dados do paciente.</p>
-
-      <div className="mb-6">
-        <ConviteLinkCard
-          link={LINK_CADASTRO_PACIENTE}
-          titulo="Link e QR Code de cadastro de paciente"
-          descricao="Compartilhe com o paciente para ele mesmo preencher os dados."
-          whatsappTexto="Olá! Cadastre seus dados na PROCLÍNICA VIRTUAL:"
-        />
-      </div>
 
       {erro && <p className="text-sm text-rose-600 bg-rose-50 rounded-xl px-4 py-3 mb-4">{erro}</p>}
 
