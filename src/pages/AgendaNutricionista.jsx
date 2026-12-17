@@ -3,6 +3,8 @@ import { base44 } from "@/api/base44Client";
 import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, Phone, User, QrCode, Ban } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import ComprovanteCard from "@/components/ComprovanteCard";
+import AgendaCalendarioMensal from "@/components/AgendaCalendarioMensal";
+import AgendaVazia from "@/components/AgendaVazia";
 import { useUserRole } from "@/hooks/useUserRole";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
@@ -118,6 +120,12 @@ export default function AgendaNutricionista() {
     return `https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`;
   };
 
+  const dataFormatada = new Date(`${data}T00:00:00`).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+
   const stats = {
     total: consultas.filter((c) => c.status !== "CANCELADA" && c.status !== "RECUSADA").length,
     aguardando: consultas.filter((c) => c.status === "AGUARDANDO_PAGAMENTO").length,
@@ -126,25 +134,30 @@ export default function AgendaNutricionista() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <h1 className="font-display text-2xl font-bold text-slate-800 mb-1">Agenda do dia</h1>
-      <p className="text-sm text-slate-500 mb-5">Visualização da agenda e controle de pagamentos.</p>
+    <div className="min-h-screen bg-slate-50">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <header className="mb-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-600">
+            Agenda do Dia
+          </p>
+          <div className="flex items-center gap-2.5 mt-1">
+            <CalendarDays className="w-6 h-6 text-teal-600 flex-shrink-0" />
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-800 capitalize">
+              {dataFormatada}
+            </h1>
+          </div>
+        </header>
 
-      <input
-        type="date"
-        value={data}
-        onChange={(e) => setData(e.target.value)}
-        className="mb-5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
-      />
+        <AgendaCalendarioMensal value={data} onChange={setData} />
 
-      <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-6">
+      <div className="grid grid-cols-4 gap-2 sm:gap-3 mt-6 mb-6">
         {[
-          { label: "Total", value: stats.total, color: "text-slate-800", bg: "bg-slate-50" },
-          { label: "Aguardando", value: stats.aguardando, color: "text-amber-600", bg: "bg-amber-50" },
-          { label: "Pagas", value: stats.pagas, color: "text-emerald-600", bg: "bg-emerald-50" },
-          { label: "Concluídas", value: stats.concluidas, color: "text-blue-600", bg: "bg-blue-50" },
+          { label: "Total", value: stats.total, color: "text-slate-800" },
+          { label: "Aguardando", value: stats.aguardando, color: "text-amber-600" },
+          { label: "Pagas", value: stats.pagas, color: "text-teal-600" },
+          { label: "Concluídas", value: stats.concluidas, color: "text-blue-600" },
         ].map((s, i) => (
-          <div key={i} className={`rounded-xl ${s.bg} p-3 text-center`}>
+          <div key={i} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center">
             <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
             <p className="text-[10px] text-slate-500 mt-0.5">{s.label}</p>
           </div>
@@ -154,10 +167,7 @@ export default function AgendaNutricionista() {
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-emerald-400" /></div>
       ) : consultas.length === 0 ? (
-        <div className="text-center py-12">
-          <CalendarDays className="w-10 h-10 text-slate-200 mx-auto mb-3" />
-          <p className="text-sm text-slate-400">Nenhuma consulta para esta data.</p>
-        </div>
+        <AgendaVazia />
       ) : (
         <div className="space-y-3">
           {consultas.map((c) => (
@@ -236,6 +246,7 @@ export default function AgendaNutricionista() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }
