@@ -30,7 +30,8 @@ export default function CameraCapture({ open, onClose, onCapture }) {
     }
 
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "environment" }, audio: false })
+      .getUserMedia({ video: { facingMode: "user" }, audio: false })
+      .catch(() => navigator.mediaDevices.getUserMedia({ video: true, audio: false }))
       .then((stream) => {
         if (cancelado) {
           stream.getTracks().forEach((t) => t.stop());
