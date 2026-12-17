@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useUserRole } from "@/hooks/useUserRole";
 import {
   HeartPulse, Home, CalendarDays, Users, Stethoscope, Wallet,
-  Receipt, Settings, UserCog, AlertCircle, Menu, X, LogOut,
+  Receipt, Settings, UserCog, AlertCircle, Menu, X, LogOut, LogIn,
 } from "lucide-react";
 
 const allMenuItems = [
@@ -85,22 +85,33 @@ export default function Layout() {
         <div className="flex items-center gap-3 mb-3">
           <div className="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
             <span className="text-sm font-bold text-emerald-700">
-              {(user?.full_name || user?.email || "?").charAt(0).toUpperCase()}
+              {(user?.full_name || user?.email || "V").charAt(0).toUpperCase()}
             </span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-slate-700 truncate">{user?.full_name || user?.email}</p>
-            <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full ${roleBadgeColors[role] || ""}`}>
-              {roleLabels[role] || role}
-            </span>
+            <p className="text-sm font-medium text-slate-700 truncate">{user?.full_name || user?.email || "Visitante"}</p>
+            {user && (
+              <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full ${roleBadgeColors[role] || ""}`}>
+                {roleLabels[role] || role}
+              </span>
+            )}
           </div>
         </div>
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-        >
-          <LogOut className="w-4 h-4" /> Sair
-        </button>
+        {user ? (
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+          >
+            <LogOut className="w-4 h-4" /> Sair
+          </button>
+        ) : (
+          <Link
+            to="/login"
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm font-medium text-emerald-600 hover:bg-emerald-50 transition-colors"
+          >
+            <LogIn className="w-4 h-4" /> Entrar
+          </Link>
+        )}
       </div>
     </div>
   );

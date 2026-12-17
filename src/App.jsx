@@ -22,6 +22,11 @@ import Comprovantes from './pages/Comprovantes';
 import Configuracoes from './pages/Configuracoes';
 import UsuariosPermissoes from './pages/UsuariosPermissoes';
 import Pendencias from './pages/Pendencias';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import Mfa from './pages/Mfa';
 import RoleGuard from '@/components/RoleGuard';
 
 const AuthenticatedApp = () => {
@@ -66,6 +71,11 @@ const AuthenticatedApp = () => {
         <Route path="/usuarios" element={<RoleGuard allowedRoles={["admin"]}><UsuariosPermissoes /></RoleGuard>} />
         <Route path="/pendencias" element={<RoleGuard allowedRoles={["admin"]}><Pendencias /></RoleGuard>} />
       </Route>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/mfa" element={<Mfa />} />
       <Route path="/pagamento/sucesso" element={<PaymentReturn status="sucesso" />} />
       <Route path="/pagamento/falha" element={<PaymentReturn status="falha" />} />
       <Route path="/pagamento/pendente" element={<PaymentReturn status="pendente" />} />

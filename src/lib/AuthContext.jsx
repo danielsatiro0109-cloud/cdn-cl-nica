@@ -107,8 +107,8 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false);
     
     if (shouldRedirect) {
-      // Use the SDK's logout method which handles token cleanup and redirect
-      base44.auth.logout(window.location.href);
+      // Redirect to a clean login URL: reloading the current one would carry its token back in
+      base44.auth.logout(`${window.location.origin}/login`);
     } else {
       // Just remove the token without redirect
       base44.auth.logout();
