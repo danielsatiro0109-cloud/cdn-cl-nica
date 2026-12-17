@@ -18,8 +18,8 @@ export default function AgendaNutricionista() {
   const [showComprovante, setShowComprovante] = useState(null);
   const [mensagensPendentes, setMensagensPendentes] = useState({});
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const list = await base44.entities.Consulta.filter({ data }, "horario");
       setConsultas(list || []);
@@ -52,6 +52,11 @@ export default function AgendaNutricionista() {
   };
 
   useEffect(() => { load(); }, [data]);
+
+  useEffect(() => {
+    const unsubscribe = base44.entities.Consulta.subscribe(() => load(true));
+    return unsubscribe;
+  }, [data]);
 
   const updateLocal = (id, changes) => {
     setConsultas((prev) => prev.map((c) => (c.id === id ? { ...c, ...changes } : c)));

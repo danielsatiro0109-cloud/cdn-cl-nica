@@ -19,17 +19,22 @@ export default function AgendaCalendario() {
   const [mes, setMes] = useState(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
   const [consultasMes, setConsultasMes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const unsubscribe = base44.entities.Consulta.subscribe(() => setTick((t) => t + 1));
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const inicio = iso(new Date(mes.getFullYear(), mes.getMonth(), 1));
     const fim = iso(new Date(mes.getFullYear(), mes.getMonth() + 1, 0));
-    setLoading(true);
     base44.entities.Consulta
       .filter({ data: { $gte: inicio, $lte: fim } }, { limit: 300 })
       .then((res) => setConsultasMes(asList(res)))
       .catch(() => setConsultasMes([]))
       .finally(() => setLoading(false));
-  }, [mes]);
+  }, [mes, tick]);
 
   const diaISO = iso(selected);
   const doDia = consultasMes
