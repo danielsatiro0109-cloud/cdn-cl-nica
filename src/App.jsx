@@ -31,6 +31,7 @@ import Indicacao from './pages/Indicacao';
 import PortalPaciente from './pages/PortalPaciente';
 import ConvitePaciente from './pages/ConvitePaciente';
 import SejaProfissional from './pages/SejaProfissional';
+import SejaPaciente from './pages/SejaPaciente';
 import RoleGuard from '@/components/RoleGuard';
 
 const AuthenticatedApp = () => {
@@ -79,6 +80,7 @@ const AuthenticatedApp = () => {
       </Route>
       <Route path="/indicacao/:codigo" element={<Indicacao />} />
       <Route path="/seja-profissional" element={<SejaProfissional />} />
+      <Route path="/seja-paciente" element={<SejaPaciente />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
