@@ -8,7 +8,6 @@ import ConviteProfissionalCard from "@/components/ConviteProfissionalCard";
 import ConviteLinkCard from "@/components/ConviteLinkCard";
 import { LINK_CADASTRO_PACIENTE } from "@/lib/appLinks";
 import { useUserRole } from "@/hooks/useUserRole";
-import AgendaCalendario from "@/components/AgendaCalendario";
 
 export default function Home() {
   const { role } = useUserRole();
@@ -76,12 +75,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {isProfissional && (
-        <section className="mt-6">
-          <AgendaCalendario />
-        </section>
-      )}
 
       {!isProfissional && (
         <section className="mt-10">
