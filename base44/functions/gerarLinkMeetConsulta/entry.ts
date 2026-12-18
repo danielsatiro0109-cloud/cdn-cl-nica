@@ -15,11 +15,7 @@ export default async function (req) {
       .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!consulta) return Response.json({ error: 'Consulta não encontrada' }, { status: 404 });
 
-    const profissionalId = user?.data?.profissional_id;
-    const permitido =
-      user.role === 'admin' ||
-      user.role === 'recepcao' ||
-      (profissionalId && consulta.profissional_id === profissionalId);
+    const permitido = ['admin', 'recepcao', 'profissional'].includes(user.role);
     if (!permitido) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const meet_link = await criarLinkMeet(base44, consulta);
