@@ -1,5 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { criarLinkMeet } from '../../shared/meet.ts';
+import { gerarLinkMeetComRegistro } from '../../shared/meet.ts';
+
+const primeiro = (resultado) => (Array.isArray(resultado) ? resultado[0] : resultado?.items?.[0]) || null;
 
 export default async function (req) {
   try {
@@ -15,11 +17,28 @@ export default async function (req) {
       .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!consulta) return Response.json({ error: 'Consulta não encontrada' }, { status: 404 });
 
-    const permitido = ['admin', 'recepcao', 'profissional'].includes(user.role);
-    if (!permitido) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (!['admin', 'recepcao', 'profissional'].includes(user.role)) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
-    const meet_link = await criarLinkMeet(base44, consulta);
-    return Response.json({ meet_link: meet_link || null });
+    if (user.role === 'profissional') {
+      let profissionalId = user.data?.profissional_id || '';
+      if (!profissionalId) {
+        const encontrado = primeiro(
+          await base44.asServiceRole.entities.Profissional.filter({ email: user.email })
+        );
+        profissionalId = encontrado?.id || '';
+      }
+      if (!profissionalId || consulta.profissional_id !== profissionalId) {
+        return Response.json({ error: 'Forbidden' }, { status: 403 });
+      }
+    }
+
+    const resultado = await gerarLinkMeetComRegistro(base44, consulta);
+    if (!resultado.link) {
+      return Response.json({ error: resultado.erro || 'Não foi possível gerar o link.' }, { status: 502 });
+    }
+    return Response.json({ meet_link: resultado.link });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

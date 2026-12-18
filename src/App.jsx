@@ -11,6 +11,7 @@ import Layout from '@/components/Layout';
 import Home from './pages/Home';
 import Agendamento from './pages/Agendamento';
 import AgendaNutricionista from './pages/AgendaNutricionista';
+import MeuConsultorio from './pages/MeuConsultorio';
 import ListaPacientes from './pages/ListaPacientes';
 import CadastroPaciente from './pages/CadastroPaciente';
 import FichaPaciente from './pages/FichaPaciente';
@@ -66,6 +67,7 @@ const AuthenticatedApp = () => {
         <Route path="/" element={<Home />} />
         <Route path="/agendar" element={<Agendamento />} />
         <Route path="/agenda" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><AgendaNutricionista /></RoleGuard>} />
+        <Route path="/consultorio" element={<RoleGuard allowedRoles={["profissional"]}><MeuConsultorio /></RoleGuard>} />
         <Route path="/pacientes" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><ListaPacientes /></RoleGuard>} />
         <Route path="/cadastro" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><CadastroPaciente /></RoleGuard>} />
         <Route path="/paciente/:id" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><FichaPaciente /></RoleGuard>} />

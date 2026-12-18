@@ -115,7 +115,7 @@ export default function AgendaNutricionista() {
       });
       setComprovantes((prev) => ({ ...prev, [c.id]: comp }));
       let meetLink = c.meet_link || null;
-      if (!meetLink && c.modalidade === "online") {
+      if (!meetLink) {
         const res = await base44.functions
           .invoke("gerarLinkMeetConsulta", { consulta_id: c.id })
           .catch(() => null);
