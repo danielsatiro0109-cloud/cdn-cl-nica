@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { UserCog, Loader2, UserPlus, Shield, ShieldOff } from "lucide-react";
+import CadastrosPendentes from "@/components/usuarios/CadastrosPendentes";
 
 const roleOptions = [
   { value: "admin", label: "Administrador" },
@@ -19,6 +20,10 @@ const roleBadgeColors = {
 export default function UsuariosPermissoes() {
   const [users, setUsers] = useState([]);
   const [profissionais, setProfissionais] = useState([]);
+  const [pacientes, setPacientes] = useState([]);
+  const [convidados, setConvidados] = useState([]);
+  const [convidando, setConvidando] = useState(null);
+  const [conviteEnviado, setConviteEnviado] = useState("");
   const [loading, setLoading] = useState(true);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("recepcao");
@@ -30,9 +35,10 @@ export default function UsuariosPermissoes() {
     Promise.all([
       base44.entities.User.list("-created_date"),
       base44.entities.Profissional.list("-created_date"),
+      base44.entities.Paciente.list("-created_date"),
     ])
-      .then(([u, p]) => { setUsers(u || []); setProfissionais(p || []); })
-      .catch(() => { setUsers([]); setProfissionais([]); })
+      .then(([u, p, pa]) => { setUsers(u || []); setProfissionais(p || []); setPacientes(pa || []); })
+      .catch(() => { setUsers([]); setProfissionais([]); setPacientes([]); })
       .finally(() => setLoading(false));
   };
 
@@ -73,14 +79,38 @@ export default function UsuariosPermissoes() {
     e.preventDefault();
     if (!inviteEmail.trim()) return;
     setInviting(true);
+    const email = inviteEmail.trim();
     try {
-      await base44.users.inviteUser(inviteEmail.trim(), inviteRole);
+      await base44.users.inviteUser(email, inviteRole);
       setInviteEmail("");
+      setConviteEnviado(email);
       load();
     } catch (err) {} finally {
       setInviting(false);
     }
   };
+
+  const handleConvidarCadastro = async (email, role) => {
+    setConvidando(email);
+    try {
+      await base44.users.inviteUser(email, role);
+      setConvidados((prev) => (prev.includes(email) ? prev : [...prev, email]));
+    } catch (err) {} finally {
+      setConvidando(null);
+    }
+  };
+
+  const normalizar = (v) => String(v || "").trim().toLowerCase();
+  const emailsUsuarios = users.map((u) => normalizar(u.email));
+  const cadastrosPendentes = [
+    ...profissionais.map((p) => ({ id: p.id, nome: p.nome_completo, email: normalizar(p.email), role: "profissional" })),
+    ...pacientes.map((p) => ({ id: p.id, nome: p.nome_completo, email: normalizar(p.email), role: "paciente" })),
+  ].filter(
+    (c, i, arr) =>
+      c.email &&
+      !emailsUsuarios.includes(c.email) &&
+      arr.findIndex((x) => x.email === c.email) === i
+  );
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -112,7 +142,19 @@ export default function UsuariosPermissoes() {
             {inviting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />} Convidar
           </button>
         </div>
+        {conviteEnviado && (
+          <p className="text-xs text-emerald-600 mt-2">
+            Convite enviado para {conviteEnviado}. A pessoa aparece na lista abaixo depois de criar o acesso.
+          </p>
+        )}
       </form>
+
+      <CadastrosPendentes
+        cadastros={cadastrosPendentes}
+        convidados={convidados}
+        convidando={convidando}
+        onConvidar={handleConvidarCadastro}
+      />
 
       {/* User list */}
       {loading ? (
