@@ -1,5 +1,5 @@
 const MP_API = "https://api.mercadopago.com";
-const FALLBACK_ORIGIN = "https://cheerful-nutri-clin-flow.base44.app";
+const FALLBACK_ORIGIN = "https://cdnclinicavirtual.base44.app";
 
 export function appOrigin(req) {
   const header = req.headers.get("X-Base44-App-Url") || req.headers.get("origin");
