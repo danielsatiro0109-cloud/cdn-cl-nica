@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
 import { enviarMensagemWhatsApp, textoConfirmacao } from '../../shared/whatsapp.ts';
+import { criarLinkMeet } from '../../shared/meet.ts';
 
 function parseSignature(header) {
   const parts = {};
@@ -84,6 +85,10 @@ export default async function (req) {
       if (consulta.status !== 'PAGA') {
         await base44.asServiceRole.entities.Consulta.update(consulta.id, { status: 'PAGA' });
       }
+      let linkMeet = consulta.meet_link || null;
+      if (!linkMeet && consulta.modalidade === 'online') {
+        linkMeet = await criarLinkMeet(base44, consulta).catch(() => null);
+      }
       const comprovante = firstItem(
         await base44.asServiceRole.entities.ComprovanteConsulta.filter({ consulta_id: consulta.id }, { limit: 1 })
       );
@@ -105,7 +110,7 @@ export default async function (req) {
       await enviarMensagemWhatsApp(base44, {
         consulta,
         tipo: 'confirmacao',
-        texto: textoConfirmacao(consulta, codigoConfirmacao),
+        texto: textoConfirmacao(consulta, codigoConfirmacao, linkMeet),
       }).catch(() => null);
     } else if (status === 'rejected' || status === 'cancelled') {
       if (pagamento && pagamento.status !== 'cancelado') {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { CheckCircle, XCircle, Clock, Home, Loader2 } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Home, Loader2, Video } from "lucide-react";
 
 const CONFIG = {
   sucesso: {
@@ -50,7 +50,8 @@ export default function PaymentReturn({ status }) {
       const found = await base44.entities.Consulta.get(consultaId).catch(() => null);
       if (cancelled) return;
       setConsulta(found);
-      if (found && found.status === "AGUARDANDO_PAGAMENTO" && attempt < 3) {
+      const aguardandoLink = found && found.modalidade === "online" && !found.meet_link;
+      if (found && (found.status === "AGUARDANDO_PAGAMENTO" || aguardandoLink) && attempt < 6) {
         setTimeout(() => load(attempt + 1), 2500);
         return;
       }
@@ -86,6 +87,16 @@ export default function PaymentReturn({ status }) {
             {new Date(consulta.data + "T00:00").toLocaleDateString("pt-BR")} às {consulta.horario}
           </p>
           <p>Valor: R$ {Number(consulta.valor || 0).toFixed(2)}</p>
+          {consulta.meet_link ? (
+            <a
+              href={consulta.meet_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 pt-1 font-medium text-emerald-600 hover:underline"
+            >
+              <Video className="w-4 h-4" /> Entrar na videochamada
+            </a>
+          ) : null}
         </div>
       ) : null}
 

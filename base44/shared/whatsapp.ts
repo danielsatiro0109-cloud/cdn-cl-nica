@@ -44,13 +44,14 @@ function linhaConsulta(consulta) {
   ].join('\n');
 }
 
-export function textoConfirmacao(consulta, codigoUnico) {
+export function textoConfirmacao(consulta, codigoUnico, linkMeet) {
   const linhas = [
     `Olá, ${consulta.paciente_nome}! Seu pagamento foi confirmado e a consulta está garantida. ✅`,
     '',
     linhaConsulta(consulta),
     `💰 ${formatarValor(consulta.valor)}`,
   ];
+  if (linkMeet) linhas.push('', `🎥 Link da videochamada: ${linkMeet}`);
   if (codigoUnico) linhas.push('', `Código de identificação: ${codigoUnico}`);
   linhas.push('', 'Qualquer dúvida, é só responder esta mensagem.');
   return linhas.join('\n');

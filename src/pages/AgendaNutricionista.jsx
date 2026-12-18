@@ -114,7 +114,14 @@ export default function AgendaNutricionista() {
         horario: c.horario,
       });
       setComprovantes((prev) => ({ ...prev, [c.id]: comp }));
-      updateLocal(c.id, { status: "PAGA" });
+      let meetLink = c.meet_link || null;
+      if (!meetLink && c.modalidade === "online") {
+        const res = await base44.functions
+          .invoke("gerarLinkMeetConsulta", { consulta_id: c.id })
+          .catch(() => null);
+        meetLink = res?.data?.meet_link || null;
+      }
+      updateLocal(c.id, { status: "PAGA", ...(meetLink ? { meet_link: meetLink } : {}) });
     } catch (e) {} finally {
       setUpdating(null);
     }
@@ -163,7 +170,8 @@ export default function AgendaNutricionista() {
       msg = `Olá ${c.paciente_nome}! Realize o pagamento para garantir sua reserva.\n\n💰 Valor: ${formatCurrency(c.valor)}\n📅 ${new Date(c.data + "T00:00").toLocaleDateString("pt-BR")} às ${c.horario}`;
     } else if (type === "comprovante") {
       const comp = comprovantes[c.id];
-      msg = `Olá ${c.paciente_nome}! Sua consulta está CONFIRMADA e PAGA ✅\n\n📅 ${new Date(c.data + "T00:00").toLocaleDateString("pt-BR")} às ${c.horario}\n🩺 ${c.profissional_nome || ""}\n💰 Valor: ${formatCurrency(c.valor)}\n\nCódigo de identificação: ${comp?.codigo_unico || ""}\nApresente este código na recepção.`;
+      const linkMeet = c.meet_link ? `\n🎥 Link da videochamada: ${c.meet_link}` : "";
+      msg = `Olá ${c.paciente_nome}! Sua consulta está CONFIRMADA e PAGA ✅\n\n📅 ${new Date(c.data + "T00:00").toLocaleDateString("pt-BR")} às ${c.horario}\n🩺 ${c.profissional_nome || ""}\n💰 Valor: ${formatCurrency(c.valor)}${linkMeet}\n\nCódigo de identificação: ${comp?.codigo_unico || ""}\nApresente este código na recepção.`;
     }
     return `https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`;
   };
@@ -279,6 +287,11 @@ export default function AgendaNutricionista() {
                     <button onClick={() => setShowComprovante(showComprovante === c.id ? null : c.id)} className="flex items-center gap-1.5 text-xs bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg font-medium hover:bg-slate-200 transition-all">
                       <QrCode className="w-3 h-3" /> {showComprovante === c.id ? "Ocultar" : "Comprovante"}
                     </button>
+                    {c.meet_link && (
+                      <a href={c.meet_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs bg-teal-50 text-teal-700 px-3 py-1.5 rounded-lg font-medium hover:bg-teal-100 transition-all">
+                        <Video className="w-3 h-3" /> Videochamada
+                      </a>
+                    )}
                     <a href={mensagensPendentes[c.id]?.link_manual || whatsappLink(c, "comprovante")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs bg-[#25D366]/10 text-[#1a9c50] px-3 py-1.5 rounded-lg font-medium hover:bg-[#25D366]/20 transition-all">
                       <MessageCircle className="w-3 h-3" /> Enviar
                     </a>
