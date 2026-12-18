@@ -1,9 +1,4 @@
-const origin =
-  typeof window !== "undefined" && window.location?.origin
-    ? window.location.origin
-    : "https://cdnclinicavirtual.base44.app";
-
-export const APP_BASE_URL = origin;
+export const APP_BASE_URL = "https://cdnclinicavirtual.base44.app";
 
 export const LINK_CADASTRO_PROFISSIONAL = `${APP_BASE_URL}/seja-profissional`;
 
