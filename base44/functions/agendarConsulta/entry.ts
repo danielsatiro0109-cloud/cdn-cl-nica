@@ -1,0 +1,130 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+
+const STATUS_BLOQUEIA = ['SOLICITADA', 'AGUARDANDO_PAGAMENTO', 'PAGA', 'CONCLUIDA'];
+const JANELA_PENDENTE_MS = 30 * 60 * 1000;
+
+const soDigitos = (v: unknown) => String(v || '').replace(/\D/g, '');
+const emailValido = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+function cpfValido(cpf: string) {
+  const d = soDigitos(cpf);
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const digito = (base: string) => {
+    let soma = 0;
+    for (let i = 0; i < base.length; i++) soma += Number(base[i]) * (base.length + 1 - i);
+    const resto = (soma * 10) % 11;
+    return resto === 10 ? 0 : resto;
+  };
+  return digito(d.slice(0, 9)) === Number(d[9]) && digito(d.slice(0, 10)) === Number(d[10]);
+}
+
+export default async function (req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user) return Response.json({ error: 'Faça login para agendar sua consulta.' }, { status: 401 });
+
+    const body = await req.json().catch(() => ({}));
+    const nome = String(body.nome_completo || '').trim();
+    const telefone = soDigitos(body.telefone);
+    const email = String(body.email || user.email || '').trim().toLowerCase();
+    const cpf = soDigitos(body.cpf);
+    const data = String(body.data || '').trim();
+    const horario = String(body.horario || '').trim();
+    const servicoId = String(body.servico_id || '').trim();
+    const profissionalId = String(body.profissional_id || '').trim();
+    const objetivo = String(body.objetivo || '').trim();
+    const modalidade = body.modalidade === 'online' ? 'online' : 'presencial';
+    const consentimento = body.consentimento_lgpd === true;
+
+    if (!nome) return Response.json({ error: 'Informe seu nome completo.' }, { status: 400 });
+    if (!emailValido(email)) return Response.json({ error: 'E-mail inválido.' }, { status: 400 });
+    if (telefone.length < 10 || telefone.length > 11) {
+      return Response.json({ error: 'Telefone inválido. Use apenas números com DDD.' }, { status: 400 });
+    }
+    if (cpf && !cpfValido(cpf)) return Response.json({ error: 'CPF inválido.' }, { status: 400 });
+    if (!data || !horario) return Response.json({ error: 'Informe data e horário.' }, { status: 400 });
+    if (!profissionalId) return Response.json({ error: 'Selecione um profissional.' }, { status: 400 });
+    if (!servicoId) return Response.json({ error: 'Selecione o tipo de consulta.' }, { status: 400 });
+
+    const profissional = await base44.asServiceRole.entities.Profissional.get(profissionalId).catch(() => null);
+    if (!profissional) return Response.json({ error: 'Profissional não encontrado.' }, { status: 404 });
+
+    const servico = await base44.asServiceRole.entities.Servico.get(servicoId).catch(() => null);
+    if (!servico) return Response.json({ error: 'Serviço não encontrado.' }, { status: 404 });
+    const valor = Number(servico.valor || 0);
+    if (!valor || valor <= 0) return Response.json({ error: 'Valor da consulta indisponível.' }, { status: 400 });
+
+    const doDia = await base44.asServiceRole.entities.Consulta.filter(
+      { profissional_id: profissionalId, data },
+      { limit: 200 }
+    );
+    const lista = Array.isArray(doDia) ? doDia : (doDia?.items || []);
+    const conflito = lista.some((c: any) => {
+      if (c.horario !== horario) return false;
+      if (!STATUS_BLOQUEIA.includes(c.status)) return false;
+      if (c.status !== 'AGUARDANDO_PAGAMENTO') return true;
+      const criado = new Date(c.created_date).getTime();
+      return Date.now() - criado < JANELA_PENDENTE_MS;
+    });
+    if (conflito) return Response.json({ error: 'Horário indisponível.' }, { status: 409 });
+
+    const pacientes = await base44.asServiceRole.entities.Paciente.list();
+    const listaPacientes = Array.isArray(pacientes) ? pacientes : (pacientes?.items || []);
+    const paciente = listaPacientes.find(
+      (p: any) => String(p.email || '').trim().toLowerCase() === email
+    );
+
+    const agora = new Date().toISOString();
+    let pacienteFinal = paciente;
+    if (!paciente) {
+      pacienteFinal = await base44.asServiceRole.entities.Paciente.create({
+        nome_completo: nome,
+        telefone,
+        email,
+        ...(cpf ? { cpf } : {}),
+        ...(objetivo ? { objetivo } : {}),
+        ...(consentimento ? { consentimento_lgpd_em: agora } : {}),
+        profissional_ids: [profissionalId],
+      });
+    } else {
+      const ids = Array.isArray(paciente.profissional_ids) ? paciente.profissional_ids : [];
+      const precisaVincular = !ids.includes(profissionalId);
+      const precisaConsentir = consentimento && !paciente.consentimento_lgpd_em;
+      if (precisaVincular || precisaConsentir) {
+        pacienteFinal = await base44.asServiceRole.entities.Paciente.update(paciente.id, {
+          ...(precisaVincular ? { profissional_ids: [...ids, profissionalId] } : {}),
+          ...(precisaConsentir ? { consentimento_lgpd_em: agora } : {}),
+        });
+      }
+    }
+
+    if (consentimento && !pacienteFinal?.consentimento_lgpd_em) {
+      return Response.json({ error: 'É necessário aceitar o termo de consentimento LGPD.' }, { status: 400 });
+    }
+
+    const consulta = await base44.asServiceRole.entities.Consulta.create({
+      paciente_id: pacienteFinal.id,
+      paciente_nome: nome,
+      paciente_telefone: telefone,
+      profissional_id: profissional.id,
+      profissional_nome: profissional.nome_completo,
+      tipo_consulta: servico.nome,
+      data,
+      horario,
+      duracao_minutos: Number(servico.duracao_minutos || 30),
+      modalidade,
+      status: 'AGUARDANDO_PAGAMENTO',
+      valor,
+      created_by_id: user.id,
+    });
+
+    if (consulta?.created_by_id !== user.id) {
+      await base44.asServiceRole.entities.Consulta.update(consulta.id, { created_by_id: user.id });
+    }
+
+    return Response.json({ consulta });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}
