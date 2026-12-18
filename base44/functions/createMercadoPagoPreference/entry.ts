@@ -26,9 +26,16 @@ export default async function (req) {
     if (!consultaId) return Response.json({ error: 'consulta_id é obrigatório' }, { status: 400 });
     const metodo = body.metodo === 'cartao' ? 'cartao' : 'pix';
 
-    const consulta = await base44.entities.Consulta.get(consultaId).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+    const consulta = await base44.asServiceRole.entities.Consulta.get(consultaId).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!consulta) return Response.json({ error: 'Consulta não encontrada' }, { status: 404 });
-    if (consulta.created_by_id !== user.id) return Response.json({ error: 'Acesso negado' }, { status: 403 });
+
+    const ehEquipe = user.role === 'admin' || user.role === 'recepcao' || user.role === 'profissional';
+    let autorizado = ehEquipe || consulta.created_by_id === user.id;
+    if (!autorizado) {
+      const paciente = firstItem(await base44.asServiceRole.entities.Paciente.filter({ email: user.email }, { limit: 1 }));
+      autorizado = Boolean(paciente && consulta.paciente_id && consulta.paciente_id === paciente.id);
+    }
+    if (!autorizado) return Response.json({ error: 'Acesso negado' }, { status: 403 });
     if (consulta.status !== 'AGUARDANDO_PAGAMENTO') {
       return Response.json({ error: 'Consulta não está aguardando pagamento' }, { status: 409 });
     }
