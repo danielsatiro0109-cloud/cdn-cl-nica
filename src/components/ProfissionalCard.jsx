@@ -1,5 +1,5 @@
 import React from "react";
-import { Image } from "@/components/ui/image";
+import PrivateImage from "@/components/PrivateImage";
 import { Stethoscope, Check } from "lucide-react";
 
 const especialidadeLabels = {
@@ -32,7 +32,7 @@ export default function ProfissionalCard({ profissional, selected, onClick, comp
     >
       <div className={`rounded-full overflow-hidden bg-slate-100 flex items-center justify-center flex-shrink-0 ${compact ? "w-16 h-16" : "w-14 h-14"}`}>
         {profissional.foto_url ? (
-          <Image src={profissional.foto_url} className="w-full h-full" fittingType="fill" />
+          <PrivateImage uri={profissional.foto_url} className="w-full h-full" fittingType="fill" />
         ) : (
           <Stethoscope className={`text-slate-300 ${compact ? "w-7 h-7" : "w-6 h-6"}`} />
         )}

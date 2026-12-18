@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Image } from "@/components/ui/image";
+import PrivateImage from "@/components/PrivateImage";
 import { AlertCircle, ArrowRight, Loader2, LogIn, Stethoscope, UserPlus } from "lucide-react";
 
 export default function Indicacao() {
@@ -59,7 +59,7 @@ export default function Indicacao() {
             <div className="flex flex-col items-center mt-3 mb-5">
               <div className="w-20 h-20 rounded-full overflow-hidden bg-slate-100 mb-3">
                 {profissional?.foto_url ? (
-                  <Image src={profissional.foto_url} className="w-full h-full" fittingType="fill" />
+                  <PrivateImage uri={profissional.foto_url} className="w-full h-full" fittingType="fill" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <Stethoscope className="w-8 h-8 text-slate-300" />

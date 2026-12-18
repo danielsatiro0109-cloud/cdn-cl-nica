@@ -29,7 +29,6 @@ const formInicial = {
   whatsapp: "",
   email: "",
   chave_pix: "",
-  valor_consulta: "",
   documentos: [],
 };
 
@@ -147,17 +146,6 @@ export default function ProfissionalForm({ onSubmit, submitLabel = "Salvar profi
             onChange={(e) => setField("chave_pix", e.target.value)}
             className={inputClass}
             placeholder="email, CPF, telefone ou aleatória"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700 mb-1.5 block">Valor da consulta (R$)</label>
-          <input
-            type="number"
-            step="0.01"
-            value={form.valor_consulta}
-            onChange={(e) => setField("valor_consulta", Number(e.target.value))}
-            className={inputClass}
-            placeholder="150.00"
           />
         </div>
       </div>

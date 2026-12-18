@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
-import { mpRequest, firstItem } from '../../shared/mercadopago.ts';
+import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
 import { enviarMensagemWhatsApp, textoConfirmacao } from '../../shared/whatsapp.ts';
 
 function parseSignature(header) {
@@ -59,6 +59,14 @@ export default async function (req) {
     if (!consultaId) return Response.json({ ok: true, ignored: true });
 
     const base44 = createClientFromRequest(req);
+
+    const jaProcessado = firstItem(
+      await base44.asServiceRole.entities.Pagamento.filter({ payment_id: String(payment.id) }, { limit: 1 })
+    );
+    if (jaProcessado?.status === 'aprovado') {
+      return Response.json({ ok: true, duplicate: true });
+    }
+
     const consulta = await base44.asServiceRole.entities.Consulta.get(consultaId).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!consulta) return Response.json({ ok: true, ignored: true });
 
@@ -83,11 +91,10 @@ export default async function (req) {
       if (!comprovante) {
         const codigoUnico = `PCV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
         codigoConfirmacao = codigoUnico;
-        const qrData = encodeURIComponent(JSON.stringify({ codigo: codigoUnico, consulta_id: consulta.id, paciente: consulta.paciente_nome }));
         await base44.asServiceRole.entities.ComprovanteConsulta.create({
           consulta_id: consulta.id,
           codigo_unico: codigoUnico,
-          qr_code_url: `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}`,
+          qr_code_url: `${appOrigin(req)}/validar/${codigoUnico}`,
           paciente_nome: consulta.paciente_nome,
           profissional_id: consulta.profissional_id,
           profissional_nome: consulta.profissional_nome,

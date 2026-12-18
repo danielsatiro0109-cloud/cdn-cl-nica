@@ -25,7 +25,6 @@ export default async function (req) {
     CAMPOS.forEach((campo) => {
       if (body[campo] !== undefined && body[campo] !== null) dados[campo] = String(body[campo]);
     });
-    if (body.valor_consulta) dados.valor_consulta = Number(body.valor_consulta);
     if (Array.isArray(body.documentos)) {
       dados.documentos = body.documentos
         .filter((d) => d && d.file_uri)

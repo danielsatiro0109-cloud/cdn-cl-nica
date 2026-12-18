@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Image } from "@/components/ui/image";
+import PrivateImage from "@/components/PrivateImage";
 import StatusBadge from "@/components/StatusBadge";
 import { CalendarDays, Clock, Loader2, LogIn, MapPin, Stethoscope, Video } from "lucide-react";
 
@@ -70,7 +70,7 @@ export default function PortalPaciente() {
         <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-center gap-3 mb-6">
           <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100 flex-shrink-0">
             {profissional.foto_url ? (
-              <Image src={profissional.foto_url} className="w-full h-full" fittingType="fill" />
+              <PrivateImage uri={profissional.foto_url} className="w-full h-full" fittingType="fill" />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
                 <Stethoscope className="w-5 h-5 text-slate-300" />

@@ -7,6 +7,7 @@ import AgendaCalendarioMensal from "@/components/AgendaCalendarioMensal";
 import AgendaVazia from "@/components/AgendaVazia";
 import GestaoDisponibilidade from "@/components/GestaoDisponibilidade";
 import { useUserRole } from "@/hooks/useUserRole";
+import { APP_BASE_URL } from "@/lib/appLinks";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
 const formatCurrency = (v) => `R$ ${Number(v || 0).toFixed(2)}`;
@@ -102,12 +103,10 @@ export default function AgendaNutricionista() {
     try {
       await base44.entities.Consulta.update(c.id, { status: "PAGA" });
       const codigoUnico = `PCV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-      const qrData = encodeURIComponent(JSON.stringify({ codigo: codigoUnico, consulta_id: c.id, paciente: c.paciente_nome }));
-      const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}`;
       const comp = await base44.entities.ComprovanteConsulta.create({
         consulta_id: c.id,
         codigo_unico: codigoUnico,
-        qr_code_url: qrCodeUrl,
+        qr_code_url: `${APP_BASE_URL}/validar/${codigoUnico}`,
         paciente_nome: c.paciente_nome,
         profissional_id: c.profissional_id,
         profissional_nome: c.profissional_nome,
@@ -124,7 +123,23 @@ export default function AgendaNutricionista() {
   const handleConcluir = async (c) => {
     setUpdating(c.id);
     try {
-      await base44.entities.Consulta.update(c.id, { status: "CONCLUIDA" });
+      const pagamentos = await base44.entities.Pagamento
+        .filter({ consulta_id: c.id, status: "aprovado" }, { limit: 1 })
+        .catch(() => []);
+      const aprovado = (Array.isArray(pagamentos) ? pagamentos : (pagamentos?.items || [])).length > 0;
+      let observacoes = "";
+      if (!aprovado) {
+        if (!isAdmin) {
+          window.alert("Só é possível concluir consultas com pagamento aprovado.");
+          return;
+        }
+        observacoes = (window.prompt("Informe o motivo para concluir sem pagamento aprovado:") || "").trim();
+        if (!observacoes) return;
+      }
+      await base44.entities.Consulta.update(c.id, {
+        status: "CONCLUIDA",
+        ...(observacoes ? { observacoes } : {}),
+      });
       updateLocal(c.id, { status: "CONCLUIDA" });
     } catch (e) {} finally {
       setUpdating(null);

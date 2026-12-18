@@ -5,7 +5,6 @@ const publicFields = (p) => ({
   especialidade: p.especialidade,
   bio: p.bio,
   foto_url: p.foto_url,
-  valor_consulta: p.valor_consulta,
 });
 
 export default async function (req) {

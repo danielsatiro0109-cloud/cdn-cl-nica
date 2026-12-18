@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Phone, Mail, Cake, Target, Loader2, Calendar, Clock, Video, MapPin, MessageCircle } from "lucide-react";
-import { Image } from "@/components/ui/image";
+import PrivateImage from "@/components/PrivateImage";
 import StatusBadge from "@/components/StatusBadge";
 
 const objetivoLabels = {
@@ -65,7 +65,7 @@ export default function FichaPaciente() {
         <div className="flex items-start gap-4">
           <div className="w-14 h-14 rounded-full overflow-hidden bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-md">
             {paciente.foto_url ? (
-              <Image src={paciente.foto_url} className="w-full h-full" fittingType="fill" />
+              <PrivateImage uri={paciente.foto_url} className="w-full h-full" fittingType="fill" />
             ) : (
               <span className="text-xl font-bold text-white">{(paciente.nome_completo || "?")[0].toUpperCase()}</span>
             )}

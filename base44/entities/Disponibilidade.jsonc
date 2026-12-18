@@ -37,23 +37,7 @@
     "dia_semana"
   ],
   "rls": {
-    "read": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "recepcao"
-          }
-        },
-        {
-          "data.profissional_id": "{{user.data.profissional_id}}"
-        }
-      ]
-    },
+    "read": {},
     "create": {
       "$or": [
         {

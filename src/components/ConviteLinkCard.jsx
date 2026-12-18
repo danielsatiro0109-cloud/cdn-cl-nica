@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Copy, Check, MessageCircle, Link2 } from "lucide-react";
+import QrCodeImage from "@/components/QrCodeImage";
 
 export default function ConviteLinkCard({ link, titulo, descricao, whatsappTexto }) {
   const [copiado, setCopiado] = useState(false);
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(link)}`;
 
   const copiar = async () => {
     await navigator.clipboard.writeText(link);
@@ -20,7 +20,7 @@ export default function ConviteLinkCard({ link, titulo, descricao, whatsappTexto
       <p className="text-xs text-slate-500 mb-4">{descricao}</p>
 
       <div className="flex flex-col sm:flex-row items-center gap-4">
-        <img src={qrUrl} alt="QR Code de cadastro" className="w-32 h-32 rounded-xl border border-slate-100" />
+        <QrCodeImage value={link} className="w-32 h-32 rounded-xl border border-slate-100" alt="QR Code de cadastro" />
         <div className="flex-1 w-full">
           <p className="text-[11px] text-slate-400 mb-1">Link de cadastro</p>
           <div className="bg-slate-50 rounded-xl px-3 py-2.5 text-xs text-slate-700 break-all mb-3">{link}</div>

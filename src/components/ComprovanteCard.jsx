@@ -1,9 +1,12 @@
 import React from "react";
-import { Image } from "@/components/ui/image";
 import { QrCode, Calendar, Clock, User, Stethoscope } from "lucide-react";
+import QrCodeImage from "@/components/QrCodeImage";
+import { APP_BASE_URL } from "@/lib/appLinks";
 
 export default function ComprovanteCard({ comprovante, consulta }) {
   if (!comprovante) return null;
+
+  const urlValidacao = `${APP_BASE_URL}/validar/${comprovante.codigo_unico}`;
 
   return (
     <div className="bg-white rounded-2xl border border-emerald-100 p-5 shadow-sm">
@@ -12,7 +15,7 @@ export default function ComprovanteCard({ comprovante, consulta }) {
       </div>
       <div className="flex flex-col items-center text-center">
         <div className="p-2 bg-white rounded-xl border border-slate-100 shadow-sm mb-3">
-          <img src={comprovante.qr_code_url} alt="QR Code de identificação" className="w-36 h-36 rounded-lg" />
+          <QrCodeImage value={urlValidacao} className="w-36 h-36 rounded-lg" alt="QR Code de validação" />
         </div>
         <p className="text-xs text-slate-400 mb-1">Código de identificação</p>
         <p className="text-sm font-bold text-slate-800 tracking-wider mb-3">{comprovante.codigo_unico}</p>

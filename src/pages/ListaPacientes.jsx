@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Search, UserPlus, Users, Phone, Loader2, ChevronRight, Trash2 } from "lucide-react";
-import { Image } from "@/components/ui/image";
+import PrivateImage from "@/components/PrivateImage";
 import { useUserRole } from "@/hooks/useUserRole";
 
 const objetivoLabels = {
@@ -82,7 +82,7 @@ export default function ListaPacientes() {
               <Link to={`/paciente/${p.id}`} className="flex items-center gap-3 flex-1 min-w-0">
                 <div className="w-10 h-10 rounded-full overflow-hidden bg-emerald-50 flex items-center justify-center flex-shrink-0">
                   {p.foto_url ? (
-                    <Image src={p.foto_url} className="w-full h-full" fittingType="fill" />
+                    <PrivateImage uri={p.foto_url} className="w-full h-full" fittingType="fill" />
                   ) : (
                     <span className="text-sm font-bold text-emerald-600">{(p.nome_completo || "?")[0].toUpperCase()}</span>
                   )}

@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
-import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
+import PrivateImage from "@/components/PrivateImage";
 import { Upload, Loader2, X, User, Camera } from "lucide-react";
 import CameraCapture from "@/components/CameraCapture";
 
@@ -13,8 +13,8 @@ export default function PhotoUpload({ value, onChange, label = "Foto" }) {
     if (!file) return;
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
-      onChange(file_url);
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      onChange(file_uri);
     } catch (e) {} finally {
       setUploading(false);
     }
@@ -27,7 +27,7 @@ export default function PhotoUpload({ value, onChange, label = "Foto" }) {
         <div className="relative w-20 h-20 rounded-full overflow-hidden bg-slate-100 border-2 border-slate-200 flex items-center justify-center flex-shrink-0">
           {value ? (
             <>
-              <Image src={value} className="w-full h-full" fittingType="fill" />
+              <PrivateImage uri={value} className="w-full h-full" fittingType="fill" />
               <button
                 type="button"
                 onClick={() => onChange("")}

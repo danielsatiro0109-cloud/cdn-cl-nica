@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Image } from "@/components/ui/image";
+import PrivateImage from "@/components/PrivateImage";
 import { HeartPulse, CalendarPlus, Apple, Stethoscope, UserPlus, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ConviteProfissionalCard from "@/components/ConviteProfissionalCard";
@@ -124,7 +124,7 @@ export default function Home() {
                 <div key={p.id} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-center">
                   <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-100 mx-auto mb-3">
                     {p.foto_url ? (
-                      <Image src={p.foto_url} className="w-full h-full" fittingType="fill" />
+                      <PrivateImage uri={p.foto_url} className="w-full h-full" fittingType="fill" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Stethoscope className="w-7 h-7 text-slate-300" />

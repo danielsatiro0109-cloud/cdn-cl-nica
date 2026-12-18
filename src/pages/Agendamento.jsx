@@ -1,37 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, ArrowRight, Check, Clock, Video, MapPin, Calendar, Loader2, MessageCircle, CreditCard, Stethoscope } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, Loader2, Video, MapPin, CreditCard, Stethoscope, ShieldCheck } from "lucide-react";
 import ServicoCard from "@/components/ServicoCard";
 import ProfissionalCard from "@/components/ProfissionalCard";
+import { horariosDoDia } from "@/lib/horarios";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
-
-const nextAllowedDate = () => {
-  const d = new Date();
-  while (d.getDay() !== 1 && d.getDay() !== 3) {
-    d.setDate(d.getDate() + 1);
-  }
-  return d.toISOString().split("T")[0];
-};
-
-const isAllowedDay = (dateStr) => {
-  if (!dateStr) return false;
-  const day = new Date(dateStr + "T00:00").getDay();
-  return day === 1 || day === 3;
-};
-
-function generateTimeSlots(durationMin) {
-  const slots = [];
-  const start = 9 * 60;
-  const end = 14 * 60;
-  for (let t = start; t + durationMin <= end; t += durationMin) {
-    const h = Math.floor(t / 60);
-    const m = t % 60;
-    slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-  }
-  return slots;
-}
 
 const objetivoOptions = [
   { value: "emagrecimento", label: "Emagrecimento" },
@@ -40,73 +15,120 @@ const objetivoOptions = [
   { value: "esportivo", label: "Esportivo" },
 ];
 
+const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim());
+
 export default function Agendamento() {
   const [step, setStep] = useState(1);
+  const [user, setUser] = useState(null);
   const [servicos, setServicos] = useState([]);
   const [profissionais, setProfissionais] = useState([]);
   const [loadingServicos, setLoadingServicos] = useState(true);
   const [selectedServico, setSelectedServico] = useState(null);
   const [profissional, setProfissional] = useState(null);
-  const [data, setData] = useState(nextAllowedDate());
+  const [data, setData] = useState(todayStr());
   const [horario, setHorario] = useState(null);
-  const [bookedSlots, setBookedSlots] = useState([]);
+  const [disponibilidades, setDisponibilidades] = useState([]);
+  const [horariosOcupados, setHorariosOcupados] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [paciente, setPaciente] = useState({ nome_completo: "", telefone: "", email: "", objetivo: "emagrecimento" });
+  const [paciente, setPaciente] = useState({ nome_completo: "", telefone: "", email: "", cpf: "", objetivo: "emagrecimento" });
+  const [consentimento, setConsentimento] = useState(false);
+  const [precisaConsentimento, setPrecisaConsentimento] = useState(true);
   const [modalidade, setModalidade] = useState("presencial");
   const [saving, setSaving] = useState(false);
   const [agendamento, setAgendamento] = useState(null);
   const [metodoPagamento, setMetodoPagamento] = useState("pix");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState(null);
-  const [dataError, setDataError] = useState("");
+  const [erro, setErro] = useState("");
 
   useEffect(() => {
+    base44.auth.me()
+      .then(async (usuario) => {
+        setUser(usuario);
+        setPaciente((atual) => ({
+          ...atual,
+          nome_completo: usuario.full_name || "",
+          email: usuario.email || "",
+        }));
+        const porEmail = await base44.entities.Paciente
+          .filter({ email: usuario.email }, { limit: 1 })
+          .catch(() => []);
+        const existente = (Array.isArray(porEmail) ? porEmail : (porEmail?.items || []))[0];
+        if (existente) {
+          setPaciente({
+            nome_completo: existente.nome_completo || usuario.full_name || "",
+            telefone: existente.telefone || "",
+            email: existente.email || usuario.email || "",
+            cpf: existente.cpf || "",
+            objetivo: existente.objetivo || "emagrecimento",
+          });
+          if (existente.consentimento_lgpd_em) setPrecisaConsentimento(false);
+        }
+      })
+      .catch(() => base44.auth.redirectToLogin(window.location.href));
+
     base44.entities.Servico.filter({ ativo: true })
-      .then(setServicos)
+      .then((lista) => setServicos(Array.isArray(lista) ? lista : (lista?.items || [])))
       .catch(() => {})
       .finally(() => setLoadingServicos(false));
     base44.entities.Profissional.filter({ ativo: true })
-      .then(setProfissionais)
+      .then((lista) => setProfissionais(Array.isArray(lista) ? lista : (lista?.items || [])))
       .catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (!data) return;
+    if (!profissional?.id || !data) return;
     setLoadingSlots(true);
     setHorario(null);
-    const filter = { data };
-    if (profissional?.id) filter.profissional_id = profissional.id;
-    base44.entities.Consulta.filter(filter)
-      .then((list) => {
-        setBookedSlots((list || []).filter((a) => a.status !== "CANCELADA" && a.status !== "RECUSADA").map((a) => a.horario));
-      })
-      .catch(() => setBookedSlots([]))
-      .finally(() => setLoadingSlots(false));
-  }, [data, profissional]);
+    Promise.all([
+      base44.entities.Disponibilidade.filter({ profissional_id: profissional.id }).catch(() => []),
+      base44.functions
+        .invoke("horariosOcupados", { profissional_id: profissional.id, data })
+        .then((res) => res?.data?.ocupados || [])
+        .catch(() => []),
+    ]).then(([disp, ocupados]) => {
+      setDisponibilidades(Array.isArray(disp) ? disp : (disp?.items || []));
+      setHorariosOcupados(ocupados);
+    }).finally(() => setLoadingSlots(false));
+  }, [profissional, data]);
 
-  const availableSlots = selectedServico
-    ? generateTimeSlots(selectedServico.duracao_minutos || 60).filter((s) => !bookedSlots.includes(s))
+  const availableSlots = selectedServico && profissional
+    ? horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s))
     : [];
+
+  const dadosPacienteOk =
+    paciente.nome_completo.trim().length > 2 &&
+    paciente.telefone.replace(/\D/g, "").length >= 10 &&
+    emailValido(paciente.email) &&
+    (!precisaConsentimento || consentimento);
 
   const handleSubmit = async () => {
     setSaving(true);
+    setErro("");
     try {
-      const created = await base44.entities.Consulta.create({
-        paciente_nome: paciente.nome_completo,
-        paciente_telefone: paciente.telefone,
-        tipo_consulta: selectedServico.nome,
+      const res = await base44.functions.invoke("agendarConsulta", {
+        nome_completo: paciente.nome_completo.trim(),
+        telefone: paciente.telefone,
+        email: paciente.email,
+        cpf: paciente.cpf,
         data,
         horario,
-        duracao_minutos: selectedServico.duracao_minutos,
+        servico_id: selectedServico.id,
+        profissional_id: profissional.id,
+        objetivo: paciente.objetivo,
         modalidade,
-        status: "AGUARDANDO_PAGAMENTO",
-        valor: selectedServico.valor,
-        profissional_id: profissional?.id,
-        profissional_nome: profissional?.nome_completo,
+        consentimento_lgpd: consentimento || !precisaConsentimento,
       });
-      setAgendamento(created);
+      setAgendamento(res?.data?.consulta);
       setStep(5);
-    } catch (e) {} finally {
+    } catch (e) {
+      const mensagem = e?.response?.data?.error || e?.data?.error || "Não foi possível concluir o agendamento.";
+      setErro(mensagem);
+      if (mensagem.toLowerCase().includes("indisponível")) {
+        setStep(2);
+        setHorario(null);
+      }
+    } finally {
       setSaving(false);
     }
   };
@@ -131,6 +153,8 @@ export default function Agendamento() {
       setCheckoutLoading(false);
     }
   };
+
+  const inputClass = "w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400";
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -181,12 +205,11 @@ export default function Agendamento() {
       {/* Step 2: Professional + Date & Time */}
       {step === 2 && (
         <div>
-          {/* Professional selection */}
-          <label className="text-sm font-medium text-slate-700 mb-2 block">Quem vai atender?</label>
+          <label className="text-sm font-medium text-slate-700 mb-2 block">Quem vai atender? *</label>
           {profissionais.length === 0 ? (
             <div className="text-center py-6 bg-amber-50 rounded-xl border border-amber-100 mb-4">
               <Stethoscope className="w-8 h-8 text-amber-300 mx-auto mb-2" />
-              <p className="text-xs text-amber-700">Nenhum profissional cadastrado. O atendimento será designado pela clínica.</p>
+              <p className="text-xs text-amber-700">Nenhum profissional disponível no momento.</p>
             </div>
           ) : (
             <div className="flex gap-3 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
@@ -204,24 +227,17 @@ export default function Agendamento() {
               type="date"
               min={todayStr()}
               value={data}
-              onChange={(e) => {
-                if (isAllowedDay(e.target.value)) {
-                  setData(e.target.value);
-                  setDataError("");
-                } else {
-                  setDataError("Atendemos apenas segundas e quartas-feiras.");
-                }
-              }}
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent"
+              onChange={(e) => setData(e.target.value)}
+              className={inputClass}
             />
-            {dataError && <p className="text-xs text-rose-500 mt-1">{dataError}</p>}
-            <p className="text-xs text-slate-400 mt-1">Atendemos segundas e quartas-feiras, das 09:00 às 14:00.</p>
           </div>
           <label className="text-sm font-medium text-slate-700 mb-2 block">Horários disponíveis</label>
-          {loadingSlots ? (
+          {!profissional ? (
+            <p className="text-sm text-slate-400 py-8 text-center">Escolha um profissional para ver os horários.</p>
+          ) : loadingSlots ? (
             <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-emerald-400" /></div>
           ) : availableSlots.length === 0 ? (
-            <p className="text-sm text-slate-400 py-8 text-center">Nenhum horário disponível para esta data. Tente outra data ou profissional.</p>
+            <p className="text-sm text-slate-400 py-8 text-center">Nenhum horário disponível para esta data. Tente outra data.</p>
           ) : (
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
               {availableSlots.map((slot) => (
@@ -256,38 +272,35 @@ export default function Agendamento() {
           <p className="text-sm text-slate-500">Seus dados de contato:</p>
           <div>
             <label className="text-sm font-medium text-slate-700 mb-1.5 block">Nome completo *</label>
-            <input
-              value={paciente.nome_completo}
-              onChange={(e) => setPaciente({ ...paciente, nome_completo: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-              placeholder="Seu nome"
-            />
+            <input value={paciente.nome_completo} onChange={(e) => setPaciente({ ...paciente, nome_completo: e.target.value })} className={inputClass} placeholder="Seu nome" />
           </div>
           <div>
             <label className="text-sm font-medium text-slate-700 mb-1.5 block">Telefone/WhatsApp *</label>
             <input
               value={paciente.telefone}
-              onChange={(e) => setPaciente({ ...paciente, telefone: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-              placeholder="(11) 99999-9999"
+              onChange={(e) => setPaciente({ ...paciente, telefone: e.target.value.replace(/\D/g, "").slice(0, 11) })}
+              inputMode="numeric"
+              className={inputClass}
+              placeholder="11999999999"
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-slate-700 mb-1.5 block">E-mail</label>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">E-mail *</label>
+            <input value={paciente.email} onChange={(e) => setPaciente({ ...paciente, email: e.target.value })} type="email" className={inputClass} placeholder="seu@email.com" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">CPF</label>
             <input
-              value={paciente.email}
-              onChange={(e) => setPaciente({ ...paciente, email: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-              placeholder="seu@email.com"
+              value={paciente.cpf}
+              onChange={(e) => setPaciente({ ...paciente, cpf: e.target.value.replace(/\D/g, "").slice(0, 11) })}
+              inputMode="numeric"
+              className={inputClass}
+              placeholder="Somente números"
             />
           </div>
           <div>
             <label className="text-sm font-medium text-slate-700 mb-1.5 block">Objetivo</label>
-            <select
-              value={paciente.objetivo}
-              onChange={(e) => setPaciente({ ...paciente, objetivo: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
-            >
+            <select value={paciente.objetivo} onChange={(e) => setPaciente({ ...paciente, objetivo: e.target.value })} className={`${inputClass} bg-white`}>
               {objetivoOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </div>
@@ -310,13 +323,27 @@ export default function Agendamento() {
               </div>
             </div>
           )}
+          {precisaConsentimento && (
+            <label className="flex items-start gap-2.5 bg-slate-50 rounded-xl p-3.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={consentimento}
+                onChange={(e) => setConsentimento(e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-emerald-500"
+              />
+              <span className="text-xs text-slate-600 leading-relaxed">
+                <ShieldCheck className="w-3.5 h-3.5 inline mr-1 text-emerald-600" />
+                Autorizo o tratamento dos meus dados pessoais e de saúde para fins de atendimento (LGPD) *
+              </span>
+            </label>
+          )}
           <div className="flex gap-3 mt-2">
             <button onClick={() => setStep(2)} className="flex-1 flex items-center justify-center gap-2 border border-slate-200 text-slate-600 font-medium py-3 rounded-xl hover:bg-slate-50 transition-all">
               <ArrowLeft className="w-4 h-4" /> Voltar
             </button>
             <button
               onClick={() => setStep(4)}
-              disabled={!paciente.nome_completo || !paciente.telefone}
+              disabled={!dadosPacienteOk}
               className="flex-1 flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium py-3 rounded-xl shadow-md hover:bg-emerald-600 transition-all disabled:opacity-40"
             >
               Continuar <ArrowRight className="w-4 h-4" />
@@ -352,6 +379,7 @@ export default function Agendamento() {
             <CreditCard className="w-4 h-4 inline mr-1" />
             Ao continuar, você será direcionado ao pagamento via Mercado Pago (Pix ou cartão).
           </div>
+          {erro && <p className="text-xs text-rose-500 mt-3 text-center">{erro}</p>}
           <div className="flex gap-3 mt-6">
             <button onClick={() => setStep(3)} className="flex-1 flex items-center justify-center gap-2 border border-slate-200 text-slate-600 font-medium py-3 rounded-xl hover:bg-slate-50 transition-all">
               <ArrowLeft className="w-4 h-4" /> Voltar

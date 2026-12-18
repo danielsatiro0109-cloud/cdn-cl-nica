@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Image } from "@/components/ui/image";
+import QrCodeImage from "@/components/QrCodeImage";
 import { useUserRole } from "@/hooks/useUserRole";
 import { toast } from "@/components/ui/use-toast";
 import { AlertCircle, Check, Copy, Loader2, MessageCircle, QrCode } from "lucide-react";
@@ -38,9 +38,6 @@ export default function ConvitePaciente() {
 
   const link = profissional
     ? linkIndicacaoPaciente(profissional.codigo_indicacao)
-    : "";
-  const qrUrl = link
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(link)}`
     : "";
   const mensagem = profissional
     ? `Olá! Sou ${profissional.nome_completo}. Crie sua conta no portal da PROCLÍNICA VIRTUAL por este link: ${link}`
@@ -105,7 +102,7 @@ export default function ConvitePaciente() {
               <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">QR code do convite</p>
             </div>
             <div className="inline-block bg-white p-3 rounded-xl border border-slate-100">
-              <Image src={qrUrl} className="w-44 h-44" fittingType="fit" />
+              <QrCodeImage value={link} className="w-44 h-44" alt="QR code do convite" />
             </div>
             <p className="text-xs text-slate-400 mt-3">O paciente aponta a câmera e cria a conta pelo celular.</p>
           </div>
