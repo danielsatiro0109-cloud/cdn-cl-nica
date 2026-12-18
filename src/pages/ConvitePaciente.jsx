@@ -40,7 +40,7 @@ export default function ConvitePaciente() {
     ? linkIndicacaoPaciente(profissional.codigo_indicacao)
     : "";
   const mensagem = profissional
-    ? `Olá! Sou ${profissional.nome_completo}. Crie sua conta no portal da PROCLÍNICA VIRTUAL por este link: ${link}`
+    ? `Olá! Sou ${profissional.nome_completo}. Crie sua conta no portal da CDN-CLÍNICA VIRTUAL por este link: ${link}`
     : "";
 
   const copiar = async () => {

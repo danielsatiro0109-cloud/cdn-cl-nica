@@ -34,7 +34,7 @@ export default function SejaPaciente() {
             <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
               <HeartPulse className="w-5 h-5 text-white" />
             </div>
-            <span className="text-white/90 font-display font-bold tracking-wide text-sm">PROCLÍNICA VIRTUAL</span>
+            <span className="text-white/90 font-display font-bold tracking-wide text-sm">CDN-CLÍNICA VIRTUAL</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-white">Cadastro do Paciente</h1>
           <p className="text-white/80 text-sm mt-1.5 leading-relaxed">

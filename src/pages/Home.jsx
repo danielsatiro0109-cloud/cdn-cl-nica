@@ -42,7 +42,7 @@ export default function Home() {
             <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
               <HeartPulse className="w-10 h-10 text-white" />
             </div>
-            <span className="text-white/90 font-display font-bold tracking-wide text-2xl sm:text-3xl">PROCLÍNICA VIRTUAL</span>
+            <span className="text-white/90 font-display font-bold tracking-wide text-2xl sm:text-3xl">CDN-CLÍNICA VIRTUAL</span>
           </div>
           <h1 className="font-display text-6xl sm:text-7xl font-bold text-white leading-tight max-w-5xl">
             Sua saúde começa aqui
@@ -164,7 +164,7 @@ export default function Home() {
             link={LINK_CADASTRO_PACIENTE}
             titulo="Link e QR Code de cadastro de paciente"
             descricao="Compartilhe com o paciente para ele mesmo preencher os dados."
-            whatsappTexto="Olá! Cadastre seus dados na PROCLÍNICA VIRTUAL:"
+            whatsappTexto="Olá! Cadastre seus dados na CDN-CLÍNICA VIRTUAL:"
           />
           <Link
             to="/seja-paciente"

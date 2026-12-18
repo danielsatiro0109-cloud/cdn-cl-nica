@@ -53,7 +53,7 @@ export default function Layout() {
           <HeartPulse className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="font-display font-bold text-slate-800 leading-none text-sm">PROCLÍNICA</h1>
+          <h1 className="font-display font-bold text-slate-800 leading-none text-sm">CDN-CLÍNICA</h1>
           <p className="text-[9px] text-slate-400 tracking-wide">VIRTUAL</p>
         </div>
         <button onClick={() => setDrawerOpen(false)} className="ml-auto md:hidden p-1 text-slate-400">
@@ -141,7 +141,7 @@ export default function Layout() {
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
               <HeartPulse className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-bold text-slate-800 text-sm">PROCLÍNICA VIRTUAL</span>
+            <span className="font-display font-bold text-slate-800 text-sm">CDN-CLÍNICA VIRTUAL</span>
           </div>
           <div className="w-9" />
         </header>

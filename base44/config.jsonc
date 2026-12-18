@@ -1,5 +1,5 @@
 {
-  "name": "ProClínica Virtual",
+  "name": "CDN-CLÍNICA VIRTUAL",
   "site": {
     "installCommand": "npm install",
     "buildCommand": "npm run build",
