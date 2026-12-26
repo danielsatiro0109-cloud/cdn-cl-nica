@@ -58,7 +58,7 @@ export function textoConfirmacao(consulta, codigoUnico, linkMeet) {
 }
 
 export function textoLembrete(consulta, tipo) {
-  const quando = tipo === 'lembrete_24h' ? 'amanhã' : 'daqui a 1 hora';
+  const quando = tipo === 'lembrete_12h' ? 'daqui a 12 horas' : 'daqui a 3 horas';
   return [
     `Olá, ${consulta.paciente_nome}! Passando para lembrar da sua consulta ${quando}.`,
     '',

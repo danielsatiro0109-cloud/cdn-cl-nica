@@ -34,11 +34,11 @@
           "then": "end",
           "x-base44": {
             "title": "Enviar lembretes",
-            "description": "24h e 1h antes da consulta"
+            "description": "12h e 3h antes da consulta"
           }
         }
       }
     ]
   },
-  "description": "Envia lembrete por WhatsApp 24 horas e 1 hora antes de cada consulta paga."
+  "description": "Envia lembrete por WhatsApp 12 horas e 3 horas antes de cada consulta paga."
 }

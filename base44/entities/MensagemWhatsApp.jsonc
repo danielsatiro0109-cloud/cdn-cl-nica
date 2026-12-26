@@ -18,8 +18,8 @@
       "type": "string",
       "enum": [
         "confirmacao",
-        "lembrete_24h",
-        "lembrete_1h"
+        "lembrete_12h",
+        "lembrete_3h"
       ],
       "enumColors": [
         "green",

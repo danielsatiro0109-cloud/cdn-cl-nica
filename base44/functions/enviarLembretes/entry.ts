@@ -4,8 +4,8 @@ import { enviarMensagemWhatsApp, textoLembrete } from '../../shared/whatsapp.ts'
 const OFFSET_BRASILIA = '-04:00';
 
 function tipoDoLembrete(minutosAteConsulta) {
-  if (minutosAteConsulta > 1380 && minutosAteConsulta <= 1440) return 'lembrete_24h';
-  if (minutosAteConsulta > 0 && minutosAteConsulta <= 60) return 'lembrete_1h';
+  if (minutosAteConsulta > 660 && minutosAteConsulta <= 720) return 'lembrete_12h';
+  if (minutosAteConsulta > 120 && minutosAteConsulta <= 180) return 'lembrete_3h';
   return null;
 }
 
