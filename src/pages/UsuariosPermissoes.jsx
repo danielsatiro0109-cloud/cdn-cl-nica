@@ -44,36 +44,26 @@ export default function UsuariosPermissoes() {
 
   useEffect(() => { load(); }, []);
 
-  const handleProfissionalIdChange = async (userId, profId) => {
+  const atualizarUsuario = async (userId, payload) => {
     setUpdating(userId);
     try {
-      await base44.entities.User.update(userId, { profissional_id: profId });
-      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, profissional_id: profId } : u)));
-    } catch (err) {} finally {
+      const res = await base44.functions.invoke("adminUsuario", { user_id: userId, ...payload });
+      if (res?.data?.user) {
+        setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...res.data.user } : u)));
+      }
+    } catch (err) {
+      window.alert(err?.response?.data?.error || "Não foi possível salvar a alteração de permissão.");
+    } finally {
       setUpdating(null);
     }
   };
 
-  const handleRoleChange = async (userId, newRole) => {
-    setUpdating(userId);
-    try {
-      await base44.entities.User.update(userId, { role: newRole });
-      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
-    } catch (err) {} finally {
-      setUpdating(null);
-    }
-  };
+  const handleProfissionalIdChange = (userId, profId) =>
+    atualizarUsuario(userId, { profissional_id: profId });
 
-  const handleToggleAtivo = async (user) => {
-    setUpdating(user.id);
-    try {
-      const newAtivo = !user.ativo;
-      await base44.entities.User.update(user.id, { ativo: newAtivo });
-      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, ativo: newAtivo } : u)));
-    } catch (err) {} finally {
-      setUpdating(null);
-    }
-  };
+  const handleRoleChange = (userId, newRole) => atualizarUsuario(userId, { role: newRole });
+
+  const handleToggleAtivo = (user) => atualizarUsuario(user.id, { ativo: !user.ativo });
 
   const handleInvite = async (e) => {
     e.preventDefault();
