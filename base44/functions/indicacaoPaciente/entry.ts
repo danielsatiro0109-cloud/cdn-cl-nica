@@ -21,7 +21,7 @@ export default async function (req) {
         { limit: 1 },
       );
       profissional = items?.[0] || null;
-      if (!profissional) return Response.json({ error: 'Convite não encontrado' }, { status: 404 });
+      if (!profissional || profissional.ativo === false) return Response.json({ error: 'Convite não encontrado' }, { status: 404 });
     }
 
     if (acao === 'info') {
@@ -32,24 +32,19 @@ export default async function (req) {
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    // Vincula o paciente ao profissional que o indicou (uma única vez por convite aberto).
-    if (profissional) {
-      // Quem se cadastra pelo convite entra como paciente da clínica.
-      await base44.asServiceRole.entities.User.update(user.id, {
-        data: { ...(user.data || {}), profissional_id: profissional.id },
-        role: !user.role || user.role === 'user' ? 'paciente' : user.role,
-      });
+    const email = String(user.email || '').trim().toLowerCase();
+    const pacientes = await base44.asServiceRole.entities.Paciente.list();
+    const paciente = pacientes.find((p) => email && String(p.email || '').trim().toLowerCase() === email);
+    const ehPaciente = !user.role || user.role === 'user' || user.role === 'paciente';
 
-      const { items: pacientes } = await base44.asServiceRole.entities.Paciente.filter(
-        { created_by_id: user.id },
-        { limit: 1 },
-      );
-      const paciente = pacientes?.[0];
+    // O convite vincula somente o cadastro do paciente; nunca grava profissional_id no usuário.
+    if (profissional && ehPaciente) {
+      if (user.role !== 'paciente') {
+        await base44.asServiceRole.entities.User.update(user.id, { role: 'paciente' });
+      }
       if (paciente) {
         const ids = new Set([...(paciente.profissional_ids || []), profissional.id]);
-        await base44.asServiceRole.entities.Paciente.update(paciente.id, {
-          profissional_ids: [...ids],
-        });
+        await base44.asServiceRole.entities.Paciente.update(paciente.id, { profissional_ids: [...ids] });
       } else {
         await base44.asServiceRole.entities.Paciente.create({
           nome_completo: user.full_name || user.email,
@@ -66,7 +61,8 @@ export default async function (req) {
     }
 
     // Portal do paciente: somente o profissional que o indicou e as consultas dele com esse profissional.
-    const profissionalId = profissional?.id || user.data?.profissional_id || null;
+    const vinculados = paciente?.profissional_ids || [];
+    const profissionalId = profissional?.id || vinculados[vinculados.length - 1] || null;
     if (!profissional) {
       profissional = profissionalId
         ? await base44.asServiceRole.entities.Profissional.get(profissionalId).catch((e) => (e.status === 404 ? null : Promise.reject(e)))

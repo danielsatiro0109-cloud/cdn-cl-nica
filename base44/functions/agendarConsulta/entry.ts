@@ -27,7 +27,9 @@ export default async function (req) {
     const body = await req.json().catch(() => ({}));
     const nome = String(body.nome_completo || '').trim();
     const telefone = soDigitos(body.telefone);
-    const email = String(body.email || user.email || '').trim().toLowerCase();
+    // Só administrador e recepção podem agendar em nome de outro e-mail.
+    const podeAgendarPorOutro = user.role === 'admin' || user.role === 'recepcao';
+    const email = String((podeAgendarPorOutro && body.email) || user.email || '').trim().toLowerCase();
     const cpf = soDigitos(body.cpf);
     const data = String(body.data || '').trim();
     const horario = String(body.horario || '').trim();
@@ -48,7 +50,7 @@ export default async function (req) {
     if (!servicoId) return Response.json({ error: 'Selecione o tipo de consulta.' }, { status: 400 });
 
     const profissional = await base44.asServiceRole.entities.Profissional.get(profissionalId).catch(() => null);
-    if (!profissional) return Response.json({ error: 'Profissional não encontrado.' }, { status: 404 });
+    if (!profissional || profissional.ativo === false) return Response.json({ error: 'Profissional não encontrado.' }, { status: 404 });
 
     const servico = await base44.asServiceRole.entities.Servico.get(servicoId).catch(() => null);
     if (!servico) return Response.json({ error: 'Serviço não encontrado.' }, { status: 404 });

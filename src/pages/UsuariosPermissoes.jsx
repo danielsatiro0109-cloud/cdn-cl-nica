@@ -47,9 +47,11 @@ export default function UsuariosPermissoes() {
   const handleProfissionalIdChange = async (userId, profId) => {
     setUpdating(userId);
     try {
-      await base44.entities.User.update(userId, { profissional_id: profId });
+      await base44.functions.invoke("gerenciarProfissional", { acao: "vincular_usuario", user_id: userId, profissional_id: profId });
       setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, profissional_id: profId } : u)));
-    } catch (err) {} finally {
+    } catch (err) {
+      window.alert("Não foi possível vincular o profissional.");
+    } finally {
       setUpdating(null);
     }
   };
@@ -103,7 +105,7 @@ export default function UsuariosPermissoes() {
   const normalizar = (v) => String(v || "").trim().toLowerCase();
   const emailsUsuarios = users.map((u) => normalizar(u.email));
   const cadastrosPendentes = [
-    ...profissionais.map((p) => ({ id: p.id, nome: p.nome_completo, email: normalizar(p.email), role: "profissional" })),
+    ...profissionais.filter((p) => p.ativo !== false).map((p) => ({ id: p.id, nome: p.nome_completo, email: normalizar(p.email), role: "profissional" })),
     ...pacientes.map((p) => ({ id: p.id, nome: p.nome_completo, email: normalizar(p.email), role: "paciente" })),
   ].filter(
     (c, i, arr) =>

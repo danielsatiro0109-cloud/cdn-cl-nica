@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { vincularUsuario } from '../../shared/usuarios.ts';
+import { vincularProfissionalPorEmail } from '../../shared/usuarios.ts';
 
 const CAMPOS = ['nome_completo', 'foto_url', 'especialidade', 'bio', 'rg', 'cpf', 'endereco', 'whatsapp', 'email', 'chave_pix'];
 
@@ -21,7 +21,9 @@ export default async function (req) {
     const nome = String(body.nome_completo || '').trim();
     if (!nome) return Response.json({ error: 'nome_completo é obrigatório' }, { status: 400 });
 
-    const dados: Record<string, any> = { ativo: true, codigo_indicacao: gerarCodigo(nome) };
+    // Cadastro público fica pendente (inativo) até o administrador aprovar.
+    const ehAdmin = user?.role === 'admin';
+    const dados: Record<string, any> = { ativo: ehAdmin, codigo_indicacao: gerarCodigo(nome) };
     CAMPOS.forEach((campo) => {
       if (body[campo] !== undefined && body[campo] !== null) dados[campo] = String(body[campo]);
     });
@@ -42,6 +44,8 @@ export default async function (req) {
       return false;
     });
     if (duplicado) {
+      // Para o público, a resposta não revela se o CPF ou e-mail já existe.
+      if (!ehAdmin) return Response.json({ ok: true });
       return Response.json(
         { error: `Já existe um profissional cadastrado com esse CPF ou e-mail (${duplicado.nome_completo}).` },
         { status: 409 }
@@ -49,24 +53,9 @@ export default async function (req) {
     }
 
     const criado = await base44.asServiceRole.entities.Profissional.create(dados);
+    if (!ehAdmin) return Response.json({ ok: true });
 
-    // Quem se cadastra entra direto em Usuários do app, com o papel e o vínculo das regras de acesso.
-    let usuarioVinculado = false;
-    if (user && (!user.role || user.role === 'user')) {
-      await base44.asServiceRole.entities.User.update(user.id, {
-        role: 'profissional',
-        data: { ...(user.data || {}), profissional_id: criado.id },
-      });
-      usuarioVinculado = true;
-    } else {
-      const usuario = await vincularUsuario(base44, {
-        email: dados.email,
-        role: 'profissional',
-        dados: { profissional_id: criado.id },
-      }).catch(() => null);
-      usuarioVinculado = !!usuario;
-    }
-
+    const usuarioVinculado = await vincularProfissionalPorEmail(base44, dados.email, criado.id).catch(() => false);
     return Response.json({ id: criado.id, codigo_indicacao: criado.codigo_indicacao, usuario_vinculado: usuarioVinculado });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

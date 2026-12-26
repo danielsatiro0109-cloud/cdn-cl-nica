@@ -1,5 +1,4 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { vincularUsuario } from '../../shared/usuarios.ts';
 
 const CAMPOS = ['nome_completo', 'foto_url', 'telefone', 'email', 'cpf', 'rg', 'endereco', 'data_nascimento', 'objetivo', 'alergias', 'medicamentos', 'observacoes', 'historico'];
 
@@ -30,23 +29,10 @@ export default async function (req) {
       if (emailNovo && String(p.email || '').trim().toLowerCase() === emailNovo) return true;
       return false;
     });
-    if (duplicado) {
-      return Response.json(
-        { error: `Já existe um cadastro com esse CPF ou e-mail (${duplicado.nome_completo}).` },
-        { status: 409 }
-      );
-    }
-
-    const criado = await base44.asServiceRole.entities.Paciente.create(dados);
-
-    // O cadastro já entra em Usuários do app, com o papel e o vínculo das regras de acesso.
-    const usuario = await vincularUsuario(base44, {
-      email: dados.email,
-      role: 'paciente',
-      dados: { paciente_id: criado.id },
-    }).catch(() => null);
-
-    return Response.json({ id: criado.id, usuario_vinculado: !!usuario });
+    // Mesma resposta para novo ou já cadastrado: não revela nomes, CPF ou e-mail de pacientes.
+    // Cadastro público nunca altera papel ou vínculo de usuários.
+    if (!duplicado) await base44.asServiceRole.entities.Paciente.create(dados);
+    return Response.json({ ok: true });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

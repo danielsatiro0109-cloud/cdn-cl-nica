@@ -97,7 +97,16 @@
           }
         },
         {
-          "data.profissional_id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_id": "{{user.data.profissional_id}}"
+            }
+          ]
         },
         {
           "created_by_id": "{{user.id}}"
@@ -115,16 +124,6 @@
           "user_condition": {
             "role": "recepcao"
           }
-        },
-        {
-          "user_condition": {
-            "role": "profissional"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "paciente"
-          }
         }
       ]
     },
@@ -141,7 +140,16 @@
           }
         },
         {
-          "data.profissional_id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_id": "{{user.data.profissional_id}}"
+            }
+          ]
         }
       ]
     },

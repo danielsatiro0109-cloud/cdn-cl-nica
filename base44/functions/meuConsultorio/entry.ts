@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { idProfissional } from '../../shared/usuarios.ts';
 
 const primeiro = (resultado) => (Array.isArray(resultado) ? resultado[0] : resultado?.items?.[0]) || null;
 
@@ -20,14 +21,21 @@ export default async function (req) {
 
     const email = String(user.email || '').trim();
 
-    let profissional = user.data?.profissional_id
+    const idAtual = idProfissional(user);
+
+    let profissional = idAtual
       ? await base44.asServiceRole.entities.Profissional
-          .get(user.data.profissional_id)
+          .get(idAtual)
           .catch((e) => (e.status === 404 ? null : Promise.reject(e)))
       : null;
 
     if (!profissional && email) {
-      profissional = primeiro(await base44.asServiceRole.entities.Profissional.filter({ email }));
+      const encontrados = await base44.asServiceRole.entities.Profissional.filter({ email });
+      const lista = Array.isArray(encontrados) ? encontrados : (encontrados?.items || []);
+      profissional = lista.find((p) => p.ativo !== false) || null;
+      if (!profissional && lista.length) {
+        return Response.json({ error: 'Seu cadastro aguarda aprovação.' }, { status: 403 });
+      }
     }
 
     // Cadastro do profissional criado automaticamente no primeiro acesso, vinculado pelo e-mail.
@@ -44,10 +52,8 @@ export default async function (req) {
       return Response.json({ error: 'Cadastro do profissional não encontrado.' }, { status: 404 });
     }
 
-    if ((user.data?.profissional_id || '') !== profissional.id) {
-      await base44.asServiceRole.entities.User.update(user.id, {
-        data: { ...(user.data || {}), profissional_id: profissional.id },
-      }).catch(() => null);
+    if (idAtual !== profissional.id) {
+      await base44.asServiceRole.entities.User.update(user.id, { profissional_id: profissional.id }).catch(() => null);
     }
 
     const resultado = await base44.asServiceRole.entities.Consulta.filter(

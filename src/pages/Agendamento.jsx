@@ -71,8 +71,8 @@ export default function Agendamento() {
       .then((lista) => setServicos(Array.isArray(lista) ? lista : (lista?.items || [])))
       .catch(() => {})
       .finally(() => setLoadingServicos(false));
-    base44.entities.Profissional.filter({ ativo: true })
-      .then((lista) => setProfissionais(Array.isArray(lista) ? lista : (lista?.items || [])))
+    base44.functions.invoke("listarProfissionais", {})
+      .then((res) => setProfissionais(res?.data?.profissionais || []))
       .catch(() => {});
   }, []);
 
@@ -286,7 +286,7 @@ export default function Agendamento() {
           </div>
           <div>
             <label className="text-sm font-medium text-slate-700 mb-1.5 block">E-mail *</label>
-            <input value={paciente.email} onChange={(e) => setPaciente({ ...paciente, email: e.target.value })} type="email" className={inputClass} placeholder="seu@email.com" />
+            <input value={paciente.email} onChange={(e) => setPaciente({ ...paciente, email: e.target.value })} type="email" readOnly={!["admin", "recepcao"].includes(user?.role)} className={inputClass} placeholder="seu@email.com" />
           </div>
           <div>
             <label className="text-sm font-medium text-slate-700 mb-1.5 block">CPF</label>
