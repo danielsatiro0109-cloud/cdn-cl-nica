@@ -15,6 +15,8 @@ import MeuConsultorio from './pages/MeuConsultorio';
 import ListaPacientes from './pages/ListaPacientes';
 import CadastroPaciente from './pages/CadastroPaciente';
 import FichaPaciente from './pages/FichaPaciente';
+import EditarPaciente from './pages/EditarPaciente';
+import EditarProfissional from './pages/EditarProfissional';
 import CadastroProfissional from './pages/CadastroProfissional';
 import ListaProfissionais from './pages/ListaProfissionais';
 import PaymentReturn from './pages/PaymentReturn';
@@ -72,8 +74,10 @@ const AuthenticatedApp = () => {
         <Route path="/pacientes" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><ListaPacientes /></RoleGuard>} />
         <Route path="/cadastro" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><CadastroPaciente /></RoleGuard>} />
         <Route path="/paciente/:id" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><FichaPaciente /></RoleGuard>} />
+        <Route path="/paciente/:id/editar" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><EditarPaciente /></RoleGuard>} />
         <Route path="/profissionais" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><ListaProfissionais /></RoleGuard>} />
         <Route path="/cadastro-profissional" element={<RoleGuard allowedRoles={["admin"]}><CadastroProfissional /></RoleGuard>} />
+        <Route path="/profissionais/:id/editar" element={<RoleGuard allowedRoles={["admin"]}><EditarProfissional /></RoleGuard>} />
         <Route path="/pagamentos" element={<RoleGuard allowedRoles={["admin", "recepcao"]}><Pagamentos /></RoleGuard>} />
         <Route path="/comprovantes" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><Comprovantes /></RoleGuard>} />
         <Route path="/configuracoes" element={<RoleGuard allowedRoles={["admin"]}><Configuracoes /></RoleGuard>} />

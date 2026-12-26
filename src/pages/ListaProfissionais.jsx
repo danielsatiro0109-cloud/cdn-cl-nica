@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { UserPlus, Stethoscope, Loader2, Trash2 } from "lucide-react";
+import { UserPlus, Stethoscope, Loader2, Trash2, Pencil } from "lucide-react";
 import ProfissionalCard from "@/components/ProfissionalCard";
 import { useUserRole } from "@/hooks/useUserRole";
 
@@ -56,6 +56,15 @@ export default function ListaProfissionais() {
           {profissionais.map((p) => (
             <div key={p.id} className="relative">
               <ProfissionalCard profissional={p} />
+              {isAdmin && (
+                <Link
+                  to={`/profissionais/${p.id}/editar`}
+                  title="Editar"
+                  className="absolute top-2 right-11 p-1.5 rounded-lg bg-white text-slate-400 shadow-sm hover:bg-emerald-50 hover:text-emerald-600 transition-colors"
+                >
+                  <Pencil className="w-4 h-4" />
+                </Link>
+              )}
               {isAdmin && (
                 <button
                   type="button"

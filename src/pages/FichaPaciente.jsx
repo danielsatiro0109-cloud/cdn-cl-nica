@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, Phone, Mail, Cake, Target, Loader2, Calendar, Clock, Video, MapPin, MessageCircle } from "lucide-react";
+import { ArrowLeft, Phone, Mail, Cake, Target, Loader2, Calendar, Clock, Video, MapPin, MessageCircle, Pencil } from "lucide-react";
+import { useUserRole } from "@/hooks/useUserRole";
 import PrivateImage from "@/components/PrivateImage";
 import StatusBadge from "@/components/StatusBadge";
 
@@ -21,6 +22,7 @@ const calcAge = (birth) => {
 
 export default function FichaPaciente() {
   const { id } = useParams();
+  const { canSeePacientes } = useUserRole();
   const [paciente, setPaciente] = useState(null);
   const [agendamentos, setAgendamentos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,9 +58,19 @@ export default function FichaPaciente() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <Link to="/pacientes" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-emerald-600 mb-4 transition-colors">
-        <ArrowLeft className="w-4 h-4" /> Pacientes
-      </Link>
+      <div className="flex items-center justify-between mb-4">
+        <Link to="/pacientes" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-emerald-600 transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Pacientes
+        </Link>
+        {canSeePacientes && (
+          <Link
+            to={`/paciente/${id}/editar`}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition-colors"
+          >
+            <Pencil className="w-4 h-4" /> Editar
+          </Link>
+        )}
+      </div>
 
       {/* Header card */}
       <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">

@@ -28,8 +28,16 @@ const formInicial = {
 const inputClass =
   "w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400";
 
-export default function PacienteForm({ onSubmit, submitLabel = "Salvar paciente", saving = false }) {
-  const [form, setForm] = useState(formInicial);
+const mergeInicial = (valores) => {
+  if (!valores) return formInicial;
+  return Object.keys(formInicial).reduce((acc, campo) => {
+    acc[campo] = valores[campo] ?? formInicial[campo];
+    return acc;
+  }, {});
+};
+
+export default function PacienteForm({ onSubmit, submitLabel = "Salvar paciente", saving = false, initialValues }) {
+  const [form, setForm] = useState(() => mergeInicial(initialValues));
   const setField = (field, value) => setForm((prev) => ({ ...prev, [field]: value }));
 
   return (
