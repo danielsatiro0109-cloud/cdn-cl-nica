@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { criarEventoReserva } from '../../shared/calendario.ts';
 
 const STATUS_BLOQUEIA = ['SOLICITADA', 'AGUARDANDO_PAGAMENTO', 'PAGA', 'CONCLUIDA'];
 const JANELA_PENDENTE_MS = 30 * 60 * 1000;
@@ -122,6 +123,9 @@ export default async function (req) {
     if (consulta?.created_by_id !== user.id) {
       await base44.asServiceRole.entities.Consulta.update(consulta.id, { created_by_id: user.id });
     }
+
+    // Ocupa o horário no Google Calendar da clínica; se falhar, o agendamento continua válido.
+    await criarEventoReserva(base44, consulta).catch(() => null);
 
     return Response.json({ consulta });
   } catch (error) {

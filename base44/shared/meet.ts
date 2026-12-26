@@ -1,26 +1,14 @@
-const FUSO = 'America/Manaus';
-const DURACAO_PADRAO = 60;
-
-function horarioFim(horario, minutos) {
-  const [h, m] = String(horario || '00:00').slice(0, 5).split(':').map(Number);
-  const total = (h || 0) * 60 + (m || 0) + (Number(minutos) || DURACAO_PADRAO);
-  const hh = String(Math.floor(total / 60) % 24).padStart(2, '0');
-  const mm = String(total % 60).padStart(2, '0');
-  return `${hh}:${mm}:00`;
-}
-
-function montarConvidados(emails) {
-  const unicos = [];
-  emails.forEach((valor) => {
-    const email = String(valor || '').trim().toLowerCase();
-    if (email && !unicos.includes(email)) unicos.push(email);
-  });
-  return unicos.map((email) => ({ email }));
-}
+import {
+  EVENTOS_URL,
+  corpoEvento,
+  montarConvidados,
+  buscarEventoConsulta,
+} from './calendario.ts';
 
 /**
  * Cria a reunião do Google Meet da consulta e grava o link em Consulta.meet_link.
  * Idempotente: se a consulta já tem link, devolve o existente sem criar outro evento.
+ * Reaproveita o evento criado no agendamento (mesmo consulta_id) quando existir.
  * Lança erro quando não é possível criar — quem chama decide onde registrar o motivo.
  */
 export async function criarLinkMeet(base44, consulta) {
@@ -45,33 +33,25 @@ export async function criarLinkMeet(base44, consulta) {
       : null,
   ]);
 
-  const inicio = String(consulta.horario).slice(0, 5);
-  const duracao = Number(consulta.duracao_minutos) || DURACAO_PADRAO;
+  const corpo = corpoEvento(consulta, {
+    comMeet: true,
+    convidados: montarConvidados([profissional?.email, paciente?.email]),
+  });
 
-  const resposta = await fetch(
-    'https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all',
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        summary: `${consulta.tipo_consulta || 'Consulta'} - ${consulta.paciente_nome || 'Paciente'}`,
-        description: [consulta.profissional_nome, consulta.modalidade].filter(Boolean).join(' • '),
-        start: { dateTime: `${consulta.data}T${inicio}:00`, timeZone: FUSO },
-        end: { dateTime: `${consulta.data}T${horarioFim(inicio, duracao)}`, timeZone: FUSO },
-        attendees: montarConvidados([profissional?.email, paciente?.email]),
-        conferenceData: {
-          createRequest: {
-            requestId: `consulta-${consulta.id}`,
-            conferenceSolutionKey: { type: 'hangoutsMeet' },
-          },
-        },
-      }),
-      signal: AbortSignal.timeout(15000),
-    }
-  );
+  const existente = await buscarEventoConsulta(accessToken, consulta.id);
+  const url = existente
+    ? `${EVENTOS_URL}/${existente.id}?conferenceDataVersion=1&sendUpdates=all`
+    : `${EVENTOS_URL}?conferenceDataVersion=1&sendUpdates=all`;
+
+  const resposta = await fetch(url, {
+    method: existente ? 'PATCH' : 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(corpo),
+    signal: AbortSignal.timeout(15000),
+  });
 
   if (!resposta.ok) {
     const detalhe = await resposta.text().catch(() => '');

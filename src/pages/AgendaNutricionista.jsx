@@ -157,6 +157,7 @@ export default function AgendaNutricionista() {
     setUpdating(c.id);
     try {
       await base44.entities.Consulta.update(c.id, { status: "CANCELADA" });
+      await base44.functions.invoke("removerEventoCalendario", { consulta_id: c.id }).catch(() => null);
       updateLocal(c.id, { status: "CANCELADA" });
     } catch (e) {} finally {
       setUpdating(null);
