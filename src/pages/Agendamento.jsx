@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, ArrowRight, Calendar, Loader2, Video, MapPin, CreditCard, Stethoscope, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, Loader2, Video, MapPin, CreditCard, Stethoscope, ShieldCheck, Copy, Check, MessageCircle } from "lucide-react";
 import ServicoCard from "@/components/ServicoCard";
 import ProfissionalCard from "@/components/ProfissionalCard";
 import { horariosDoDia } from "@/lib/horarios";
+import { textoPagamento, linkWhatsApp } from "@/lib/mensagensWhatsApp";
 
 const todayStr = () => new Date().toISOString().split("T")[0];
 
@@ -39,6 +40,8 @@ export default function Agendamento() {
   const [metodoPagamento, setMetodoPagamento] = useState("pix");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState(null);
+  const [initPoint, setInitPoint] = useState(null);
+  const [copiadoCobranca, setCopiadoCobranca] = useState(false);
   const [erro, setErro] = useState("");
 
   useEffect(() => {
@@ -141,9 +144,9 @@ export default function Agendamento() {
         consulta_id: agendamento.id,
         metodo: metodoPagamento,
       });
-      const initPoint = response?.data?.init_point;
-      if (initPoint) {
-        window.location.href = initPoint;
+      const link = response?.data?.init_point;
+      if (link) {
+        setInitPoint(link);
       } else {
         setCheckoutError("Não foi possível gerar o link de pagamento. Tente novamente.");
       }
@@ -152,6 +155,19 @@ export default function Agendamento() {
     } finally {
       setCheckoutLoading(false);
     }
+  };
+
+  const textoCobranca = () => textoPagamento(agendamento || {}, initPoint);
+
+  const copiarCobranca = async () => {
+    await navigator.clipboard.writeText(textoCobranca());
+    setCopiadoCobranca(true);
+    setTimeout(() => setCopiadoCobranca(false), 2000);
+  };
+
+  const abrirWhatsAppCobranca = () => {
+    const url = linkWhatsApp(paciente.telefone, textoCobranca());
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const inputClass = "w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400";
@@ -448,6 +464,35 @@ export default function Agendamento() {
           {checkoutError && (
             <p className="text-xs text-rose-500 mt-3 text-center">{checkoutError}</p>
           )}
+
+          {initPoint && (
+            <div className="mt-4 bg-white rounded-2xl border border-emerald-100 p-4 shadow-sm">
+              <p className="text-xs font-semibold text-emerald-700 mb-1">Link de pagamento pronto</p>
+              <p className="text-[11px] text-slate-500 break-all mb-3">{initPoint}</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={copiarCobranca}
+                  className="flex items-center gap-1.5 text-xs bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg font-medium hover:bg-slate-200 transition-all"
+                >
+                  {copiadoCobranca ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {copiadoCobranca ? "Copiada" : "Copiar mensagem de cobrança"}
+                </button>
+                <button
+                  onClick={abrirWhatsAppCobranca}
+                  className="flex items-center gap-1.5 text-xs bg-[#25D366]/10 text-[#1a9c50] px-3 py-1.5 rounded-lg font-medium hover:bg-[#25D366]/20 transition-all"
+                >
+                  <MessageCircle className="w-3 h-3" /> Abrir no WhatsApp
+                </button>
+                <a
+                  href={initPoint}
+                  className="flex items-center gap-1.5 text-xs bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-600 transition-all"
+                >
+                  <CreditCard className="w-3 h-3" /> Ir para o pagamento
+                </a>
+              </div>
+            </div>
+          )}
+
           <button onClick={() => setStep(4)} className="mt-3 block w-full text-center text-sm text-slate-500 hover:text-emerald-600 transition-colors">
             Voltar
           </button>

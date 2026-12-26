@@ -76,6 +76,21 @@
     "observacoes": {
       "type": "string",
       "title": "Observa\u00e7\u00f5es"
+    },
+    "mensagem_pagamento_enviada": {
+      "type": "boolean",
+      "default": false,
+      "title": "Mensagem de pagamento enviada"
+    },
+    "mensagem_confirmacao_enviada": {
+      "type": "boolean",
+      "default": false,
+      "title": "Mensagem de confirma\u00e7\u00e3o enviada"
+    },
+    "lembrete_enviado": {
+      "type": "boolean",
+      "default": false,
+      "title": "Lembrete enviado"
     }
   },
   "required": [
@@ -97,7 +112,16 @@
           }
         },
         {
-          "data.profissional_id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_id": "{{user.data.profissional_id}}"
+            }
+          ]
         },
         {
           "created_by_id": "{{user.id}}"
@@ -115,16 +139,6 @@
           "user_condition": {
             "role": "recepcao"
           }
-        },
-        {
-          "user_condition": {
-            "role": "profissional"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "paciente"
-          }
         }
       ]
     },
@@ -141,7 +155,16 @@
           }
         },
         {
-          "data.profissional_id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_id": "{{user.data.profissional_id}}"
+            }
+          ]
         }
       ]
     },

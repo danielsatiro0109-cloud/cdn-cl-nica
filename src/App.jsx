@@ -21,6 +21,7 @@ import CadastroProfissional from './pages/CadastroProfissional';
 import ListaProfissionais from './pages/ListaProfissionais';
 import PaymentReturn from './pages/PaymentReturn';
 import Pagamentos from './pages/Pagamentos';
+import CentralMensagens from './pages/CentralMensagens';
 import Comprovantes from './pages/Comprovantes';
 import Configuracoes from './pages/Configuracoes';
 import UsuariosPermissoes from './pages/UsuariosPermissoes';
@@ -79,6 +80,7 @@ const AuthenticatedApp = () => {
         <Route path="/cadastro-profissional" element={<RoleGuard allowedRoles={["admin"]}><CadastroProfissional /></RoleGuard>} />
         <Route path="/profissionais/:id/editar" element={<RoleGuard allowedRoles={["admin"]}><EditarProfissional /></RoleGuard>} />
         <Route path="/pagamentos" element={<RoleGuard allowedRoles={["admin", "recepcao"]}><Pagamentos /></RoleGuard>} />
+        <Route path="/mensagens" element={<RoleGuard allowedRoles={["admin", "recepcao"]}><CentralMensagens /></RoleGuard>} />
         <Route path="/comprovantes" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><Comprovantes /></RoleGuard>} />
         <Route path="/configuracoes" element={<RoleGuard allowedRoles={["admin"]}><Configuracoes /></RoleGuard>} />
         <Route path="/usuarios" element={<RoleGuard allowedRoles={["admin"]}><UsuariosPermissoes /></RoleGuard>} />

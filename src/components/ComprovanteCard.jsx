@@ -1,12 +1,27 @@
-import React from "react";
-import { QrCode, Calendar, Clock, User, Stethoscope } from "lucide-react";
+import React, { useState } from "react";
+import { QrCode, Calendar, Clock, User, Stethoscope, Copy, Check, MessageCircle } from "lucide-react";
 import QrCodeImage from "@/components/QrCodeImage";
 import { APP_BASE_URL } from "@/lib/appLinks";
+import { textoConfirmacao, linkWhatsApp } from "@/lib/mensagensWhatsApp";
 
 export default function ComprovanteCard({ comprovante, consulta }) {
+  const [copiado, setCopiado] = useState(false);
+
   if (!comprovante) return null;
 
   const urlValidacao = `${APP_BASE_URL}/validar/${comprovante.codigo_unico}`;
+  const mensagem = consulta ? textoConfirmacao(consulta, comprovante.codigo_unico) : "";
+
+  const copiar = async () => {
+    await navigator.clipboard.writeText(mensagem);
+    setCopiado(true);
+    setTimeout(() => setCopiado(false), 2000);
+  };
+
+  const abrirWhatsApp = () => {
+    const url = linkWhatsApp(consulta?.paciente_telefone, mensagem);
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <div className="bg-white rounded-2xl border border-emerald-100 p-5 shadow-sm">
@@ -39,6 +54,26 @@ export default function ComprovanteCard({ comprovante, consulta }) {
               <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> Horário</span>
               <span className="font-medium text-slate-700">{consulta.horario}</span>
             </div>
+          </div>
+        )}
+
+        {consulta && (
+          <div className="flex flex-wrap gap-2 mt-4 w-full">
+            <button
+              onClick={copiar}
+              className="flex items-center gap-1.5 text-xs bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg font-medium hover:bg-slate-200 transition-all"
+            >
+              {copiado ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+              {copiado ? "Copiada" : "Copiar confirmação"}
+            </button>
+            {consulta?.paciente_telefone && (
+              <button
+                onClick={abrirWhatsApp}
+                className="flex items-center gap-1.5 text-xs bg-[#25D366]/10 text-[#1a9c50] px-3 py-1.5 rounded-lg font-medium hover:bg-[#25D366]/20 transition-all"
+              >
+                <MessageCircle className="w-3 h-3" /> Abrir no WhatsApp
+              </button>
+            )}
           </div>
         )}
       </div>

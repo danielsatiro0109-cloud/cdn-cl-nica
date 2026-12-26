@@ -15,12 +15,8 @@ const paraHora = (minutos) =>
 export function horariosDoDia(disponibilidades, dataStr, duracaoMinutos = 30) {
   if (!dataStr) return [];
   const dia = DIAS_SEMANA[new Date(`${dataStr}T00:00`).getDay()];
-  const doProfissional = (disponibilidades || []).filter((d) => d.dia_semana === dia);
-  const blocos = doProfissional.length
-    ? doProfissional
-    : dia === "sabado" || dia === "domingo"
-      ? []
-      : [{ horario_inicio: "08:00", horario_fim: "18:00" }];
+  const blocos = (disponibilidades || []).filter((d) => d.dia_semana === dia);
+  if (blocos.length === 0) return [];
 
   const duracao = Number(duracaoMinutos || 30) || 30;
   const slots = [];

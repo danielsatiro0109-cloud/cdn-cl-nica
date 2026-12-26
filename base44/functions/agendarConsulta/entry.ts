@@ -56,6 +56,38 @@ export default async function (req) {
     const valor = Number(servico.valor || 0);
     if (!valor || valor <= 0) return Response.json({ error: 'Valor da consulta indisponível.' }, { status: 400 });
 
+    // A agenda do profissional é a regra: só aceita dia e horário dentro dos blocos cadastrados.
+    const DIAS = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+    const dataConsulta = new Date(`${data}T00:00:00`);
+    if (Number.isNaN(dataConsulta.getTime())) {
+      return Response.json({ error: 'Data inválida.' }, { status: 400 });
+    }
+    const paraMinutos = (hora: unknown) => {
+      const [h, m] = String(hora || '00:00').split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    };
+    const encontradas = await base44.asServiceRole.entities.Disponibilidade.filter(
+      { profissional_id: profissionalId },
+      { limit: 100 }
+    );
+    const blocos = Array.isArray(encontradas) ? encontradas : (encontradas?.items || []);
+    const diaSemana = DIAS[dataConsulta.getDay()];
+    const duracaoServico = Number(servico.duracao_minutos || 30);
+    const inicioMinutos = paraMinutos(horario);
+    const cabeNaAgenda = blocos
+      .filter((b: any) => b.dia_semana === diaSemana)
+      .some((b: any) => inicioMinutos >= paraMinutos(b.horario_inicio) && inicioMinutos + duracaoServico <= paraMinutos(b.horario_fim));
+
+    if (!cabeNaAgenda) {
+      const janelas = blocos
+        .map((b: any) => `${b.dia_semana} das ${String(b.horario_inicio).slice(0, 5)} às ${String(b.horario_fim).slice(0, 5)}`)
+        .join(', ');
+      const mensagem = blocos.length
+        ? `Horário fora da agenda de atendimento. Atendemos apenas: ${janelas}.`
+        : 'Este profissional ainda não tem horários de atendimento configurados.';
+      return Response.json({ error: mensagem }, { status: 400 });
+    }
+
     const doDia = await base44.asServiceRole.entities.Consulta.filter(
       { profissional_id: profissionalId, data },
       { limit: 200 }

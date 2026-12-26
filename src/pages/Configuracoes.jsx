@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { Link } from "react-router-dom";
 import { Settings, Loader2, Plus, Save, Trash2, Edit3, Bell, MessageCircle, Clock, AlertCircle } from "lucide-react";
 
 const modalidadeOptions = [
@@ -12,6 +13,7 @@ const emptyForm = { nome: "", descricao: "", duracao_minutos: 60, valor: "", mod
 
 export default function Configuracoes() {
   const [servicos, setServicos] = useState([]);
+  const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
@@ -23,6 +25,9 @@ export default function Configuracoes() {
       .then(setServicos)
       .catch(() => setServicos([]))
       .finally(() => setLoading(false));
+    base44.entities.Profissional.list("-created_date")
+      .then(setProfissionais)
+      .catch(() => setProfissionais([]));
   };
 
   useEffect(() => { load(); }, []);
@@ -62,6 +67,9 @@ export default function Configuracoes() {
     setForm(emptyForm);
     setEditingId(null);
   };
+
+  const semWhatsapp = profissionais.filter((p) => !String(p.whatsapp || "").trim());
+  const semValor = servicos.filter((s) => !Number(s.valor));
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -140,6 +148,30 @@ export default function Configuracoes() {
         )}
       </section>
 
+      {/* Dados pendentes */}
+      {(semWhatsapp.length > 0 || semValor.length > 0) && (
+        <section className="mb-8">
+          <h2 className="font-display text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-500" /> Dados pendentes
+          </h2>
+          <div className="space-y-2">
+            {semWhatsapp.map((p) => (
+              <div key={p.id} className="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-xs text-amber-800 leading-relaxed">
+                <strong>{p.nome_completo}</strong> está sem WhatsApp cadastrado — as mensagens e o contato com o paciente dependem disso.
+                <Link to={`/profissionais/${p.id}/editar`} className="block mt-1 font-medium text-amber-900 underline">
+                  Completar cadastro do profissional
+                </Link>
+              </div>
+            ))}
+            {semValor.map((s) => (
+              <div key={s.id} className="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-xs text-amber-800 leading-relaxed">
+                O serviço <strong>{s.nome}</strong> está sem valor — a cobrança e o link de pagamento dependem disso.
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Notificações e lembretes */}
       <section className="space-y-3">
         <h2 className="font-display text-lg font-bold text-slate-800 mb-3">Notificações e lembretes</h2>
@@ -150,9 +182,8 @@ export default function Configuracoes() {
           </div>
           <div className="flex-1">
             <h3 className="font-semibold text-slate-800 text-sm">Notificações WhatsApp</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Envio automático de confirmações e links de pagamento.</p>
+            <p className="text-xs text-slate-500 mt-0.5">Mensagens prontas na Central de Mensagens para copiar e enviar manualmente.</p>
           </div>
-          <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-amber-100 text-amber-700 flex-shrink-0">Builder+</span>
         </div>
 
         <div className="flex items-start gap-3 bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
@@ -160,10 +191,9 @@ export default function Configuracoes() {
             <Clock className="w-4 h-4 text-amber-600" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-slate-800 text-sm">Lembretes automáticos</h3>
-            <p className="text-xs text-slate-500 mt-0.5">24h e 1h antes de cada consulta.</p>
+            <h3 className="font-semibold text-slate-800 text-sm">Lembretes de consulta</h3>
+            <p className="text-xs text-slate-500 mt-0.5">Consultas de hoje e amanhã aparecem na Central de Mensagens.</p>
           </div>
-          <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-amber-100 text-amber-700 flex-shrink-0">Builder+</span>
         </div>
       </section>
     </div>
