@@ -1,0 +1,13 @@
+{
+  "auth": "none",
+  "tools": {
+    "entity_overrides": {
+      "Paciente": { "operations": [] },
+      "Consulta": { "operations": [] },
+      "Pagamento": { "operations": [] },
+      "ComprovanteConsulta": { "operations": [] },
+      "MensagemWhatsApp": { "operations": [] },
+      "Profissional": { "operations": [] }
+    }
+  }
+}

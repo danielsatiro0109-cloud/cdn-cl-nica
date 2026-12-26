@@ -35,6 +35,7 @@ import SejaProfissional from './pages/SejaProfissional';
 import SejaPaciente from './pages/SejaPaciente';
 import ValidarComprovante from './pages/ValidarComprovante';
 import RoleGuard from '@/components/RoleGuard';
+import OAuthConsent from '@/pages/OAuthConsent';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -90,6 +91,7 @@ const AuthenticatedApp = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/mfa" element={<Mfa />} />
+      <Route path="/oauth/consent" element={<OAuthConsent />} />
       <Route path="/pagamento/sucesso" element={<PaymentReturn status="sucesso" />} />
       <Route path="/pagamento/falha" element={<PaymentReturn status="falha" />} />
       <Route path="/pagamento/pendente" element={<PaymentReturn status="pendente" />} />
