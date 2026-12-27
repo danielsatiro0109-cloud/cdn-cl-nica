@@ -55,12 +55,12 @@ export default async function (req: Request) {
         profissional_nome: profissional.nome_completo, crn: profissional.crn,
         tipo: body.tipo, prescricao_json: JSON.stringify(p),
         status: 'AGUARDANDO_ASSINATURA', validacao_assinatura: 'NAO_VALIDADA',
-        eventos: [evento('CRIACAO', user, 'Receita gerada para assinatura externa.')],
+        compartilhar_farmacia: body.farmacia?.enviar === true, autorizacao_farmacia: body.farmacia?.autorizado === true,\n        farmacia_nome: String(body.farmacia?.nome || ''), farmacia_email: String(body.farmacia?.email || ''),\n        eventos: [evento('CRIACAO', user, 'Receita gerada para assinatura externa.')],
       });
       return Response.json({ receituario: registro });
     }
 
-    if (acao === 'anexar_assinatura') {
+    if (acao === 'anexar_rascunho') {\n      const r = await base44.asServiceRole.entities.Receituario.get(String(body.receituario_id || '')).catch(() => null);\n      if (!r) return Response.json({ error: 'Receituário não encontrado.' }, { status: 404 });\n      if (!ehAdmin && (!profissional || r.profissional_id !== profissional.id)) return Response.json({ error: 'Sem permissão.' }, { status: 403 });\n      if (!body.file_uri) return Response.json({ error: 'PDF original não informado.' }, { status: 400 });\n      const updated = await base44.asServiceRole.entities.Receituario.update(r.id, { pdf_rascunho_uri: String(body.file_uri), eventos: [...(r.eventos || []), evento('PDF_RASCUNHO', user)] });\n      return Response.json({ receituario: updated });\n    }\n\n    if (acao === 'anexar_assinatura') {
       const r = await base44.asServiceRole.entities.Receituario.get(String(body.receituario_id || '')).catch(() => null);
       if (!r) return Response.json({ error: 'Receituário não encontrado.' }, { status: 404 });
       if (!ehAdmin && (!profissional || r.profissional_id !== profissional.id)) return Response.json({ error: 'Sem permissão.' }, { status: 403 });
