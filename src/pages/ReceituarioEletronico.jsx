@@ -10,6 +10,7 @@ export default function ReceituarioEletronico() {
   const [contexto, setContexto] = useState(null);
   const [pacientes, setPacientes] = useState([]);
   const [receituarios, setReceituarios] = useState([]);
+  const [profissionais, setProfissionais] = useState([]);
   const [pacienteId, setPacienteId] = useState("");
   const [tipo, setTipo] = useState("fitoterapico");
   const [prescricao, setPrescricao] = useState(vazio);
@@ -29,6 +30,7 @@ export default function ReceituarioEletronico() {
       setContexto(ctx?.data || {});
       setReceituarios(lista?.data?.receituarios || []);
       setPacientes(Array.isArray(ps) ? ps : (ps?.items || []));
+      if (ctx?.data?.role === "admin") { const listaProf = await base44.entities.Profissional.list(); setProfissionais(Array.isArray(listaProf) ? listaProf : (listaProf?.items || [])); }
     } catch (e) {
       setMensagem(e?.response?.data?.error || "Não foi possível carregar o receituário.");
     } finally { setLoading(false); }
@@ -122,6 +124,7 @@ export default function ReceituarioEletronico() {
         <button disabled={busy || !habilitado} className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold disabled:opacity-40">{busy ? "Processando..." : "Gerar PDF para assinatura"}</button>
         {!habilitado && <p className="text-xs text-amber-700">Emissão bloqueada: confirme CRN ativo e habilitação aprovada pela clínica.</p>}
       </form>
+      {contexto?.role === "admin" && <section className="mt-6 bg-white border rounded-2xl p-4"><h2 className="font-semibold mb-3">Validação de profissionais</h2><p className="text-xs text-slate-500 mb-3">Confira CRN ativo e comprovante de habilitação em Fitoterapia antes de liberar prescrições.</p><div className="space-y-2">{profissionais.filter(p=>p.especialidade==="nutricao").map(p=><div key={p.id} className="border rounded-lg p-3 flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-medium">{p.nome_completo}</p><p className="text-xs text-slate-500">CRN {p.crn || "não informado"} · {p.fitoterapia_status || "PENDENTE"}</p></div><button onClick={async()=>{const evidencia=window.prompt("Informe a evidência conferida (CRN/documento, data e referência):");if(!evidencia)return;await base44.functions.invoke("gerenciarReceituario",{acao:"validar_habilitacao",profissional_id:p.id,resultado:"APROVADA",evidencia});await carregar();}} className="text-xs bg-emerald-600 text-white px-3 py-2 rounded-lg">Validar documentação</button></div>)}</div></section>}
       <section className="mt-7">
         <div className="flex justify-between items-center mb-3"><h2 className="font-semibold text-slate-800">Histórico de receituários</h2><button onClick={carregar} className="text-xs text-teal-700 flex items-center gap-1"><RefreshCw className="w-3 h-3"/> Atualizar</button></div>
         <div className="space-y-3">{receituarios.map(r=><article key={r.id} className="bg-white border rounded-xl p-4">
