@@ -20,6 +20,12 @@ export default async function (req) {
       .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!alvo) return Response.json({ error: 'Usuário não encontrado' }, { status: 404 });
 
+    if (body.acao === 'excluir') {
+      if (userId === user.id) return Response.json({ error: 'Não é possível excluir seu próprio acesso.' }, { status: 400 });
+      await base44.asServiceRole.entities.User.delete(userId);
+      return Response.json({ ok: true, excluido: true });
+    }
+
     const dados: Record<string, any> = {};
 
     if (body.role !== undefined) {
