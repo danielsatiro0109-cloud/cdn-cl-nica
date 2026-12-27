@@ -116,6 +116,15 @@ export default async function (req: Request) {
       return Response.json({ receituario: updated });
     }
 
+    if (acao === 'obter_link_paciente') {
+      if (user.role !== 'paciente') return Response.json({ error: 'Acesso exclusivo ao paciente.' }, { status: 403 });
+      const r = await base44.asServiceRole.entities.Receituario.get(String(body.receituario_id || '')).catch(() => null);
+      if (!r || String(r.paciente_email || '').toLowerCase() !== String(user.email || '').toLowerCase()) return Response.json({ error: 'Receituário não encontrado.' }, { status: 404 });
+      if (!['VALIDADA', 'ENVIADA'].includes(r.status) || !r.pdf_assinado_uri) return Response.json({ error: 'Documento ainda não está disponível.' }, { status: 409 });
+      const link = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({ file_uri: r.pdf_assinado_uri, expires_in: 300 });
+      return Response.json({ signed_url: link.signed_url });
+    }
+
     if (acao === 'listar') {
       let filtros: any = {};
       if (ehAdmin) filtros = {};
