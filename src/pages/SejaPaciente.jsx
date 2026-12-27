@@ -1,13 +1,18 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Check, HeartPulse } from "lucide-react";
 import PacienteForm from "@/components/PacienteForm";
 
 export default function SejaPaciente() {
+  const [params] = useSearchParams();
+  const codigo = params.get("indicacao");
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [erro, setErro] = useState("");
+
+  // Links antigos também passam pela tela de convite, preservando o código.
+  if (codigo) return <Navigate replace to={`/indicacao/${encodeURIComponent(codigo)}`} />;
 
   const handleSubmit = async (dados) => {
     setSaving(true);
