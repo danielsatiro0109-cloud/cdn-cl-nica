@@ -51,9 +51,16 @@
           }
         },
         {
-          "user_condition": {
-            "role": "profissional"
-          }
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_id": "{{user.data.profissional_id}}"
+            }
+          ]
         }
       ]
     },
@@ -70,7 +77,16 @@
           }
         },
         {
-          "data.profissional_id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_id": "{{user.data.profissional_id}}"
+            }
+          ]
         }
       ]
     },
@@ -82,7 +98,16 @@
           }
         },
         {
-          "data.profissional_id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_id": "{{user.data.profissional_id}}"
+            }
+          ]
         }
       ]
     }

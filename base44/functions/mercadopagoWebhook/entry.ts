@@ -16,16 +16,23 @@ function parseSignature(header) {
   return parts;
 }
 
+function comparacaoSegura(a, b) {
+  if (a.length !== b.length) return false;
+  let diferenca = 0;
+  for (let i = 0; i < a.length; i++) diferenca |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diferenca === 0;
+}
+
 async function isValidSignature(req, dataId, secret) {
   const { ts, v1 } = parseSignature(req.headers.get('x-signature'));
   if (!ts || !v1) return false;
-  const requestId = req.headers.get('x-request-id') || '';
-  const manifest = `id:${String(dataId).toLowerCase()};request-id:${requestId};ts:${ts};`;
+  const requestId = req.headers.get('x-request-id');
+  const manifest = `id:${String(dataId).toLowerCase()};${requestId ? `request-id:${requestId};` : ''}ts:${ts};`;
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(manifest));
   const expected = Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, '0')).join('');
-  return expected === v1;
+  return comparacaoSegura(expected, v1);
 }
 
 function readWebhookSecret() {
@@ -39,16 +46,18 @@ function readWebhookSecret() {
 export default async function (req) {
   try {
     const body = await req.json().catch(() => ({}));
-    const type = String(body.type || body.topic || '');
-    const dataId = body?.data?.id || body?.resource;
-    if (!dataId || !type.toLowerCase().startsWith('payment')) {
-      return Response.json({ ok: true, ignored: true });
-    }
+    const query = new URL(req.url).searchParams;
+    const type = String(body.type || body.topic || query.get('type') || query.get('topic') || '');
+    if (!type.toLowerCase().startsWith('payment')) return Response.json({ ok: true, ignored: true });
 
+    // Falha fechada: sem segredo configurado nada é processado (o Mercado Pago reenvia depois).
     const webhookSecret = readWebhookSecret();
-    if (webhookSecret) {
-      const valid = await isValidSignature(req, dataId, webhookSecret);
-      if (!valid) return Response.json({ error: 'Assinatura inválida' }, { status: 401 });
+    if (!webhookSecret) return Response.json({ error: 'Webhook não configurado' }, { status: 503 });
+
+    // O id assinado é o da URL; é ele que consultamos.
+    const dataId = query.get('data.id');
+    if (!dataId || !(await isValidSignature(req, dataId, webhookSecret))) {
+      return Response.json({ error: 'Assinatura inválida' }, { status: 401 });
     }
 
     const token = secrets.get('MP_ACCESS_TOKEN');
@@ -76,6 +85,12 @@ export default async function (req) {
     );
 
     if (status === 'approved') {
+      const devido = Number(consulta.valor || pagamento?.valor || 0);
+      const pago = Number(payment.transaction_amount || 0);
+      if (payment.currency_id !== 'BRL' || devido <= 0 || pago + 0.009 < devido) {
+        console.warn('Pagamento com valor divergente', { consulta: consulta.id, pagamento: payment.id });
+        return Response.json({ ok: true, ignored: true, motivo: 'valor_divergente' });
+      }
       if (pagamento && pagamento.status !== 'aprovado') {
         await base44.asServiceRole.entities.Pagamento.update(pagamento.id, {
           status: 'aprovado',

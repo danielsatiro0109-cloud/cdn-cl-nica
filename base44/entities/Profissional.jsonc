@@ -104,12 +104,16 @@
           }
         },
         {
-          "user_condition": {
-            "role": "paciente"
-          }
-        },
-        {
-          "id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "id": "{{user.data.profissional_id}}"
+            }
+          ]
         }
       ]
     },
@@ -126,7 +130,16 @@
           }
         },
         {
-          "id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "id": "{{user.data.profissional_id}}"
+            }
+          ]
         }
       ]
     },

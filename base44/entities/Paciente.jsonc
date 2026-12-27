@@ -92,7 +92,16 @@
           }
         },
         {
-          "data.profissional_ids": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_ids": "{{user.data.profissional_id}}"
+            }
+          ]
         },
         {
           "created_by_id": "{{user.id}}"
@@ -131,7 +140,16 @@
           }
         },
         {
-          "data.profissional_ids": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_ids": "{{user.data.profissional_id}}"
+            }
+          ]
         },
         {
           "created_by_id": "{{user.id}}"

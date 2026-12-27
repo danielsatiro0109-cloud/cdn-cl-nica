@@ -50,7 +50,7 @@ export default function SejaProfissional() {
             <h2 className="font-display text-xl font-bold text-slate-800">Cadastro enviado!</h2>
             <p className="text-sm text-slate-500 mt-1">Nossa equipe vai revisar os dados e ativar o perfil.</p>
             <p className="text-sm text-slate-500 mt-3">
-              Crie seu acesso com este mesmo e-mail para entrar em Usuários do app com o papel de profissional.
+              Crie seu acesso com este mesmo e-mail. O perfil de profissional é liberado após a aprovação.
             </p>
             <Link to="/register" className="inline-block mt-4 text-sm font-medium text-emerald-600 hover:underline">
               Criar acesso

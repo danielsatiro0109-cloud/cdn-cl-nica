@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { gerarLinkMeetComRegistro } from '../../shared/meet.ts';
+import { idProfissional } from '../../shared/usuarios.ts';
 
 const primeiro = (resultado) => (Array.isArray(resultado) ? resultado[0] : resultado?.items?.[0]) || null;
 
@@ -22,7 +23,7 @@ export default async function (req) {
     }
 
     if (user.role === 'profissional') {
-      let profissionalId = user.data?.profissional_id || '';
+      let profissionalId = idProfissional(user);
       if (!profissionalId) {
         const encontrado = primeiro(
           await base44.asServiceRole.entities.Profissional.filter({ email: user.email })

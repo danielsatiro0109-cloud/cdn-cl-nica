@@ -47,6 +47,7 @@ export default function UsuariosPermissoes() {
   const atualizarUsuario = async (userId, payload) => {
     setUpdating(userId);
     try {
+<<<<<<< atual
       const res = await base44.functions.invoke("adminUsuario", { user_id: userId, ...payload });
       if (res?.data?.user) {
         setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...res.data.user } : u)));
@@ -54,6 +55,17 @@ export default function UsuariosPermissoes() {
     } catch (err) {
       window.alert(err?.response?.data?.error || "Não foi possível salvar a alteração de permissão.");
     } finally {
+||||||| base
+      await base44.entities.User.update(userId, { profissional_id: profId });
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, profissional_id: profId } : u)));
+    } catch (err) {} finally {
+=======
+      await base44.functions.invoke("gerenciarProfissional", { acao: "vincular_usuario", user_id: userId, profissional_id: profId });
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, profissional_id: profId } : u)));
+    } catch (err) {
+      window.alert("Não foi possível vincular o profissional.");
+    } finally {
+>>>>>>> fase1
       setUpdating(null);
     }
   };
@@ -93,7 +105,7 @@ export default function UsuariosPermissoes() {
   const normalizar = (v) => String(v || "").trim().toLowerCase();
   const emailsUsuarios = users.map((u) => normalizar(u.email));
   const cadastrosPendentes = [
-    ...profissionais.map((p) => ({ id: p.id, nome: p.nome_completo, email: normalizar(p.email), role: "profissional" })),
+    ...profissionais.filter((p) => p.ativo !== false).map((p) => ({ id: p.id, nome: p.nome_completo, email: normalizar(p.email), role: "profissional" })),
     ...pacientes.map((p) => ({ id: p.id, nome: p.nome_completo, email: normalizar(p.email), role: "paciente" })),
   ].filter(
     (c, i, arr) =>

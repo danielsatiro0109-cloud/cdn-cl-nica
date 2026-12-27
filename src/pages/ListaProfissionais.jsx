@@ -10,6 +10,20 @@ export default function ListaProfissionais() {
   const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(null);
+  const [aprovando, setAprovando] = useState(null);
+
+  const handleAprovar = async (p) => {
+    if (!window.confirm(`Aprovar o cadastro de ${p.nome_completo}? Confira os dados e a chave Pix antes.`)) return;
+    setAprovando(p.id);
+    try {
+      await base44.functions.invoke("gerenciarProfissional", { acao: "aprovar", profissional_id: p.id });
+      setProfissionais((prev) => prev.map((x) => (x.id === p.id ? { ...x, ativo: true } : x)));
+    } catch (e) {
+      window.alert("Não foi possível aprovar este cadastro.");
+    } finally {
+      setAprovando(null);
+    }
+  };
 
   const handleDelete = async (p) => {
     if (!window.confirm(`Excluir o cadastro de ${p.nome_completo}?`)) return;
@@ -56,6 +70,16 @@ export default function ListaProfissionais() {
           {profissionais.map((p) => (
             <div key={p.id} className="relative">
               <ProfissionalCard profissional={p} />
+              {isAdmin && p.ativo === false && (
+                <button
+                  type="button"
+                  onClick={() => handleAprovar(p)}
+                  disabled={aprovando === p.id}
+                  className="mt-1 w-full rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-200 disabled:opacity-50"
+                >
+                  {aprovando === p.id ? "Aprovando..." : "Pendente: aprovar cadastro"}
+                </button>
+              )}
               {isAdmin && (
                 <Link
                   to={`/profissionais/${p.id}/editar`}

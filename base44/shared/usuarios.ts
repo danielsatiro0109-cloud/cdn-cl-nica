@@ -1,18 +1,20 @@
-// Vincula um cadastro ao usuário do app já existente com o mesmo e-mail,
-// aplicando o papel e o vínculo usados pelas regras de acesso.
-// (Novos usuários entram em Usuários do app pelo cadastro de acesso do app.)
-export async function vincularUsuario(base44: any, { email, role, dados }: { email: string; role: string; dados: Record<string, any> }) {
-  const emailNorm = String(email || '').trim().toLowerCase();
-  if (!emailNorm) return null;
+export const idProfissional = (user: any): string => user?.profissional_id || user?.data?.profissional_id || '';
+
+const normalizar = (v: unknown) => String(v || '').trim().toLowerCase();
+
+// Vincula o usuário (mesmo e-mail) a um cadastro profissional aprovado.
+// Só promove quem ainda é paciente ou sem papel: nunca altera admin ou recepção.
+export async function vincularProfissionalPorEmail(base44: any, email: string, profissionalId: string) {
+  const alvo = normalizar(email);
+  if (!alvo) return false;
 
   const users = await base44.asServiceRole.entities.User.list();
-  const usuario = users.find((u: any) => String(u.email || '').trim().toLowerCase() === emailNorm) || null;
-  if (!usuario) return null;
+  const usuario = users.find((u: any) => normalizar(u.email) === alvo);
+  if (!usuario || usuario.is_verified === false) return false;
+  if (usuario.role && !['user', 'paciente', 'profissional'].includes(usuario.role)) return false;
+  const atual = idProfissional(usuario);
+  if (usuario.role === 'profissional' && atual && atual !== profissionalId) return false;
 
-  await base44.asServiceRole.entities.User.update(usuario.id, {
-    role,
-    data: { ...(usuario.data || {}), ...dados },
-  });
-
-  return usuario;
+  await base44.asServiceRole.entities.User.update(usuario.id, { role: 'profissional', profissional_id: profissionalId });
+  return true;
 }

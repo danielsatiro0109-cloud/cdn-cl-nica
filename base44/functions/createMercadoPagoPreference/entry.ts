@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
+import { idProfissional } from '../../shared/usuarios.ts';
 
 const PIX_EXCLUDED = [
   { id: 'credit_card' },
@@ -29,7 +30,8 @@ export default async function (req) {
     const consulta = await base44.asServiceRole.entities.Consulta.get(consultaId).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!consulta) return Response.json({ error: 'Consulta não encontrada' }, { status: 404 });
 
-    const ehEquipe = user.role === 'admin' || user.role === 'recepcao' || user.role === 'profissional';
+    const ehEquipe = user.role === 'admin' || user.role === 'recepcao' ||
+      (user.role === 'profissional' && Boolean(idProfissional(user)) && consulta.profissional_id === idProfissional(user));
     let autorizado = ehEquipe || consulta.created_by_id === user.id;
     if (!autorizado) {
       const paciente = firstItem(await base44.asServiceRole.entities.Paciente.filter({ email: user.email }, { limit: 1 }));
@@ -69,7 +71,6 @@ export default async function (req) {
         pending: `${origin}/pagamento/pendente`,
       },
       auto_return: 'approved',
-      notification_url: `${origin}/functions/mercadopagoWebhook`,
       payment_methods: {
         excluded_payment_types: metodo === 'pix' ? PIX_EXCLUDED : CARD_EXCLUDED,
       },

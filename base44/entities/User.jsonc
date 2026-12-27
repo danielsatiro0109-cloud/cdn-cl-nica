@@ -16,7 +16,14 @@
     },
     "profissional_id": {
       "type": "string",
-      "title": "ID do profissional vinculado"
+      "title": "ID do profissional vinculado",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
     },
     "ativo": {
       "type": "boolean",

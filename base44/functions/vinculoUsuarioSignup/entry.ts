@@ -1,23 +1,31 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { idProfissional } from '../../shared/usuarios.ts';
 
-// Descobre o papel do usuário a partir do cadastro de paciente ou profissional.
+const normalizar = (v: unknown) => String(v || '').trim().toLowerCase();
+
+// Chamada após o cadastro de acesso. Usa o e-mail verificado do próprio usuário
+// e nunca devolve dados: a resposta é a mesma exista ou não um cadastro.
 export default async function (req: Request) {
   try {
     const base44 = createClientFromRequest(req);
     const body = await req.json().catch(() => ({}));
-    const email = String(body.email || '').trim().toLowerCase();
-    if (!email) return Response.json({ role: null });
+    const userId = String(body.user_id || '').trim();
+    if (!userId) return Response.json({ ok: true });
 
-    const pacientes = await base44.asServiceRole.entities.Paciente.list();
-    const paciente = pacientes.find((p: any) => String(p.email || '').trim().toLowerCase() === email);
-    if (paciente) return Response.json({ role: 'paciente' });
+    const user = await base44.asServiceRole.entities.User.get(userId)
+      .catch((e: any) => (e.status === 404 ? null : Promise.reject(e)));
+    if (!user || user.is_verified === false || idProfissional(user)) return Response.json({ ok: true });
+    if (user.role && !['user', 'paciente'].includes(user.role)) return Response.json({ ok: true });
 
+    const email = normalizar(user.email);
     const profissionais = await base44.asServiceRole.entities.Profissional.list();
-    const profissional = profissionais.find((p: any) => String(p.email || '').trim().toLowerCase() === email);
-    if (profissional) return Response.json({ role: 'profissional', profissional_id: profissional.id });
-
-    return Response.json({ role: null });
+    const profissional = profissionais.find((p: any) => p.ativo !== false && normalizar(p.email) === email);
+    if (email && profissional) {
+      await base44.asServiceRole.entities.User.update(user.id, { role: 'profissional', profissional_id: profissional.id });
+    }
+    return Response.json({ ok: true });
   } catch (error: any) {
-    return Response.json({ role: null, error: error.message }, { status: 500 });
+    console.error('vinculoUsuarioSignup', error.message);
+    return Response.json({ ok: false }, { status: 500 });
   }
 }

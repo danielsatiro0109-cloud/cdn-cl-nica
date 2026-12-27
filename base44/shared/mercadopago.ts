@@ -2,7 +2,8 @@ const MP_API = "https://api.mercadopago.com";
 const FALLBACK_ORIGIN = "https://cdnclinicavirtual.base44.app";
 
 export function appOrigin(req) {
-  const header = req.headers.get("X-Base44-App-Url") || req.headers.get("origin");
+  // Só o cabeçalho definido pelo servidor: "origin" é controlado por quem chama.
+  const header = req.headers.get("X-Base44-App-Url");
   return (header || FALLBACK_ORIGIN).replace(/\/$/, "");
 }
 

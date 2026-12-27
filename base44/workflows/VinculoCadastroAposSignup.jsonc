@@ -1,0 +1,38 @@
+{
+  "name": "Vínculo do cadastro após criar acesso",
+  "description": "Depois do primeiro acesso, vincula o usuário a um cadastro profissional aprovado com o mesmo e-mail.",
+  "trigger": {
+    "config": {
+      "trigger_type": "app_user_auth",
+      "events": [
+        "signup"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "vinculo_cadastro_apos_signup",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "vincular": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "vinculoUsuarioSignup",
+            "args": {
+              "user_id": "${ .trigger.user_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Vincular cadastro",
+            "description": "Profissional aprovado com o mesmo e-mail"
+          }
+        }
+      }
+    ]
+  }
+}
