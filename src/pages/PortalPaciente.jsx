@@ -13,6 +13,7 @@ export default function PortalPaciente() {
   const [precisaLogin, setPrecisaLogin] = useState(false);
   const [profissional, setProfissional] = useState(null);
   const [consultas, setConsultas] = useState([]);
+  const [receituarios, setReceituarios] = useState([]);
   const [erro, setErro] = useState("");
   const codigo = new URLSearchParams(window.location.search).get("indicacao");
   const retorno = "/portal" + (codigo ? "?indicacao=" + encodeURIComponent(codigo) : "");
@@ -29,6 +30,8 @@ export default function PortalPaciente() {
         const res = await base44.functions.invoke("indicacaoPaciente", { acao: "portal", codigo });
         setProfissional(res?.data?.profissional || null);
         setConsultas(res?.data?.consultas || []);
+        const receitas = await base44.functions.invoke("gerenciarReceituario", { acao: "listar" }).catch(() => null);
+        setReceituarios(receitas?.data?.receituarios || []);
         if (codigo) window.history.replaceState(null, "", "/portal");
       } catch (e) {
         if (e?.response?.status === 401) setPrecisaLogin(true);
@@ -96,6 +99,7 @@ export default function PortalPaciente() {
         </div>
       )}
 
+      {receituarios.length > 0 && <section className="mb-6"><h2 className="font-display text-lg font-bold text-slate-800 mb-3">Meus receituários</h2><div className="space-y-2">{receituarios.map((r)=><div key={r.id} className="bg-white rounded-xl border border-slate-100 p-4 flex items-center justify-between gap-3"><div><p className="text-sm font-semibold text-slate-800">{r.profissional_nome}</p><p className="text-xs text-slate-500">{r.tipo === "fitoterapico" ? "Fitoterápico" : "Planta in natura"} · {r.status}</p></div><button onClick={async()=>{try{const res=await base44.functions.invoke("gerenciarReceituario",{acao:"obter_link_paciente",receituario_id:r.id});if(res?.data?.signed_url)window.open(res.data.signed_url,"_blank","noopener,noreferrer");}catch(e){setErro("Documento ainda indisponível.");}}} className="text-xs bg-emerald-600 text-white px-3 py-2 rounded-lg">Abrir PDF</button></div>)}</div></section>}
       {consultas.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-2xl border border-slate-100">
           <CalendarDays className="w-10 h-10 text-slate-200 mx-auto mb-3" />
