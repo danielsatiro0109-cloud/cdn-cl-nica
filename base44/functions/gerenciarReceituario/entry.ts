@@ -73,7 +73,7 @@ export default async function (req: Request) {
         status: 'AGUARDANDO_ASSINATURA', validacao_assinatura: 'NAO_VALIDADA',
         compartilhar_farmacia: body.farmacia?.enviar === true, autorizacao_farmacia: body.farmacia?.autorizado === true,
         farmacia_nome: String(body.farmacia?.nome || ''), farmacia_email: String(body.farmacia?.email || ''),
-        eventos: [evento('CRIACAO', user, 'Receita gerada para assinatura externa.')],
+        eventos: [evento('CRIACAO', user, 'Receita gerada para assinatura externa.'), ...(body.farmacia?.enviar === true && body.farmacia?.autorizado === true ? [evento('AUTORIZACAO_FARMACIA', user, 'Profissional registrou confirmação de autorização do paciente para compartilhamento.') ] : [])],
       });
       return Response.json({ receituario: registro });
     }
@@ -147,8 +147,10 @@ export default async function (req: Request) {
         return Response.json({ error: 'A receita precisa ter assinatura conferida antes do envio.' }, { status: 409 });
       }
       if (!r.paciente_email) return Response.json({ error: 'Paciente sem e-mail cadastrado.' }, { status: 400 });
-      const link = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({ file_uri: r.pdf_assinado_uri, expires_in: 3600 });
-      const anexo = [{ filename: 'receituario-cdn-assinado.pdf', file_url: link.signed_url }];
+      if (body.enviar_farmacia === true && (!r.autorizacao_farmacia || !r.compartilhar_farmacia || !r.farmacia_email)) {
+        return Response.json({ error: 'Compartilhamento com farmácia não autorizado ou sem destinatário registrado.' }, { status: 400 });
+      }
+      const anexo = [{ filename: 'receituario-cdn-assinado.pdf', file_url: r.pdf_assinado_uri }];
       await base44.asServiceRole.integrations.Core.SendEmail({
         to: r.paciente_email, subject: 'Seu receituário eletrônico - CDN Clínica Virtual',
         text: 'Seu receituário eletrônico assinado está anexado. O documento também ficará disponível no portal do paciente.',
@@ -156,9 +158,6 @@ export default async function (req: Request) {
       });
       let farmaciaEnviada = false;
       if (body.enviar_farmacia === true) {
-        if (!r.autorizacao_farmacia || !r.compartilhar_farmacia || !r.farmacia_email) {
-          return Response.json({ error: 'Compartilhamento com farmácia não autorizado ou sem destinatário registrado.' }, { status: 400 });
-        }
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: r.farmacia_email, subject: 'Receituário para manipulação - CDN Clínica Virtual',
           text: 'Encaminhamos o receituário autorizado pelo paciente para atendimento. Utilize somente os dados necessários à manipulação.',
