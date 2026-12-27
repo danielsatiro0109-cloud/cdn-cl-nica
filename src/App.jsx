@@ -39,6 +39,7 @@ import SejaPaciente from './pages/SejaPaciente';
 import ValidarComprovante from './pages/ValidarComprovante';
 import RoleGuard from '@/components/RoleGuard';
 import OAuthConsent from '@/pages/OAuthConsent';
+import ReceituarioEletronico from './pages/ReceituarioEletronico';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -72,6 +73,7 @@ const AuthenticatedApp = () => {
         <Route path="/agendar" element={<Agendamento />} />
         <Route path="/agenda" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><AgendaNutricionista /></RoleGuard>} />
         <Route path="/consultorio" element={<RoleGuard allowedRoles={["profissional"]}><MeuConsultorio /></RoleGuard>} />
+        <Route path="/receituario" element={<RoleGuard allowedRoles={["admin", "profissional"]}><ReceituarioEletronico /></RoleGuard>} />
         <Route path="/pacientes" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><ListaPacientes /></RoleGuard>} />
         <Route path="/cadastro" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><CadastroPaciente /></RoleGuard>} />
         <Route path="/paciente/:id" element={<RoleGuard allowedRoles={["admin", "profissional", "recepcao"]}><FichaPaciente /></RoleGuard>} />
