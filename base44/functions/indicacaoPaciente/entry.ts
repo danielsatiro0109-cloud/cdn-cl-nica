@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
 const publicFields = (p) => ({
+  id: p.id,
   nome_completo: p.nome_completo,
   especialidade: p.especialidade,
   bio: p.bio,
@@ -36,7 +37,7 @@ export default async function (req) {
     if (profissional) {
       // Quem se cadastra pelo convite entra como paciente da clínica.
       await base44.asServiceRole.entities.User.update(user.id, {
-        data: { ...(user.data || {}), profissional_id: profissional.id },
+        data: { ...(user.data || {}), profissional_id: user.data?.profissional_id || profissional.id },
         role: !user.role || user.role === 'user' ? 'paciente' : user.role,
       });
 
