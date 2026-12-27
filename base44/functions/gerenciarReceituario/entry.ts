@@ -133,7 +133,7 @@ export default async function (req: Request) {
         const pacientes = lista(await base44.asServiceRole.entities.Paciente.filter({ email: String(user.email || '').toLowerCase() }, { limit: 10 }));
         const ids = pacientes.map((p: any) => p.id);
         const todos = lista(await base44.asServiceRole.entities.Receituario.list());
-        return Response.json({ receituarios: todos.filter((r: any) => ids.includes(r.paciente_id)).map((r: any) => ({ ...r, prescricao_json: undefined, pdf_assinado_uri: undefined, pdf_rascunho_uri: undefined })) });
+        return Response.json({ receituarios: todos.filter((r: any) => ids.includes(r.paciente_id)).map((r: any) => ({ id: r.id, profissional_nome: r.profissional_nome, tipo: r.tipo, status: r.status, enviado_em: r.enviado_em, created_date: r.created_date })) });
       } else return Response.json({ error: 'Sem permissão.' }, { status: 403 });
       const todos = lista(await base44.asServiceRole.entities.Receituario.filter(filtros, { sort: '-created_date', limit: 100 }));
       return Response.json({ receituarios: todos });
