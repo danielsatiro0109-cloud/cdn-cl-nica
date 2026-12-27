@@ -5,4 +5,4 @@ export const LINK_CADASTRO_PROFISSIONAL = `${APP_BASE_URL}/seja-profissional`;
 export const LINK_CADASTRO_PACIENTE = `${APP_BASE_URL}/seja-paciente`;
 
 export const linkIndicacaoPaciente = (codigo) =>
-  `${APP_BASE_URL}/seja-paciente${codigo ? `?indicacao=${encodeURIComponent(codigo)}` : ""}`;
+  codigo ? `${APP_BASE_URL}/indicacao/${encodeURIComponent(codigo)}` : LINK_CADASTRO_PACIENTE;
