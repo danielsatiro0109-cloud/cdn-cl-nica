@@ -49,9 +49,24 @@ export default function Agendamento() {
     base44.auth.me()
       .then(async (usuario) => {
         setUser(usuario);
+        // A lista administrativa inclui todos os cadastros, inclusive inativos.
+        if (usuario.role === "admin") {
+          const todos = [];
+          for (let skip = 0; ; skip += 100) {
+            const pagina = await base44.entities.Profissional.list("nome_completo", 100, skip);
+            const itens = Array.isArray(pagina) ? pagina : (pagina?.items || []);
+            todos.push(...itens);
+            if (itens.length < 100) break;
+          }
+          setProfissionais(todos);
+          setPaciente((atual) => ({ ...atual, nome_completo: usuario.full_name || "", email: usuario.email || "" }));
+          return;
+        }
         // Recupera o profissional principal da indicação para pré-selecionar a agenda.
         const vinculo = await base44.functions.invoke("indicacaoPaciente", { acao: "portal" }).catch(() => null);
         setProfissionalVinculado(vinculo?.data?.profissional?.id || null);
+        const lista = await base44.entities.Profissional.filter({ ativo: true });
+        setProfissionais(Array.isArray(lista) ? lista : (lista?.items || []));
         setPaciente((atual) => ({
           ...atual,
           nome_completo: usuario.full_name || "",
@@ -78,9 +93,8 @@ export default function Agendamento() {
       .then((lista) => setServicos(Array.isArray(lista) ? lista : (lista?.items || [])))
       .catch(() => {})
       .finally(() => setLoadingServicos(false));
-    base44.entities.Profissional.filter({ ativo: true })
-      .then((lista) => setProfissionais(Array.isArray(lista) ? lista : (lista?.items || [])))
-      .catch(() => {});
+    // A lista de profissionais é carregada após identificar o perfil.
+
   }, []);
 
   useEffect(() => {
@@ -232,6 +246,7 @@ export default function Agendamento() {
       {step === 2 && (
         <div>
           <label className="text-sm font-medium text-slate-700 mb-2 block">Quem vai atender? *</label>
+          {user?.role === "admin" && <p className="text-xs text-slate-500 mb-2">Todos os profissionais cadastrados. Inativos não podem receber novos agendamentos.</p>}
           {profissionalVinculado && profissional?.id === profissionalVinculado && (
             <p className="text-xs text-emerald-700 mb-2">Profissional da sua indicação selecionado automaticamente. Você pode escolher outro, se desejar.</p>
           )}
@@ -244,7 +259,10 @@ export default function Agendamento() {
             <div className="flex gap-3 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
               {profissionais.map((p) => (
                 <div key={p.id} className="flex-shrink-0">
-                  <ProfissionalCard profissional={p} selected={profissional?.id === p.id} onClick={() => setProfissional(p)} compact />
+                  <div className={p.ativo === false ? "opacity-50 pointer-events-none" : ""}>
+                    <ProfissionalCard profissional={p} selected={profissional?.id === p.id} onClick={() => { if (p.ativo !== false) { setProfissional(p); setHorario(null); } }} compact />
+                    {p.ativo === false && <p className="text-xs text-rose-600">Inativo</p>}
+                  </div>
                 </div>
               ))}
             </div>

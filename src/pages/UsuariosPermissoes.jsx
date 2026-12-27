@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { UserCog, Loader2, UserPlus, Shield, ShieldOff } from "lucide-react";
+import { UserCog, Loader2, UserPlus, Shield, ShieldOff, Pencil, Trash2 } from "lucide-react";
 import CadastrosPendentes from "@/components/usuarios/CadastrosPendentes";
 
 const roleOptions = [
@@ -29,6 +29,20 @@ export default function UsuariosPermissoes() {
   const [inviteRole, setInviteRole] = useState("recepcao");
   const [inviting, setInviting] = useState(false);
   const [updating, setUpdating] = useState(null);
+  const [editando, setEditando] = useState(null);
+  const [meuId, setMeuId] = useState(null);
+  useEffect(() => { base44.auth.me().then(u => setMeuId(u?.id)).catch(() => {}); }, []);
+
+  const excluirUsuario = async (u) => {
+    if (!window.confirm(`Excluir o acesso de ${u.full_name || u.email}? O cadastro clínico não será excluído.`)) return;
+    setUpdating(u.id);
+    try {
+      const res = await base44.functions.invoke("adminUsuario", { user_id: u.id, acao: "excluir" });
+      if (!res?.data?.ok) throw new Error(res?.data?.error || "Falha ao excluir.");
+      setUsers(prev => prev.filter(x => x.id !== u.id));
+    } catch (err) { window.alert(err?.response?.data?.error || err.message); }
+    finally { setUpdating(null); }
+  };
 
   const load = () => {
     setLoading(true);
@@ -48,11 +62,12 @@ export default function UsuariosPermissoes() {
     setUpdating(userId);
     try {
       const res = await base44.functions.invoke("adminUsuario", { user_id: userId, ...payload });
-      if (res?.data?.user) {
-        setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...res.data.user } : u)));
-      }
+      if (!res?.data?.user) throw new Error(res?.data?.error || "Falha ao salvar usuário.");
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...res.data.user } : u)));
+      return true;
     } catch (err) {
-      window.alert(err?.response?.data?.error || "Não foi possível salvar a alteração de permissão.");
+      window.alert(err?.response?.data?.error || err.message || "Não foi possível salvar a alteração de permissão.");
+      return false;
     } finally {
       setUpdating(null);
     }
@@ -211,10 +226,27 @@ export default function UsuariosPermissoes() {
                   {u.ativo === false ? "Ativar" : "Desativar"}
                 </button>
               </div>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <button disabled={updating === u.id} onClick={() => setEditando({ ...u, role: u.role || "paciente", ativo: u.ativo !== false, profissional_id: u.data?.profissional_id || u.profissional_id || "" })} className="inline-flex items-center gap-1 rounded-lg bg-blue-50 text-blue-700 px-3 py-1.5 text-xs"><Pencil size={14}/> Editar</button>
+                <button disabled={updating === u.id || u.id === meuId} onClick={() => excluirUsuario(u)} className="inline-flex items-center gap-1 rounded-lg bg-rose-50 text-rose-700 px-3 py-1.5 text-xs disabled:opacity-40"><Trash2 size={14}/> Excluir</button>
+              </div>
             </div>
           ))}
         </div>
       )}
+      {editando && <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Editar usuário">
+        <form className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3" onSubmit={async e => {
+          e.preventDefault();
+          const ok = await atualizarUsuario(editando.id, { role: editando.role, ativo: editando.ativo, ...(editando.role === "profissional" ? { profissional_id: editando.profissional_id } : {}) });
+          if (ok) setEditando(null);
+        }}>
+          <h2 className="font-semibold">Editar usuário</h2><p className="text-sm">{editando.full_name || editando.email}</p>
+          <label className="block text-sm">Papel<select className="block w-full border rounded-lg p-2" value={editando.role} onChange={e => setEditando({ ...editando, role: e.target.value })}>{roleOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+          {editando.role === "profissional" && <label className="block text-sm">Profissional vinculado<select className="block w-full border rounded-lg p-2" value={editando.profissional_id} onChange={e => setEditando({ ...editando, profissional_id: e.target.value })}><option value="">Sem vínculo</option>{profissionais.map(p => <option key={p.id} value={p.id}>{p.nome_completo}</option>)}</select></label>}
+          <label className="flex gap-2 text-sm"><input type="checkbox" checked={editando.ativo} onChange={e => setEditando({ ...editando, ativo: e.target.checked })}/> Ativo</label>
+          <div className="flex gap-2"><button type="button" onClick={() => setEditando(null)} className="border rounded-lg px-3 py-2">Cancelar</button><button disabled={updating === editando.id} className="bg-emerald-600 text-white rounded-lg px-3 py-2">Salvar</button></div>
+        </form>
+      </div>}
     </div>
   );
 }
