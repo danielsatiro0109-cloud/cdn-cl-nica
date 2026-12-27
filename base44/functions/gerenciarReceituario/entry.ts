@@ -32,6 +32,22 @@ export default async function (req: Request) {
       });
     }
 
+    if (acao === 'validar_habilitacao') {
+      if (!ehAdmin) return Response.json({ error: 'Somente administrador pode validar documentos profissionais.' }, { status: 403 });
+      const id = String(body.profissional_id || '');
+      const status = body.resultado === 'APROVADA' ? 'APROVADA' : 'REJEITADA';
+      const evidencia = String(body.evidencia || '').trim();
+      if (!id || !evidencia) return Response.json({ error: 'Informe profissional e evidência documental conferida.' }, { status: 400 });
+      const alvo = await base44.asServiceRole.entities.Profissional.get(id).catch(() => null);
+      if (!alvo || alvo.especialidade !== 'nutricao') return Response.json({ error: 'Nutricionista não encontrada.' }, { status: 404 });
+      const atualizado = await base44.asServiceRole.entities.Profissional.update(id, {
+        crn_ativo: status === 'APROVADA', crn_validado_em: status === 'APROVADA' ? agora() : null,
+        fitoterapia_status: status, fitoterapia_validada_em: agora(),
+        fitoterapia_observacao_validacao: evidencia,
+      });
+      return Response.json({ profissional: atualizado });
+    }
+
     if (acao === 'criar') {
       if (user.role !== 'profissional' || !profissional) return Response.json({ error: 'Apenas profissional vinculado pode emitir receitas.' }, { status: 403 });
       if (profissional.especialidade !== 'nutricao') return Response.json({ error: 'Nesta primeira etapa, o receituário está habilitado somente para Nutrição.' }, { status: 403 });
