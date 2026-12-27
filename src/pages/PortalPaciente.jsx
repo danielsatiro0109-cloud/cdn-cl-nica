@@ -13,6 +13,9 @@ export default function PortalPaciente() {
   const [precisaLogin, setPrecisaLogin] = useState(false);
   const [profissional, setProfissional] = useState(null);
   const [consultas, setConsultas] = useState([]);
+  const [erro, setErro] = useState("");
+  const codigo = new URLSearchParams(window.location.search).get("indicacao");
+  const retorno = "/portal" + (codigo ? "?indicacao=" + encodeURIComponent(codigo) : "");
 
   useEffect(() => {
     (async () => {
@@ -29,6 +32,7 @@ export default function PortalPaciente() {
         if (codigo) window.history.replaceState(null, "", "/portal");
       } catch (e) {
         if (e?.response?.status === 401) setPrecisaLogin(true);
+        else setErro("Não foi possível carregar o vínculo. Tente novamente.");
       } finally {
         setLoading(false);
       }
@@ -52,7 +56,7 @@ export default function PortalPaciente() {
           Entre na sua conta para acompanhar suas consultas.
         </p>
         <Link
-          to="/login?returnTo=%2Fportal"
+          to={"/login?returnTo=" + encodeURIComponent(retorno)}
           className="inline-flex items-center gap-2 mt-5 bg-emerald-500 text-white font-medium px-6 py-3 rounded-xl shadow-md hover:bg-emerald-600 transition-all"
         >
           <LogIn className="w-4 h-4" /> Entrar
@@ -66,6 +70,7 @@ export default function PortalPaciente() {
       <h1 className="font-display text-2xl font-bold text-slate-800 mb-1">Meu portal</h1>
       <p className="text-sm text-slate-500 mb-5">Acompanhe suas consultas.</p>
 
+      {erro && <p className="text-sm text-rose-600 mb-4">{erro}</p>}
       {profissional ? (
         <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-center gap-3 mb-6">
           <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100 flex-shrink-0">

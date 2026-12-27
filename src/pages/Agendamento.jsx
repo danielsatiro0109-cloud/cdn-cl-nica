@@ -23,6 +23,7 @@ export default function Agendamento() {
   const [user, setUser] = useState(null);
   const [servicos, setServicos] = useState([]);
   const [profissionais, setProfissionais] = useState([]);
+  const [profissionalVinculado, setProfissionalVinculado] = useState(null);
   const [loadingServicos, setLoadingServicos] = useState(true);
   const [selectedServico, setSelectedServico] = useState(null);
   const [profissional, setProfissional] = useState(null);
@@ -48,6 +49,9 @@ export default function Agendamento() {
     base44.auth.me()
       .then(async (usuario) => {
         setUser(usuario);
+        // Recupera o profissional principal da indicação para pré-selecionar a agenda.
+        const vinculo = await base44.functions.invoke("indicacaoPaciente", { acao: "portal" }).catch(() => null);
+        setProfissionalVinculado(vinculo?.data?.profissional?.id || null);
         setPaciente((atual) => ({
           ...atual,
           nome_completo: usuario.full_name || "",
@@ -78,6 +82,12 @@ export default function Agendamento() {
       .then((lista) => setProfissionais(Array.isArray(lista) ? lista : (lista?.items || [])))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!profissionalVinculado || profissional) return;
+    const indicado = profissionais.find((p) => p.id === profissionalVinculado);
+    if (indicado) setProfissional(indicado);
+  }, [profissionalVinculado, profissionais, profissional]);
 
   useEffect(() => {
     if (!profissional?.id || !data) return;
@@ -222,6 +232,9 @@ export default function Agendamento() {
       {step === 2 && (
         <div>
           <label className="text-sm font-medium text-slate-700 mb-2 block">Quem vai atender? *</label>
+          {profissionalVinculado && profissional?.id === profissionalVinculado && (
+            <p className="text-xs text-emerald-700 mb-2">Profissional da sua indicação selecionado automaticamente. Você pode escolher outro, se desejar.</p>
+          )}
           {profissionais.length === 0 ? (
             <div className="text-center py-6 bg-amber-50 rounded-xl border border-amber-100 mb-4">
               <Stethoscope className="w-8 h-8 text-amber-300 mx-auto mb-2" />
