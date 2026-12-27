@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { removerEventoConsulta } from '../../shared/calendario.ts';
+import { idProfissional } from '../../shared/usuarios.ts';
 
 const PERFIS = ['admin', 'recepcao', 'profissional'];
 
@@ -20,6 +21,10 @@ export default async function (req) {
       .get(consultaId)
       .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!consulta) return Response.json({ error: 'Consulta não encontrada' }, { status: 404 });
+
+    if (user.role === 'profissional' && (!idProfissional(user) || consulta.profissional_id !== idProfissional(user))) {
+      return Response.json({ error: 'Sem permissão para alterar esta consulta.' }, { status: 403 });
+    }
 
     const removido = await removerEventoConsulta(base44, consulta);
     return Response.json({ ok: true, removido });

@@ -28,6 +28,7 @@ const roleLabels = {
   profissional: "Profissional",
   recepcao: "Recepção",
   paciente: "Paciente",
+  inativo: "Desativado",
 };
 
 const roleBadgeColors = {
@@ -40,7 +41,8 @@ const roleBadgeColors = {
 export default function Layout() {
   const location = useLocation();
   const { logout } = useAuth();
-  const { user, role } = useUserRole();
+  const { user, role, ativo } = useUserRole();
+  const desativado = Boolean(user) && (role === "inativo" || ativo === false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const menuItems = allMenuItems.filter((item) => item.roles.includes(role));
@@ -149,7 +151,16 @@ export default function Layout() {
         </header>
 
         <main className="flex-1 pb-20 md:pb-0">
-          <Outlet />
+          {desativado ? (
+            <div className="max-w-md mx-auto px-4 py-16 text-center">
+              <AlertCircle className="w-8 h-8 mx-auto mb-3 text-rose-500" />
+              <h2 className="font-display text-lg font-bold text-slate-800 mb-1">Acesso desativado</h2>
+              <p className="text-sm text-slate-500 mb-4">Fale com o administrador da clínica.</p>
+              <button onClick={handleLogout} className="text-sm font-medium text-emerald-600">Sair</button>
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
     </div>

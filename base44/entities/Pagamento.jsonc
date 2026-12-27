@@ -26,7 +26,8 @@
       "type": "string",
       "enum": [
         "pix",
-        "cartao"
+        "cartao",
+        "manual"
       ],
       "title": "M\u00e9todo de pagamento"
     },

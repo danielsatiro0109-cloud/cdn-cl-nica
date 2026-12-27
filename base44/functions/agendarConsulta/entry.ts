@@ -1,8 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { criarEventoReserva } from '../../shared/calendario.ts';
-
-const STATUS_BLOQUEIA = ['SOLICITADA', 'AGUARDANDO_PAGAMENTO', 'PAGA', 'CONCLUIDA'];
-const JANELA_PENDENTE_MS = 30 * 60 * 1000;
+import { inicioConsulta, ocupantes } from '../../shared/agenda.ts';
+import { contaDesativada } from '../../shared/usuarios.ts';
 
 const soDigitos = (v: unknown) => String(v || '').replace(/\D/g, '');
 const emailValido = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -24,6 +23,8 @@ export default async function (req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Faça login para agendar sua consulta.' }, { status: 401 });
+
+    if (contaDesativada(user)) return Response.json({ error: 'Seu acesso está desativado.' }, { status: 403 });
 
     const body = await req.json().catch(() => ({}));
     const nome = String(body.nome_completo || '').trim();
@@ -49,6 +50,12 @@ export default async function (req) {
     if (!data || !horario) return Response.json({ error: 'Informe data e horário.' }, { status: 400 });
     if (!profissionalId) return Response.json({ error: 'Selecione um profissional.' }, { status: 400 });
     if (!servicoId) return Response.json({ error: 'Selecione o tipo de consulta.' }, { status: 400 });
+
+    const inicio = inicioConsulta(data, horario);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !/^\d{2}:\d{2}$/.test(horario) || Number.isNaN(inicio)) {
+      return Response.json({ error: 'Data ou horário inválido.' }, { status: 400 });
+    }
+    if (inicio <= Date.now()) return Response.json({ error: 'Escolha uma data e um horário futuros.' }, { status: 400 });
 
     const profissional = await base44.asServiceRole.entities.Profissional.get(profissionalId).catch(() => null);
     if (!profissional || profissional.ativo === false) return Response.json({ error: 'Profissional não encontrado.' }, { status: 404 });
@@ -90,25 +97,18 @@ export default async function (req) {
       return Response.json({ error: mensagem }, { status: 400 });
     }
 
-    const doDia = await base44.asServiceRole.entities.Consulta.filter(
-      { profissional_id: profissionalId, data },
-      { limit: 200 }
-    );
-    const lista = Array.isArray(doDia) ? doDia : (doDia?.items || []);
-    const conflito = lista.some((c: any) => {
-      if (c.horario !== horario) return false;
-      if (!STATUS_BLOQUEIA.includes(c.status)) return false;
-      if (c.status !== 'AGUARDANDO_PAGAMENTO') return true;
-      const criado = new Date(c.created_date).getTime();
-      return Date.now() - criado < JANELA_PENDENTE_MS;
-    });
-    if (conflito) return Response.json({ error: 'Horário indisponível.' }, { status: 409 });
+    const conflitos = await ocupantes(base44, { profissional_id: profissionalId, data, horario, duracao_minutos: duracaoServico });
+    if (conflitos.length) return Response.json({ error: 'Horário indisponível.' }, { status: 409 });
 
     const pacientes = await base44.asServiceRole.entities.Paciente.list();
     const listaPacientes = Array.isArray(pacientes) ? pacientes : (pacientes?.items || []);
     const paciente = listaPacientes.find(
       (p: any) => String(p.email || '').trim().toLowerCase() === email
     );
+
+    if (!consentimento && !paciente?.consentimento_lgpd_em) {
+      return Response.json({ error: 'É necessário aceitar o termo de consentimento LGPD.' }, { status: 400 });
+    }
 
     const agora = new Date().toISOString();
     let pacienteFinal = paciente;
@@ -132,10 +132,6 @@ export default async function (req) {
           ...(precisaConsentir ? { consentimento_lgpd_em: agora } : {}),
         });
       }
-    }
-
-    if (consentimento && !pacienteFinal?.consentimento_lgpd_em) {
-      return Response.json({ error: 'É necessário aceitar o termo de consentimento LGPD.' }, { status: 400 });
     }
 
     const consulta = await base44.asServiceRole.entities.Consulta.create({

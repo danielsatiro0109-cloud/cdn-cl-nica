@@ -96,14 +96,18 @@ export default function Agendamento() {
   }, [profissional, data]);
 
   const availableSlots = selectedServico && profissional
-    ? horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s))
+    ? horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s) && new Date(`${data}T${s}:00-04:00`) > new Date())
     : [];
+
+  // Consentimento já registrado só vale para o próprio e-mail.
+  const exigeConsentimento = precisaConsentimento ||
+    paciente.email.trim().toLowerCase() !== String(user?.email || "").toLowerCase();
 
   const dadosPacienteOk =
     paciente.nome_completo.trim().length > 2 &&
     paciente.telefone.replace(/\D/g, "").length >= 10 &&
     emailValido(paciente.email) &&
-    (!precisaConsentimento || consentimento);
+    (!exigeConsentimento || consentimento);
 
   const handleSubmit = async () => {
     setSaving(true);
@@ -120,7 +124,7 @@ export default function Agendamento() {
         profissional_id: profissional.id,
         objetivo: paciente.objetivo,
         modalidade,
-        consentimento_lgpd: consentimento || !precisaConsentimento,
+        consentimento_lgpd: consentimento,
       });
       setAgendamento(res?.data?.consulta);
       setStep(5);
@@ -339,7 +343,7 @@ export default function Agendamento() {
               </div>
             </div>
           )}
-          {precisaConsentimento && (
+          {exigeConsentimento && (
             <label className="flex items-start gap-2.5 bg-slate-50 rounded-xl p-3.5 cursor-pointer">
               <input
                 type="checkbox"

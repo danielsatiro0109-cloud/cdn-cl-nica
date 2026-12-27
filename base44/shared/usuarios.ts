@@ -18,3 +18,6 @@ export async function vincularProfissionalPorEmail(base44: any, email: string, p
   await base44.asServiceRole.entities.User.update(usuario.id, { role: 'profissional', profissional_id: profissionalId });
   return true;
 }
+
+export const contaDesativada = (user: any): boolean =>
+  user?.role === 'inativo' || user?.ativo === false || user?.data?.ativo === false;

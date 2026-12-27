@@ -68,7 +68,23 @@ export function textoLembrete(consulta, tipo) {
   ].join('\n');
 }
 
-async function enviarPelaApi(numero, texto) {
+// A Meta só entrega mensagem iniciada pela clínica se ela usar um modelo aprovado.
+// Parâmetros não podem ficar vazios nem ter quebras de linha.
+export function modeloWhatsApp(tipo, consulta, { codigo = '', linkMeet = '' } = {}) {
+  const base = [consulta.paciente_nome, formatarData(consulta.data), consulta.horario, consulta.profissional_nome];
+  const acesso = linkMeet || (consulta.modalidade === 'online' ? 'link a ser enviado pela clínica' : 'atendimento presencial');
+  const params = tipo === 'confirmacao' ? [...base, acesso, codigo] : base;
+  return {
+    name: tipo === 'confirmacao' ? 'consulta_confirmada' : 'lembrete_consulta',
+    language: { code: 'pt_BR' },
+    components: [{
+      type: 'body',
+      parameters: params.map((v) => ({ type: 'text', text: String(v || '-').replace(/\s+/g, ' ').trim() || '-' })),
+    }],
+  };
+}
+
+async function enviarPelaApi(numero, template) {
   const token = lerSecret('WHATSAPP_TOKEN');
   const phoneId = lerSecret('WHATSAPP_PHONE_NUMBER_ID');
   if (!token || !phoneId) return { enviado: false, motivo: 'nao_configurado' };
@@ -84,8 +100,8 @@ async function enviarPelaApi(numero, texto) {
       body: JSON.stringify({
         messaging_product: 'whatsapp',
         to: numero,
-        type: 'text',
-        text: { body: texto },
+        type: 'template',
+        template,
       }),
       signal: AbortSignal.timeout(10000),
     });
@@ -100,7 +116,7 @@ async function enviarPelaApi(numero, texto) {
   }
 }
 
-export async function enviarMensagemWhatsApp(base44, { consulta, tipo, texto }) {
+export async function enviarMensagemWhatsApp(base44, { consulta, tipo, texto, codigo, linkMeet }) {
   const existente = await base44.asServiceRole.entities.MensagemWhatsApp
     .filter({ consulta_id: consulta.id, tipo }, { limit: 1 })
     .then((pagina) => (pagina?.items || [])[0] || null)
@@ -108,7 +124,10 @@ export async function enviarMensagemWhatsApp(base44, { consulta, tipo, texto }) 
 
   if (existente && existente.status === 'enviado') return { enviado: false, motivo: 'ja_enviada' };
 
-  const envio = await enviarPelaApi(whatsappNumber(consulta.paciente_telefone), texto);
+  const envio = await enviarPelaApi(
+    whatsappNumber(consulta.paciente_telefone),
+    modeloWhatsApp(tipo, consulta, { codigo, linkMeet: linkMeet || consulta.meet_link })
+  );
   const dados = {
     consulta_id: consulta.id,
     paciente_nome: consulta.paciente_nome,
@@ -125,6 +144,12 @@ export async function enviarMensagemWhatsApp(base44, { consulta, tipo, texto }) 
     await base44.asServiceRole.entities.MensagemWhatsApp.update(existente.id, dados);
   } else {
     await base44.asServiceRole.entities.MensagemWhatsApp.create(dados);
+  }
+
+  // Enviada automaticamente: sai da fila manual da Central de Mensagens.
+  if (envio.enviado) {
+    const marca = tipo === 'confirmacao' ? { mensagem_confirmacao_enviada: true } : { lembrete_enviado: true };
+    await base44.asServiceRole.entities.Consulta.update(consulta.id, marca).catch(() => null);
   }
 
   return { enviado: envio.enviado, motivo: envio.motivo || null };

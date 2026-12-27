@@ -1,7 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
-import { idProfissional } from '../../shared/usuarios.ts';
+import { idProfissional, contaDesativada } from '../../shared/usuarios.ts';
+import { inicioConsulta, ocupantes } from '../../shared/agenda.ts';
 
 const PIX_EXCLUDED = [
   { id: 'credit_card' },
@@ -22,6 +23,8 @@ export default async function (req) {
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
+    if (contaDesativada(user)) return Response.json({ error: 'Seu acesso está desativado.' }, { status: 403 });
+
     const body = await req.json().catch(() => ({}));
     const consultaId = body.consulta_id;
     if (!consultaId) return Response.json({ error: 'consulta_id é obrigatório' }, { status: 400 });
@@ -41,6 +44,15 @@ export default async function (req) {
     if (consulta.status !== 'AGUARDANDO_PAGAMENTO') {
       return Response.json({ error: 'Consulta não está aguardando pagamento' }, { status: 409 });
     }
+
+    if (inicioConsulta(consulta.data, consulta.horario) <= Date.now()) {
+      return Response.json({ error: 'O horário desta consulta já passou. Faça um novo agendamento.' }, { status: 409 });
+    }
+    if ((await ocupantes(base44, consulta)).length) {
+      return Response.json({ error: 'A reserva expirou e o horário foi ocupado. Faça um novo agendamento.' }, { status: 409 });
+    }
+    const aprovado = firstItem(await base44.asServiceRole.entities.Pagamento.filter({ consulta_id: consulta.id, status: 'aprovado' }, { limit: 1 }));
+    if (aprovado) return Response.json({ error: 'Esta consulta já tem um pagamento aprovado.' }, { status: 409 });
 
     let valor = Number(consulta.valor || 0);
     if (!valor) {

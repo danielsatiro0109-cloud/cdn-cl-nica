@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { contaDesativada } from '../../shared/usuarios.ts';
 
 const publicFields = (p) => ({
   nome_completo: p.nome_completo,
@@ -31,6 +32,8 @@ export default async function (req) {
 
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    if (contaDesativada(user)) return Response.json({ error: 'Seu acesso está desativado.' }, { status: 403 });
 
     const email = String(user.email || '').trim().toLowerCase();
     const pacientes = await base44.asServiceRole.entities.Paciente.list();

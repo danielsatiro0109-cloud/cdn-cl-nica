@@ -3,6 +3,7 @@ import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
 import { enviarMensagemWhatsApp, textoConfirmacao } from '../../shared/whatsapp.ts';
 import { gerarLinkMeetComRegistro } from '../../shared/meet.ts';
+import { ocupantes } from '../../shared/agenda.ts';
 
 function parseSignature(header) {
   const parts = {};
@@ -91,11 +92,32 @@ export default async function (req) {
         console.warn('Pagamento com valor divergente', { consulta: consulta.id, pagamento: payment.id });
         return Response.json({ ok: true, ignored: true, motivo: 'valor_divergente' });
       }
+      const registro = { status: 'aprovado', payment_id: String(payment.id) };
       if (pagamento && pagamento.status !== 'aprovado') {
-        await base44.asServiceRole.entities.Pagamento.update(pagamento.id, {
-          status: 'aprovado',
-          payment_id: String(payment.id),
+        await base44.asServiceRole.entities.Pagamento.update(pagamento.id, registro);
+      } else if (!pagamento) {
+        await base44.asServiceRole.entities.Pagamento.create({
+          consulta_id: consulta.id,
+          paciente_nome: consulta.paciente_nome,
+          profissional_id: consulta.profissional_id,
+          profissional_nome: consulta.profissional_nome,
+          valor: pago,
+          external_reference: consulta.id,
+          ...registro,
         });
+      }
+      // Dinheiro recebido fora de hora: registra o pagamento, mas não confirma a consulta sozinho.
+      const encerrada = ['CANCELADA', 'RECUSADA', 'CONCLUIDA'].includes(consulta.status);
+      const ocupado = !encerrada && consulta.status !== 'PAGA' &&
+        (await ocupantes(base44, consulta)).some((c) => c.status === 'PAGA' || c.status === 'CONCLUIDA');
+      if (encerrada || ocupado) {
+        const aviso = ocupado
+          ? 'ATENÇÃO: pagamento aprovado, mas o horário já foi ocupado. Remarcar ou estornar.'
+          : `ATENÇÃO: pagamento aprovado com a consulta ${consulta.status}. Conferir ou estornar.`;
+        await base44.asServiceRole.entities.Consulta.update(consulta.id, {
+          observacoes: [consulta.observacoes, aviso].filter(Boolean).join('\n'),
+        });
+        return Response.json({ ok: true, revisar: true });
       }
       if (consulta.status !== 'PAGA') {
         await base44.asServiceRole.entities.Consulta.update(consulta.id, { status: 'PAGA' });
@@ -127,6 +149,8 @@ export default async function (req) {
         consulta,
         tipo: 'confirmacao',
         texto: textoConfirmacao(consulta, codigoConfirmacao, linkMeet),
+        codigo: codigoConfirmacao,
+        linkMeet,
       }).catch(() => null);
     } else if (status === 'rejected' || status === 'cancelled') {
       if (pagamento && pagamento.status !== 'cancelado') {

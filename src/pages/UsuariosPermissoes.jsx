@@ -15,6 +15,7 @@ const roleBadgeColors = {
   profissional: "bg-blue-100 text-blue-700",
   recepcao: "bg-amber-100 text-amber-700",
   paciente: "bg-slate-100 text-slate-600",
+  inativo: "bg-rose-100 text-rose-700",
 };
 
 export default function UsuariosPermissoes() {
@@ -180,9 +181,10 @@ export default function UsuariosPermissoes() {
                 <select
                   value={u.role || "paciente"}
                   onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                  disabled={updating === u.id}
+                  disabled={updating === u.id || u.ativo === false}
                   className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-400 bg-white disabled:opacity-50"
                 >
+                  {u.role === "inativo" && <option value="inativo">Desativado</option>}
                   {roleOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
                 {u.role === "profissional" && (

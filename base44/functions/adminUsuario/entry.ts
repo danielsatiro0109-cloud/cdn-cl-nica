@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { contaDesativada } from '../../shared/usuarios.ts';
 
 const ROLES = ['admin', 'profissional', 'recepcao', 'paciente'];
 
@@ -21,6 +22,10 @@ export default async function (req) {
     if (!alvo) return Response.json({ error: 'Usuário não encontrado' }, { status: 404 });
 
     const dados: Record<string, any> = {};
+
+    if (body.role !== undefined && contaDesativada(alvo)) {
+      return Response.json({ error: 'Ative o usuário antes de mudar o papel.' }, { status: 400 });
+    }
 
     if (body.role !== undefined) {
       const role = String(body.role);
@@ -51,6 +56,15 @@ export default async function (req) {
         return Response.json({ error: 'Você não pode desativar o seu próprio acesso.' }, { status: 400 });
       }
       dados.ativo = Boolean(body.ativo);
+      // Desativar retira o papel, para que as regras de acesso dos dados também bloqueiem.
+      if (!dados.ativo && alvo.role !== 'inativo') {
+        dados.papel_anterior = alvo.role || 'paciente';
+        dados.role = 'inativo';
+      }
+      if (dados.ativo && alvo.role === 'inativo') {
+        const anterior = alvo.papel_anterior || alvo.data?.papel_anterior;
+        dados.role = ROLES.includes(anterior) ? anterior : 'paciente';
+      }
     }
 
     if (body.profissional_id !== undefined) {

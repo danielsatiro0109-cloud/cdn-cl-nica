@@ -90,7 +90,7 @@ export default function Pagamentos() {
                   <h3 className="font-semibold text-slate-800 text-sm truncate">{p.paciente_nome || "—"}</h3>
                   {p.profissional_nome && <p className="text-xs text-slate-400 truncate">{p.profissional_nome}</p>}
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {p.metodo === "pix" ? "Pix" : "Cartão"} • {new Date(p.created_date).toLocaleDateString("pt-BR")}
+                    {p.metodo === "pix" ? "Pix" : p.metodo === "manual" ? "Baixa manual" : "Cartão"} • {new Date(p.created_date).toLocaleDateString("pt-BR")}
                   </p>
                 </div>
                 <div className="text-right flex-shrink-0">

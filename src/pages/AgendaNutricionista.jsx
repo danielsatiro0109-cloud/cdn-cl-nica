@@ -101,6 +101,24 @@ export default function AgendaNutricionista() {
   const handleMarcarPago = async (c) => {
     setUpdating(c.id);
     try {
+      const res = await base44.entities.Pagamento.filter({ consulta_id: c.id }, { limit: 20 });
+      const registros = Array.isArray(res) ? res : (res?.items || []);
+      if (!registros.some((p) => p.status === "aprovado")) {
+        const baixa = { status: "aprovado", metodo: "manual", valor: Number(c.valor || 0) };
+        const pendente = registros.find((p) => p.status === "pendente");
+        if (pendente) {
+          await base44.entities.Pagamento.update(pendente.id, baixa);
+        } else {
+          await base44.entities.Pagamento.create({
+            consulta_id: c.id,
+            paciente_nome: c.paciente_nome,
+            profissional_id: c.profissional_id,
+            profissional_nome: c.profissional_nome,
+            external_reference: c.id,
+            ...baixa,
+          });
+        }
+      }
       await base44.entities.Consulta.update(c.id, { status: "PAGA" });
       const codigoUnico = `PCV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
       const comp = await base44.entities.ComprovanteConsulta.create({
@@ -122,7 +140,9 @@ export default function AgendaNutricionista() {
         meetLink = res?.data?.meet_link || null;
       }
       updateLocal(c.id, { status: "PAGA", ...(meetLink ? { meet_link: meetLink } : {}) });
-    } catch (e) {} finally {
+    } catch (e) {
+      window.alert("Não foi possível registrar o pagamento. Confira o status da consulta e tente novamente.");
+    } finally {
       setUpdating(null);
     }
   };
