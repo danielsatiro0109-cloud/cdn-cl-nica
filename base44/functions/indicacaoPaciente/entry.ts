@@ -1,5 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
+const lista = (r: any): any[] => Array.isArray(r) ? r : (r?.items || []);
+
 const publicFields = (p) => ({
   id: p.id,
   nome_completo: p.nome_completo,
@@ -17,11 +19,11 @@ export default async function (req) {
 
     let profissional = null;
     if (codigo) {
-      const { items } = await base44.asServiceRole.entities.Profissional.filter(
+      const encontrados = await base44.asServiceRole.entities.Profissional.filter(
         { codigo_indicacao: codigo },
         { limit: 1 },
       );
-      profissional = items?.[0] || null;
+      profissional = lista(encontrados)[0] || null;
       if (!profissional) return Response.json({ error: 'Convite não encontrado' }, { status: 404 });
     }
 
@@ -33,32 +35,31 @@ export default async function (req) {
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    // Vincula o paciente ao profissional que o indicou (uma única vez por convite aberto).
     if (profissional) {
-      // Quem se cadastra pelo convite entra como paciente da clínica.
-      await base44.asServiceRole.entities.User.update(user.id, {
-        data: { ...(user.data || {}), profissional_id: user.data?.profissional_id || profissional.id },
-        role: !user.role || user.role === 'user' ? 'paciente' : user.role,
-      });
-
-      const { items: pacientes } = await base44.asServiceRole.entities.Paciente.filter(
-        { created_by_id: user.id },
-        { limit: 1 },
-      );
-      const paciente = pacientes?.[0];
+      if (user.role && !['user', 'paciente'].includes(user.role)) {
+        return Response.json({ error: 'Use uma conta de paciente para aceitar o convite.' }, { status: 403 });
+      }
+      const email = String(user.email || '').trim().toLowerCase();
+      if (!email) return Response.json({ error: 'Conta sem e-mail.' }, { status: 400 });
+      // O cadastro pode ter sido criado antes do acesso. Reutiliza o registro
+      // pelo e-mail da conta autenticada, em vez de criar outro pelo created_by.
+      const encontrados = await base44.asServiceRole.entities.Paciente.filter({ email }, { limit: 2 });
+      const pacientes = lista(encontrados);
+      if (pacientes.length > 1) return Response.json({ error: 'Cadastro duplicado. Contate a clínica.' }, { status: 409 });
+      let paciente = pacientes[0];
       if (paciente) {
         const ids = new Set([...(paciente.profissional_ids || []), profissional.id]);
-        await base44.asServiceRole.entities.Paciente.update(paciente.id, {
-          profissional_ids: [...ids],
-        });
+        await base44.asServiceRole.entities.Paciente.update(paciente.id, { profissional_ids: [...ids] });
       } else {
-        await base44.asServiceRole.entities.Paciente.create({
-          nome_completo: user.full_name || user.email,
-          email: user.email,
-          telefone: user.data?.telefone || 'não informado',
-          profissional_ids: [profissional.id],
+        paciente = await base44.asServiceRole.entities.Paciente.create({
+          nome_completo: user.full_name || email, email,
+          telefone: user.data?.telefone || 'não informado', profissional_ids: [profissional.id],
         });
       }
+      await base44.asServiceRole.entities.User.update(user.id, {
+        data: { ...(user.data || {}), paciente_id: paciente.id, profissional_id: user.data?.profissional_id || profissional.id },
+        role: 'paciente',
+      });
     }
 
     if (acao === 'vincular') {
@@ -67,7 +68,7 @@ export default async function (req) {
     }
 
     // Portal do paciente: somente o profissional que o indicou e as consultas dele com esse profissional.
-    const profissionalId = profissional?.id || user.data?.profissional_id || null;
+    const profissionalId = profissional?.id || user.data?.profissional_id || user.profissional_id || null;
     if (!profissional) {
       profissional = profissionalId
         ? await base44.asServiceRole.entities.Profissional.get(profissionalId).catch((e) => (e.status === 404 ? null : Promise.reject(e)))
@@ -83,7 +84,7 @@ export default async function (req) {
 
     return Response.json({
       profissional: profissional ? publicFields(profissional) : null,
-      consultas: consultas.items || [],
+      consultas: lista(consultas),
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
