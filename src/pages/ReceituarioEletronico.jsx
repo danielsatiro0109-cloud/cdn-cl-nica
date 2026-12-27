@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { jsPDF } from "jspdf";
-import { FileText, Upload, Send, ShieldCheck, AlertTriangle, Loader2, RefreshCw } from "lucide-react";
+import { FileText, Upload, Send, AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 
 const vazio = { nomenclatura_botanica: "", nome_popular: "", parte_utilizada: "", forma_extracao: "", padronizacao: "", forma_farmaceutica: "", via_administracao: "", posologia: "", quantidade: "", observacoes: "" };
 const labelStatus = { AGUARDANDO_ASSINATURA: "Aguardando assinatura", AGUARDANDO_VALIDACAO: "Aguardando validação", VALIDADA: "Assinatura conferida", ENVIADA: "Enviada", CANCELADA: "Cancelada", RASCUNHO: "Rascunho" };
@@ -57,8 +57,9 @@ export default function ReceituarioEletronico() {
       pdf.setFontSize(16); pdf.text("CDN CLÍNICA VIRTUAL - RECEITUÁRIO", 15, 18);
       pdf.setFontSize(10); pdf.text(`Paciente: ${paciente.nome_completo}`, 15, 30);
       pdf.text(`Nutricionista: ${prof.nome_completo} | CRN: ${prof.crn}`, 15, 37);
-      pdf.text(`Data: ${new Date().toLocaleDateString("pt-BR")}`, 15, 44);
-      let y = 58;
+      pdf.text(`Contato institucional: ${prof.email || ""} | ${prof.whatsapp || ""}`, 15, 44);
+      pdf.text(`Data: ${new Date().toLocaleDateString("pt-BR")}`, 15, 51);
+      let y = 65;
       const campos = [
         ["Nomenclatura botânica", prescricao.nomenclatura_botanica], ["Nome popular", prescricao.nome_popular],
         ["Parte utilizada", prescricao.parte_utilizada], ["Forma/meio de extração", prescricao.forma_extracao],
@@ -67,7 +68,7 @@ export default function ReceituarioEletronico() {
         ["Quantidade", prescricao.quantidade], ["Observações", prescricao.observacoes],
       ];
       campos.forEach(([k,v]) => { if (v) { const lines = pdf.splitTextToSize(`${k}: ${v}`, 175); if (y > 265) { pdf.addPage(); y = 20; } pdf.text(lines, 15, y); y += lines.length * 6 + 2; } });
-      pdf.text("Assinatura digital: documento a ser assinado pela profissional fora do CDN.", 15, Math.min(y + 8, 280));
+      pdf.text("Carimbo e assinatura da nutricionista: inserir por meio da assinatura digital.", 15, Math.min(y + 8, 270));
       const blob = pdf.output("blob");
       const file = new File([blob], `receituario-${r.id}.pdf`, { type: "application/pdf" });
       const upload = await base44.integrations.Core.UploadPrivateFile({ file });
