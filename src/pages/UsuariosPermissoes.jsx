@@ -47,7 +47,6 @@ export default function UsuariosPermissoes() {
   const atualizarUsuario = async (userId, payload) => {
     setUpdating(userId);
     try {
-<<<<<<< atual
       const res = await base44.functions.invoke("adminUsuario", { user_id: userId, ...payload });
       if (res?.data?.user) {
         setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...res.data.user } : u)));
@@ -55,17 +54,6 @@ export default function UsuariosPermissoes() {
     } catch (err) {
       window.alert(err?.response?.data?.error || "Não foi possível salvar a alteração de permissão.");
     } finally {
-||||||| base
-      await base44.entities.User.update(userId, { profissional_id: profId });
-      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, profissional_id: profId } : u)));
-    } catch (err) {} finally {
-=======
-      await base44.functions.invoke("gerenciarProfissional", { acao: "vincular_usuario", user_id: userId, profissional_id: profId });
-      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, profissional_id: profId } : u)));
-    } catch (err) {
-      window.alert("Não foi possível vincular o profissional.");
-    } finally {
->>>>>>> fase1
       setUpdating(null);
     }
   };

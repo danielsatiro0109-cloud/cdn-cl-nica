@@ -3,7 +3,7 @@ import { vincularProfissionalPorEmail } from '../../shared/usuarios.ts';
 
 const ou404 = (e: any) => (e.status === 404 ? null : Promise.reject(e));
 
-// Somente administrador: aprova cadastros e vincula usuários a profissionais.
+// Somente administrador: aprova cadastros pendentes (o vínculo manual fica em adminUsuario).
 export default async function (req: Request) {
   try {
     const base44 = createClientFromRequest(req);
@@ -23,14 +23,6 @@ export default async function (req: Request) {
       await base44.asServiceRole.entities.Profissional.update(profissional.id, { ativo: true });
       const vinculado = await vincularProfissionalPorEmail(base44, profissional.email, profissional.id);
       return Response.json({ ok: true, usuario_vinculado: vinculado });
-    }
-
-    if (body.acao === 'vincular_usuario') {
-      const userId = String(body.user_id || '').trim();
-      const alvo = userId ? await base44.asServiceRole.entities.User.get(userId).catch(ou404) : null;
-      if (!alvo) return Response.json({ error: 'Usuário não encontrado.' }, { status: 404 });
-      await base44.asServiceRole.entities.User.update(alvo.id, { profissional_id: profissionalId });
-      return Response.json({ ok: true });
     }
 
     return Response.json({ error: 'Ação inválida' }, { status: 400 });
