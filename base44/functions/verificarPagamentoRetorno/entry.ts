@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
-import { enviarMensagemWhatsApp, textoConfirmacao } from '../../shared/whatsapp.ts';
+import { enviarComprovanteEmail } from '../../shared/emailPagamento.ts';
 import { gerarLinkMeetComRegistro } from '../../shared/meet.ts';
 
 export default async function (req) {
@@ -58,7 +58,7 @@ export default async function (req) {
         await base44.asServiceRole.entities.Pagamento.create({
           consulta_id: consulta.id, paciente_nome: consulta.paciente_nome,
           profissional_id: consulta.profissional_id, profissional_nome: consulta.profissional_nome,
-          valor: Number(pagamentoMP.transaction_amount), metodo: 'pix',
+          valor: Number(pagamentoMP.transaction_amount), metodo: pagamentoMP.payment_method_id === 'pix' ? 'pix' : 'cartao',
           status: 'aprovado', payment_id: String(pagamentoMP.id),
           external_reference: consulta.id,
         });
@@ -87,11 +87,7 @@ export default async function (req) {
         });
       }
 
-      await enviarMensagemWhatsApp(base44, {
-        consulta: { ...consulta, meet_link: linkMeet },
-        tipo: 'confirmacao',
-        texto: textoConfirmacao(consulta, comprovante?.codigo_unico || '', linkMeet),
-      }).catch(() => null);
+      await enviarComprovanteEmail(base44, consulta, pagamentoMP).catch(() => null);
 
       return Response.json({ status: 'aprovado', consulta: {
         id: consulta.id, tipo_consulta: consulta.tipo_consulta, data: consulta.data,
