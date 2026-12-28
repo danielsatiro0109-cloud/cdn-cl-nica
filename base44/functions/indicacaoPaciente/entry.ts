@@ -32,7 +32,7 @@ export default async function (req) {
       const profissionais: any[] = [];
       for (let offset = 0; ; offset += 100) {
         const pagina = lista(await base44.asServiceRole.entities.Profissional.filter({ ativo: true }, { limit: 100, skip: offset }));
-        profissionais.push(...pagina.map(publicFields));
+        profissionais.push(...pagina.map(p => ({ id: p.id, nome_completo: p.nome_completo, especialidade: p.especialidade, bio: p.bio, foto_url: p.foto_url, valor_consulta: p.valor_consulta })));
         if (pagina.length < 100) break;
       }
       return Response.json({ profissionais });
