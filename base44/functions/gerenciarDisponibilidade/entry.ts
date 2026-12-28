@@ -32,7 +32,7 @@ export default async function(req) {
     if (!['criar','editar'].includes(action)) return Response.json({error:'Ação inválida.'},{status:400});
     const dias = ['segunda','terca','quarta','quinta','sexta','sabado','domingo'];
     const inicio = String(body.horario_inicio || ''), fim = String(body.horario_fim || '');
-    const hora = /^([01]\\d|2[0-3]):[0-5]\\d$/;
+    const hora = /^([01]\d|2[0-3]):[0-5]\d$/;
     if (!dias.includes(body.dia_semana) || !hora.test(inicio) || !hora.test(fim) || inicio >= fim)
       return Response.json({error:'Dia ou intervalo inválido.'},{status:400});
     const existentes = lista(await db.Disponibilidade.filter({profissional_id:prof.id, dia_semana:body.dia_semana}));
