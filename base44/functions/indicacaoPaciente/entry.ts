@@ -106,7 +106,7 @@ export default async function (req) {
         });
       }
       await base44.asServiceRole.entities.User.update(user.id, {
-        data: { ...(user.data || {}), paciente_id: paciente.id, profissional_id: user.data?.profissional_id || profissional.id },
+        data: { ...(user.data || {}), paciente_id: paciente.id, profissional_id: acao === 'escolher' ? profissional.id : (user.data?.profissional_id || profissional.id) },
         role: 'paciente',
       });
     }
@@ -140,7 +140,8 @@ export default async function (req) {
     ].filter(Boolean));
 
     if (!profissional && idsProfissionais.size) {
-      profissional = await base44.asServiceRole.entities.Profissional.get([...idsProfissionais][0])
+      const principal = user.data?.profissional_id && idsProfissionais.has(user.data.profissional_id) ? user.data.profissional_id : [...idsProfissionais][0];
+      profissional = await base44.asServiceRole.entities.Profissional.get(principal)
         .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     }
 
