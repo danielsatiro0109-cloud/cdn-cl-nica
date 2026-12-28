@@ -85,7 +85,7 @@ export default function Receitas() {
       <div className="flex items-start justify-between gap-3 mb-5">
         <div>
           <h1 className="font-display text-2xl font-bold text-slate-800">Receitas</h1>
-          <p className="text-sm text-slate-500">Fórmulas manipuladas e fitoterápicos.</p>
+
         </div>
         {ehNutricionista && !formAberto && (
           <button
