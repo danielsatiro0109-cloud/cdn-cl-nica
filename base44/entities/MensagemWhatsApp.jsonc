@@ -19,12 +19,14 @@
       "enum": [
         "confirmacao",
         "lembrete_12h",
-        "lembrete_3h"
+        "lembrete_3h",
+        "anamnese_nutricional"
       ],
       "enumColors": [
         "green",
         "blue",
-        "purple"
+        "purple",
+        "green"
       ],
       "title": "Tipo de mensagem"
     },
