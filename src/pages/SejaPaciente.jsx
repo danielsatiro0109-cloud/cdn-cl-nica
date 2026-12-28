@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Check, HeartPulse } from "lucide-react";
 import PacienteForm from "@/components/PacienteForm";
@@ -11,14 +11,11 @@ export default function SejaPaciente() {
   const [success, setSuccess] = useState(false);
   const [erro, setErro] = useState("");
 
-  // Links antigos também passam pela tela de convite, preservando o código.
-  if (codigo) return <Navigate replace to={`/indicacao/${encodeURIComponent(codigo)}`} />;
-
   const handleSubmit = async (dados) => {
     setSaving(true);
     setErro("");
     try {
-      await base44.functions.invoke("cadastroPacientePublico", dados);
+      await base44.functions.invoke("cadastroPacientePublico", { ...dados, codigo_indicacao: codigo || undefined });
       setSuccess(true);
     } catch (e) {
       setErro(e?.response?.data?.error || e?.data?.error || "Não foi possível enviar o cadastro. Tente novamente.");
@@ -57,7 +54,7 @@ export default function SejaPaciente() {
             <p className="text-sm text-slate-500 mt-3">
               Crie seu acesso com este mesmo e-mail para entrar em Usuários do app e acompanhar suas consultas.
             </p>
-            <Link to="/register" className="inline-block mt-4 text-sm font-medium text-emerald-600 hover:underline">
+            <Link to={codigo ? `/register?returnTo=${encodeURIComponent(`/portal?indicacao=${codigo}`)}` : "/register"} className="inline-block mt-4 text-sm font-medium text-emerald-600 hover:underline">
               Criar acesso
             </Link>
             <div>
