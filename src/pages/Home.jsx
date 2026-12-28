@@ -20,15 +20,28 @@ export default function Home() {
   const [convitePacienteOpen, setConvitePacienteOpen] = useState(false);
 
   useEffect(() => {
-    if (!isProfissional || !profissionalId) return;
+    if (!isProfissional) return;
     let ativo = true;
-    base44.entities.Profissional.get(profissionalId)
-      .then((profissional) => { if (ativo) setProfissionalAtual(profissional); })
-      .catch(() => {});
+    const carregarNomeProfissional = async () => {
+      try {
+        let profissional = null;
+        if (profissionalId) {
+          profissional = await base44.entities.Profissional.get(profissionalId).catch(() => null);
+        }
+        if (!profissional?.nome_completo && user?.email) {
+          const correspondentes = await base44.entities.Profissional.filter({ email: user.email }).catch(() => []);
+          profissional = correspondentes.find((item) => item.nome_completo) || profissional;
+        }
+        if (ativo) setProfissionalAtual(profissional);
+      } catch {
+        if (ativo) setProfissionalAtual(null);
+      }
+    };
+    carregarNomeProfissional();
     return () => { ativo = false; };
-  }, [isProfissional, profissionalId]);
+  }, [isProfissional, profissionalId, user?.email]);
 
-  const nomeProfissional = profissionalAtual?.nome_completo || user?.full_name || "profissional";
+  const nomeProfissional = profissionalAtual?.nome_completo || "";
   const mensagemIndicacaoPaciente = isProfissional
     ? `Olá! Tudo bem? 😊\n\nAqui é o(a) Dr(a). ${nomeProfissional}.\n\nEstou utilizando um novo aplicativo para realizar meus atendimentos online: a CDN-CLÍNICA VIRTUAL.\n\nPor meio dele, você poderá realizar seu cadastro e ter acesso às informações necessárias para agendar seu atendimento comigo.\n\nSerá um prazer cuidar de você!\n\nAcesse o link e faça seu cadastro:`
     : "Olá! Cadastre seus dados na CDN-CLÍNICA VIRTUAL:";
