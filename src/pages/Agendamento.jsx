@@ -7,7 +7,10 @@ import ProfissionalCard from "@/components/ProfissionalCard";
 import { horariosDoDia } from "@/lib/horarios";
 import { textoPagamento, linkWhatsApp } from "@/lib/mensagensWhatsApp";
 
-const todayStr = () => new Date().toISOString().split("T")[0];
+const todayStr = () => {
+  const hoje = new Date();
+  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+};
 
 const objetivoOptions = [
   { value: "emagrecimento", label: "Emagrecimento" },
@@ -115,6 +118,7 @@ export default function Agendamento() {
     base44.functions.invoke("agendaDisponivelPeriodo", {
       profissional_id: profissional.id,
       duracao_minutos: selectedServico.duracao_minutos,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Manaus",
     }).then((res) => {
       if (!ativo) return;
       const datas = res?.data?.datas || [];
