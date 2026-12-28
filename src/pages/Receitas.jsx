@@ -31,8 +31,8 @@ export default function Receitas() {
   const carregar = async () => {
     setLoading(true);
     try {
-      const lista = await base44.entities.Receita.filter({}, { sort: "-created_date", limit: 100 });
-      setReceitas(lista?.items || []);
+      const lista = await base44.entities.Receita.filter({}, "-created_date", 100);
+      setReceitas(Array.isArray(lista) ? lista : lista?.items || []);
     } catch (e) {
       setReceitas([]);
     } finally {
@@ -56,9 +56,9 @@ export default function Receitas() {
     setErro("");
     if (!pacientes.length) {
       const lista = await base44.entities.Paciente
-        .filter({}, { sort: "nome_completo", limit: 200 })
+        .filter({}, "nome_completo", 200)
         .catch(() => null);
-      setPacientes(lista?.items || []);
+      setPacientes(Array.isArray(lista) ? lista : lista?.items || []);
     }
   };
 
