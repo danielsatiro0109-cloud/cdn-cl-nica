@@ -239,6 +239,7 @@ export default function MeuConsultorio() {
                     <ConsultaLinha
                       key={c.id}
                       consulta={c}
+                      nutricionista={profissional?.especialidade === "nutricao"}
                       onGerarLink={handleGerarLink}
                       gerando={gerando === c.id}
                     />
