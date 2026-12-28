@@ -158,6 +158,40 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+
+      {isProfissional && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,420px)]">
+          {professionalMenuOpen && (
+            <nav className="mb-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+              {menuItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setProfessionalMenuOpen(false)}
+                    className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                      isActive(item.to) ? "bg-emerald-50 text-emerald-700" : "text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+          <button
+            type="button"
+            onClick={() => setProfessionalMenuOpen((open) => !open)}
+            aria-expanded={professionalMenuOpen}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/20 hover:bg-emerald-700 transition-colors"
+          >
+            <Menu className="h-4 w-4" /> Acessos do profissional
+            <ChevronUp className={`h-4 w-4 transition-transform ${professionalMenuOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
