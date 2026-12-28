@@ -90,7 +90,7 @@ export default async function (req) {
           external_reference: consulta.id,
           notification_url: `${origin}/functions/mercadopagoWebhook`,
         }),
-        headers: { 'X-Idempotency-Key': `${consulta.id}-pix` },
+        headers: { 'X-Idempotency-Key': `${consulta.id}-pix-${Date.now()}` },
       });
 
       const dadosPix = pagamentoPix?.point_of_interaction?.transaction_data;
