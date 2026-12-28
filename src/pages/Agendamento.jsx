@@ -92,15 +92,15 @@ export default function Agendamento() {
         const vinculo = await base44.functions.invoke("indicacaoPaciente", { acao: "portal" }).catch(() => null);
         const profissionalDoVinculo = vinculo?.data?.profissional || null;
         setProfissionalVinculado(profissionalDoVinculo?.id || null);
-        if (profissionalDoVinculo?.id) {
-          // O paciente não tem permissão para listar todos os profissionais.
-          // Usa o cadastro público retornado pela função segura do próprio vínculo.
-          setProfissional(profissionalDoVinculo);
-          setProfissionais([profissionalDoVinculo]);
-        } else {
-          const catalogo = await base44.functions.invoke("indicacaoPaciente", { acao: "catalogo" }).catch(() => null);
-          setProfissionais(catalogo?.data?.profissionais || []);
-        }
+        // O paciente sempre pode escolher entre os profissionais ativos do catálogo.
+        // Se houver indicação/vínculo, ela serve apenas como sugestão inicial; não bloqueia a escolha.
+        const catalogo = await base44.functions.invoke("indicacaoPaciente", { acao: "catalogo" }).catch(() => null);
+        const listaCatalogo = catalogo?.data?.profissionais || [];
+        const listaComIndicacao = profissionalDoVinculo?.id && !listaCatalogo.some((p) => p.id === profissionalDoVinculo.id)
+          ? [profissionalDoVinculo, ...listaCatalogo]
+          : listaCatalogo;
+        setProfissionais(listaComIndicacao);
+        if (profissionalDoVinculo?.id) setProfissional(profissionalDoVinculo);
         // O portal recupera o cadastro completo do paciente com permissão segura
         // (inclusive quando o registro foi criado pela clínica).
         let existente = vinculo?.data?.paciente || null;
@@ -209,7 +209,8 @@ export default function Agendamento() {
       ? (datasDisponiveis.find((item) => item.data === data)?.horarios || [])
       : horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s))
     : [];
-  const pacienteComVinculo = user?.role !== "admin" && !!profissionalVinculado;
+  // A indicação não restringe o paciente: ele pode selecionar qualquer profissional ativo.
+  const pacienteComVinculo = false;
 
   const dadosPacienteOk =
     paciente.nome_completo.trim().length > 2 &&
