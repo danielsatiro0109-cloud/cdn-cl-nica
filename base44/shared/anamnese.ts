@@ -1,4 +1,3 @@
-import { enviarMensagemWhatsApp } from './whatsapp.ts';
 export const items = (r:any) => Array.isArray(r) ? r : (r?.items || []);
 export async function elegivel(b:any,c:any) {
   if (!c?.profissional_id || !c?.paciente_id) return false;
