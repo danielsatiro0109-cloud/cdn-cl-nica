@@ -63,6 +63,8 @@ export default function Agendamento() {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState(null);
   const [initPoint, setInitPoint] = useState(null);
+  const [pixData, setPixData] = useState(null);
+  const [pixCopiado, setPixCopiado] = useState(false);
   const [copiadoCobranca, setCopiadoCobranca] = useState(false);
   const [erro, setErro] = useState("");
 
@@ -260,15 +262,22 @@ export default function Agendamento() {
     setCheckoutLoading(true);
     setCheckoutError(null);
     try {
+      setInitPoint(null);
+      setPixData(null);
       const response = await base44.functions.invoke("createMercadoPagoPreference", {
         consulta_id: agendamento.id,
         metodo: metodoPagamento,
+        payer_email: paciente.email,
       });
-      const link = response?.data?.init_point;
-      if (link) {
-        setInitPoint(link);
+      const dados = response?.data || {};
+      if (metodoPagamento === "pix" && dados.pix?.qr_code) {
+        setPixData(dados.pix);
+      } else if (dados.status === "aprovado") {
+        navigate(`/pagamento/sucesso?external_reference=${encodeURIComponent(agendamento.id)}`, { replace: true });
+      } else if (dados.init_point) {
+        setInitPoint(dados.init_point);
       } else {
-        setCheckoutError("Não foi possível gerar o link de pagamento. Tente novamente.");
+        setCheckoutError("Não foi possível gerar os dados de pagamento. Tente novamente.");
       }
     } catch (e) {
       setCheckoutError(e?.response?.data?.error || "Não foi possível iniciar o pagamento. Tente novamente.");
@@ -281,7 +290,7 @@ export default function Agendamento() {
   // Ao voltar o foco para a CDN, consulta imediatamente; isso evita depender do botão
   // "Voltar para CDN Serviço e Comércio" do Mercado Pago.
   useEffect(() => {
-    if (step !== 5 || !initPoint || !agendamento?.id) return undefined;
+    if (step !== 5 || (!initPoint && !pixData) || !agendamento?.id) return undefined;
 
     let ativo = true;
     let timer = null;
@@ -320,7 +329,7 @@ export default function Agendamento() {
       }
 
       // Continua por até 20 minutos em primeiro plano; em segundo plano reduz a frequência.
-      if (ativo && !finalizado && tentativas < 240) {
+      if (ativo && !finalizado && tentativas < 360) {
         agendarConsulta(document.visibilityState === "visible" ? 5000 : 15000);
       }
     };
@@ -342,7 +351,7 @@ export default function Agendamento() {
       window.removeEventListener("focus", consultarAoRetornar);
       window.removeEventListener("pageshow", consultarAoRetornar);
     };
-  }, [step, initPoint, agendamento?.id, navigate]);
+  }, [step, initPoint, pixData, agendamento?.id, navigate]);
 
   const textoCobranca = () => textoPagamento(agendamento || {}, initPoint);
 
@@ -707,6 +716,41 @@ export default function Agendamento() {
           </button>
           {checkoutError && (
             <p className="text-xs text-rose-500 mt-3 text-center">{checkoutError}</p>
+          )}
+
+          {pixData && (
+            <div className="mt-4 bg-white rounded-2xl border border-emerald-100 p-4 shadow-sm text-center">
+              <p className="text-sm font-semibold text-emerald-700 mb-2">Pague com Pix aqui na CDN</p>
+              <p className="text-xs text-slate-500 mb-3">Escaneie o QR Code ou copie o código Pix. Esta tela confirmará o pagamento automaticamente.</p>
+              {pixData.qr_code_base64 && (
+                <img
+                  src={`data:image/png;base64,${pixData.qr_code_base64}`}
+                  alt="QR Code Pix da consulta"
+                  className="w-56 h-56 object-contain mx-auto mb-3"
+                />
+              )}
+              <button
+                onClick={async () => {
+                  await navigator.clipboard.writeText(pixData.qr_code);
+                  setPixCopiado(true);
+                  setTimeout(() => setPixCopiado(false), 2000);
+                }}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-600"
+              >
+                {pixCopiado ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {pixCopiado ? "Código Pix copiado" : "Copiar código Pix"}
+              </button>
+              {pixData.ticket_url && (
+                <a href={pixData.ticket_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs text-emerald-700 underline">
+                  Abrir detalhes do Pix
+                </a>
+              )}
+              <div className="mt-4 flex items-center justify-center gap-2 text-xs text-amber-700">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Aguardando confirmação do Mercado Pago...
+              </div>
+              <p className="mt-2 text-[11px] text-slate-400">Não feche esta página. Assim que o Pix for aprovado, você será levado automaticamente à confirmação da consulta.</p>
+            </div>
           )}
 
           {initPoint && (
