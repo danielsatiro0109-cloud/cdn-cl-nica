@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 
-export default function AgendaVazia() {
+export default function AgendaVazia({ showNewConsultation = true }) {
   return (
     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm px-6 py-12 text-center">
       <svg
@@ -39,12 +39,14 @@ export default function AgendaVazia() {
       <p className="text-sm text-slate-500 mt-1.5 max-w-sm mx-auto">
         Aproveite para organizar prontuários ou atualizar a agenda.
       </p>
-      <Link
-        to="/agendar"
-        className="mt-5 inline-flex items-center justify-center gap-1.5 bg-teal-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-teal-700 transition-colors"
-      >
-        <Plus className="w-4 h-4" /> Nova Consulta
-      </Link>
+      {showNewConsultation && (
+        <Link
+          to="/agendar"
+          className="mt-5 inline-flex items-center justify-center gap-1.5 bg-teal-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-teal-700 transition-colors"
+        >
+          <Plus className="w-4 h-4" /> Nova Consulta
+        </Link>
+      )}
     </div>
   );
 }
