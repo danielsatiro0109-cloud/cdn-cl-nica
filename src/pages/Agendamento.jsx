@@ -31,6 +31,8 @@ export default function Agendamento() {
   const [horario, setHorario] = useState(null);
   const [disponibilidades, setDisponibilidades] = useState([]);
   const [horariosOcupados, setHorariosOcupados] = useState([]);
+  const [datasDisponiveis, setDatasDisponiveis] = useState([]);
+  const [loadingDatas, setLoadingDatas] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [paciente, setPaciente] = useState({ nome_completo: "", telefone: "", email: "", cpf: "", objetivo: "emagrecimento" });
   const [consentimento, setConsentimento] = useState(false);
@@ -104,6 +106,32 @@ export default function Agendamento() {
   }, [profissionalVinculado, profissionais, profissional]);
 
   useEffect(() => {
+    if (!profissional?.id || !selectedServico?.id || user?.role === "admin") {
+      setDatasDisponiveis([]);
+      return;
+    }
+    let ativo = true;
+    setLoadingDatas(true);
+    base44.functions.invoke("agendaDisponivelPeriodo", {
+      profissional_id: profissional.id,
+      duracao_minutos: selectedServico.duracao_minutos,
+    }).then((res) => {
+      if (!ativo) return;
+      const datas = res?.data?.datas || [];
+      setDatasDisponiveis(datas);
+      if (!datas.some((item) => item.data === data)) {
+        setData(datas[0]?.data || todayStr());
+        setHorario(null);
+      }
+    }).catch(() => {
+      if (ativo) setDatasDisponiveis([]);
+    }).finally(() => {
+      if (ativo) setLoadingDatas(false);
+    });
+    return () => { ativo = false; };
+  }, [profissional?.id, selectedServico?.id, user?.role]);
+
+  useEffect(() => {
     if (!profissional?.id || !data) return;
     setLoadingSlots(true);
     setHorario(null);
@@ -152,8 +180,11 @@ export default function Agendamento() {
   }, [profissional, data, user]);
 
   const availableSlots = selectedServico && profissional
-    ? horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s))
+    ? user?.role !== "admin" && datasDisponiveis.length
+      ? (datasDisponiveis.find((item) => item.data === data)?.horarios || [])
+      : horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s))
     : [];
+  const pacienteComVinculo = user?.role !== "admin" && !!profissionalVinculado;
 
   const dadosPacienteOk =
     paciente.nome_completo.trim().length > 2 &&
