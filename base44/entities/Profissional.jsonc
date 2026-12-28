@@ -104,12 +104,28 @@
           }
         },
         {
-          "user_condition": {
-            "role": "paciente"
-          }
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "id": "{{user.data.profissional_id}}"
+            }
+          ]
         },
         {
-          "id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.email": "{{user.email}}"
+            }
+          ]
         }
       ]
     },
@@ -126,7 +142,16 @@
           }
         },
         {
-          "id": "{{user.data.profissional_id}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "id": "{{user.data.profissional_id}}"
+            }
+          ]
         }
       ]
     },
