@@ -19,10 +19,18 @@ export default function Home() {
   const [convitePacienteOpen, setConvitePacienteOpen] = useState(false);
 
   useEffect(() => {
-    base44.entities.Profissional.filter({ ativo: true })
-      .then(setProfissionais)
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    const loadProfissionais = () => {
+      base44.entities.Profissional.filter({ ativo: true })
+        .then(setProfissionais)
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    };
+    loadProfissionais();
+    const handleRealtime = (event) => {
+      if (["Profissional", "*"].includes(event.detail?.entityName)) loadProfissionais();
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
   }, []);
 
   const steps = [
