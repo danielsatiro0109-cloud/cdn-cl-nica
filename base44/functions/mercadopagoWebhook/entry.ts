@@ -77,6 +77,9 @@ export default async function (req) {
 
     if (status === 'approved') {
       if (Number(payment.transaction_amount) !== Number(consulta.valor) || payment.currency_id !== 'BRL') return Response.json({error:'Valor divergente'}, {status:400});
+      if (!pagamento) {
+        await base44.asServiceRole.entities.Pagamento.create({consulta_id: consulta.id, paciente_nome: consulta.paciente_nome, profissional_id: consulta.profissional_id, profissional_nome: consulta.profissional_nome, valor: Number(payment.transaction_amount), metodo: payment.payment_method_id === 'pix' ? 'pix' : 'cartao', status:'aprovado', payment_id:String(payment.id), external_reference:consulta.id});
+      }
       if (pagamento && pagamento.status !== 'aprovado') {
         await base44.asServiceRole.entities.Pagamento.update(pagamento.id, {
           status: 'aprovado',
