@@ -72,6 +72,10 @@
       "type": "string",
       "format": "date-time",
       "title": "Consentimento LGPD em"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "ID da conta de acesso vinculada"
     }
   },
   "required": [
