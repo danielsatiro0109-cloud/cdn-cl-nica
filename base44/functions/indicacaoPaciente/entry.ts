@@ -28,6 +28,16 @@ export default async function (req) {
       if (!profissional) return Response.json({ error: 'Convite não encontrado' }, { status: 404 });
     }
 
+    if (acao === 'catalogo') {
+      const profissionais: any[] = [];
+      for (let offset = 0; ; offset += 100) {
+        const pagina = lista(await base44.asServiceRole.entities.Profissional.filter({ ativo: true }, { limit: 100, skip: offset }));
+        profissionais.push(...pagina.map(publicFields));
+        if (pagina.length < 100) break;
+      }
+      return Response.json({ profissionais });
+    }
+
     if (acao === 'info') {
       if (!profissional) return Response.json({ error: 'codigo é obrigatório' }, { status: 400 });
       return Response.json({ profissional: publicFields(profissional) });
@@ -66,6 +76,14 @@ export default async function (req) {
       return Response.json({ profissional: publicFields(profissional) });
     }
 
+    if (acao === 'escolher') {
+      if (!['user', 'paciente'].includes(user.role)) return Response.json({ error: 'Use uma conta de paciente.' }, { status: 403 });
+      const id = String(body.profissional_id || '').trim();
+      if (!id) return Response.json({ error: 'Selecione um profissional.' }, { status: 400 });
+      profissional = await base44.asServiceRole.entities.Profissional.get(id).catch(() => null);
+      if (!profissional || profissional.ativo !== true) return Response.json({ error: 'Profissional indisponível.' }, { status: 404 });
+    }
+
     if (profissional) {
       if (user.role && !['user', 'paciente'].includes(user.role)) {
         return Response.json({ error: 'Use uma conta de paciente para aceitar o convite.' }, { status: 403 });
@@ -93,8 +111,8 @@ export default async function (req) {
       });
     }
 
-    if (acao === 'vincular') {
-      if (!profissional) return Response.json({ error: 'codigo é obrigatório' }, { status: 400 });
+    if (acao === 'vincular' || acao === 'escolher') {
+      if (!profissional) return Response.json({ error: 'Profissional obrigatório' }, { status: 400 });
       return Response.json({ profissional: publicFields(profissional) });
     }
 
