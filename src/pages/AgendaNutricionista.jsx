@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
-import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, User, QrCode, Ban } from "lucide-react";
+import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, Phone, User, QrCode, Ban } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import ComprovanteCard from "@/components/ComprovanteCard";
 import AgendaCalendarioMensal from "@/components/AgendaCalendarioMensal";
@@ -265,6 +265,11 @@ export default function AgendaNutricionista() {
                       {c.modalidade === "online" ? "Online" : "Presencial"}
                     </span>
                     <span className="text-xs font-medium text-slate-700">{formatCurrency(c.valor)}</span>
+                    {role !== "profissional" && c.paciente_telefone && (
+                      <span className="flex items-center gap-1 text-xs text-slate-400">
+                        <Phone className="w-3 h-3" /> {c.paciente_telefone}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <StatusBadge status={c.status} />
