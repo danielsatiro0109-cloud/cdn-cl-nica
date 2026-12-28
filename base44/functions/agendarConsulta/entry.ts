@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { criarEventoReserva } from '../../shared/calendario.ts';
 
-const STATUS_BLOQUEIA = ['SOLICITADA', 'AGUARDANDO_PAGAMENTO', 'PAGA', 'CONCLUIDA'];
+const STATUS_BLOQUEIA = ['SOLICITADA', 'ACEITA', 'AGUARDANDO_PAGAMENTO', 'PAGA', 'CONCLUIDA'];
 const JANELA_PENDENTE_MS = 30 * 60 * 1000;
 
 const soDigitos = (v: unknown) => String(v || '').replace(/\D/g, '');
