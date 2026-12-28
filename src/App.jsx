@@ -24,6 +24,8 @@ import ListaProfissionais from './pages/ListaProfissionais';
 import PaymentReturn from './pages/PaymentReturn';
 import Pagamentos from './pages/Pagamentos';
 import CentralMensagens from './pages/CentralMensagens';
+import Receitas from './pages/Receitas';
+import ReceitaDetalhe from './pages/ReceitaDetalhe';
 import Comprovantes from './pages/Comprovantes';
 import Configuracoes from './pages/Configuracoes';
 import UsuariosPermissoes from './pages/UsuariosPermissoes';
@@ -83,6 +85,8 @@ const AuthenticatedApp = () => {
         <Route path="/profissionais/:id/editar" element={<RoleGuard allowedRoles={["admin"]}><EditarProfissional /></RoleGuard>} />
         <Route path="/pagamentos" element={<RoleGuard allowedRoles={["admin", "recepcao"]}><Pagamentos /></RoleGuard>} />
         <Route path="/mensagens" element={<RoleGuard allowedRoles={["admin", "recepcao"]}><CentralMensagens /></RoleGuard>} />
+        <Route path="/receitas" element={<RoleGuard allowedRoles={["admin", "profissional"]}><Receitas /></RoleGuard>} />
+        <Route path="/receita/:id" element={<RoleGuard allowedRoles={["admin", "profissional"]}><ReceitaDetalhe /></RoleGuard>} />
         <Route path="/comprovantes" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><Comprovantes /></RoleGuard>} />
         <Route path="/configuracoes" element={<RoleGuard allowedRoles={["admin"]}><Configuracoes /></RoleGuard>} />
         <Route path="/usuarios" element={<RoleGuard allowedRoles={["admin"]}><UsuariosPermissoes /></RoleGuard>} />

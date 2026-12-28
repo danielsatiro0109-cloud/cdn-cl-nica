@@ -1,0 +1,149 @@
+{
+  "name": "Receita",
+  "type": "object",
+  "properties": {
+    "codigo": {
+      "type": "string",
+      "title": "C\u00f3digo da receita"
+    },
+    "paciente_id": {
+      "type": "string",
+      "title": "ID do paciente"
+    },
+    "paciente_nome": {
+      "type": "string",
+      "title": "Nome do paciente"
+    },
+    "profissional_id": {
+      "type": "string",
+      "title": "ID do profissional"
+    },
+    "profissional_nome": {
+      "type": "string",
+      "title": "Nome do profissional"
+    },
+    "profissional_registro": {
+      "type": "string",
+      "title": "Registro profissional (CRN)"
+    },
+    "consulta_id": {
+      "type": "string",
+      "title": "ID da consulta"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "formula_manipulada",
+        "fitoterapico"
+      ],
+      "enumColors": [
+        "blue",
+        "green"
+      ],
+      "default": "formula_manipulada",
+      "title": "Tipo de prescri\u00e7\u00e3o"
+    },
+    "data": {
+      "type": "string",
+      "format": "date",
+      "title": "Data"
+    },
+    "itens": {
+      "type": "array",
+      "title": "Itens prescritos",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "F\u00f3rmula / fitoter\u00e1pico"
+          },
+          "concentracao": {
+            "type": "string",
+            "title": "Concentra\u00e7\u00e3o / apresenta\u00e7\u00e3o"
+          },
+          "forma": {
+            "type": "string",
+            "title": "Forma farmac\u00eautica"
+          },
+          "quantidade": {
+            "type": "string",
+            "title": "Quantidade"
+          },
+          "posologia": {
+            "type": "string",
+            "title": "Posologia"
+          }
+        }
+      }
+    },
+    "orientacoes": {
+      "type": "string",
+      "title": "Orienta\u00e7\u00f5es"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "aguardando_assinatura",
+        "assinada"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "aguardando_assinatura",
+      "title": "Situa\u00e7\u00e3o"
+    },
+    "arquivo_assinado": {
+      "type": "string",
+      "title": "PDF assinado no GOV.BR"
+    },
+    "assinado_em": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Assinada em"
+    }
+  },
+  "required": [
+    "paciente_nome",
+    "itens"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "user_condition": {
+                "role": "profissional"
+              }
+            },
+            {
+              "data.profissional_id": "{{user.data.profissional_id}}"
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
