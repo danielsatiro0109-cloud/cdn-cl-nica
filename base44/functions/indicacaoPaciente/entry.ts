@@ -203,10 +203,22 @@ export default async function (req) {
       const p = await base44.asServiceRole.entities.Profissional.get(id).catch(() => null);
       if (p?.especialidade === 'nutricao') idsNutri.add(id);
     }
+    const consultasComAnamnese = await Promise.all(consultasUnicas.map(async (c) => {
+      const disponivel = c.status === 'PAGA' && idsNutri.has(c.profissional_id);
+      if (!disponivel) return { ...c, anamnese_disponivel: false, anamnese_status: null };
+      const fichas = lista(await base44.asServiceRole.entities.AnamneseNutricional.filter(
+        { consulta_id: c.id }, { limit: 1 }
+      ).catch(() => []));
+      return {
+        ...c,
+        anamnese_disponivel: true,
+        anamnese_status: fichas[0]?.status || 'pendente',
+      };
+    }));
     return Response.json({
       profissional: profissional ? publicFields(profissional) : null,
       profissional_indicado: profissionalIndicado ? publicFields(profissionalIndicado) : null,
-      consultas: consultasUnicas.map(c => ({...c, anamnese_disponivel: c.status === 'PAGA' && idsNutri.has(c.profissional_id)})), 
+      consultas: consultasComAnamnese,
       paciente: pacienteVinculado ? {
         nome_completo: pacienteVinculado.nome_completo || '',
         foto_url: pacienteVinculado.foto_url || '',
