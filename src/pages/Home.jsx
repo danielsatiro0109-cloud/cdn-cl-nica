@@ -18,30 +18,50 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [conviteOpen, setConviteOpen] = useState(false);
   const [convitePacienteOpen, setConvitePacienteOpen] = useState(false);
+  const [carregandoNomeProfissional, setCarregandoNomeProfissional] = useState(false);
+  const [erroNomeProfissional, setErroNomeProfissional] = useState("");
 
-  useEffect(() => {
-    if (!isProfissional) return;
-    let ativo = true;
-    const carregarNomeProfissional = async () => {
-      try {
-        let profissional = null;
-        if (profissionalId) {
-          profissional = await base44.entities.Profissional.get(profissionalId).catch(() => null);
+  const carregarNomeProfissional = async () => {
+    if (!isProfissional) return "";
+    setCarregandoNomeProfissional(true);
+    setErroNomeProfissional("");
+    try {
+      const idVinculado = user?.data?.profissional_id || user?.profissional_id || profissionalId;
+      let profissional = null;
+      if (idVinculado) {
+        try {
+          profissional = await base44.entities.Profissional.get(idVinculado);
+        } catch {
+          profissional = null;
         }
-        if (!profissional?.nome_completo && user?.email) {
-          const correspondentes = await base44.entities.Profissional.filter({ email: user.email }).catch(() => []);
-          profissional = correspondentes.find((item) => item.nome_completo) || profissional;
-        }
-        if (ativo) setProfissionalAtual(profissional);
-      } catch {
-        if (ativo) setProfissionalAtual(null);
       }
-    };
-    carregarNomeProfissional();
-    return () => { ativo = false; };
-  }, [isProfissional, profissionalId, user?.email]);
+      if (!profissional?.nome_completo && user?.email) {
+        const correspondentes = await base44.entities.Profissional.filter({ email: user.email });
+        profissional = correspondentes.find((item) => item.nome_completo) || profissional;
+      }
+      if (!profissional?.nome_completo?.trim()) {
+        throw new Error("O cadastro do profissional não retornou o campo Nome completo.");
+      }
+      setProfissionalAtual(profissional);
+      return profissional.nome_completo.trim();
+    } catch (error) {
+      setProfissionalAtual(null);
+      setErroNomeProfissional("Não foi possível localizar seu Nome completo no cadastro de profissional. Peça à administração para conferir o vínculo da sua conta.");
+      return "";
+    } finally {
+      setCarregandoNomeProfissional(false);
+    }
+  };
 
-  const nomeProfissional = profissionalAtual?.nome_completo || "";
+  const abrirConvitePaciente = async () => {
+    if (isProfissional) {
+      const nome = profissionalAtual?.nome_completo?.trim() || await carregarNomeProfissional();
+      if (!nome) return;
+    }
+    setConvitePacienteOpen(true);
+  };
+
+  const nomeProfissional = profissionalAtual?.nome_completo?.trim() || "";
   const mensagemIndicacaoPaciente = isProfissional
     ? `Olá! Tudo bem? 😊\n\nAqui é o(a) Dr(a). ${nomeProfissional}.\n\nEstou utilizando um novo aplicativo para realizar meus atendimentos online: a CDN-CLÍNICA VIRTUAL.\n\nPor meio dele, você poderá realizar seu cadastro e ter acesso às informações necessárias para agendar seu atendimento comigo.\n\nSerá um prazer cuidar de você!\n\nAcesse o link e faça seu cadastro:`
     : "Olá! Cadastre seus dados na CDN-CLÍNICA VIRTUAL:";
@@ -95,10 +115,11 @@ export default function Home() {
             {isProfissional && (
               <button
                 type="button"
-                onClick={() => setConvitePacienteOpen(true)}
-                className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all"
+                onClick={abrirConvitePaciente}
+                disabled={carregandoNomeProfissional}
+                className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all disabled:opacity-60"
               >
-                <Users className="w-5 h-5" /> Indique um paciente
+                <Users className="w-5 h-5" /> {carregandoNomeProfissional ? "Carregando seu cadastro..." : "Indique um paciente"}
               </button>
             )}
             {!isProfissional && !isPaciente && (
@@ -203,12 +224,16 @@ export default function Home() {
           <DialogHeader>
             <DialogTitle className="font-display text-lg">Indique um paciente</DialogTitle>
           </DialogHeader>
+          {isProfissional && erroNomeProfissional ? (
+            <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl p-3">{erroNomeProfissional}</p>
+          ) : (
           <ConviteLinkCard
             link={LINK_CADASTRO_PACIENTE}
             titulo="Link e QR Code de cadastro de paciente"
             descricao="Compartilhe com o paciente para ele mesmo preencher os dados."
             whatsappTexto={mensagemIndicacaoPaciente}
           />
+          )}
           <Link
             to="/seja-paciente"
             className="flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium text-sm py-3 rounded-xl hover:bg-emerald-600 transition-all"
