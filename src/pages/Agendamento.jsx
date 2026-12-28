@@ -21,6 +21,21 @@ const objetivoOptions = [
 
 const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim());
 
+const dadosPacienteFormulario = (dados = {}, usuario = {}) => ({
+  nome_completo: dados.nome_completo || usuario.full_name || "",
+  telefone: dados.telefone || "",
+  email: dados.email || usuario.email || "",
+  cpf: dados.cpf || "",
+  rg: dados.rg || "",
+  endereco: dados.endereco || "",
+  data_nascimento: dados.data_nascimento || "",
+  objetivo: dados.objetivo || "emagrecimento",
+  alergias: dados.alergias || "",
+  medicamentos: dados.medicamentos || "",
+  observacoes: dados.observacoes || "",
+  historico: dados.historico || "",
+});
+
 export default function Agendamento() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -38,7 +53,7 @@ export default function Agendamento() {
   const [datasDisponiveis, setDatasDisponiveis] = useState([]);
   const [loadingDatas, setLoadingDatas] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [paciente, setPaciente] = useState({ nome_completo: "", telefone: "", email: "", cpf: "", objetivo: "emagrecimento" });
+  const [paciente, setPaciente] = useState(() => dadosPacienteFormulario());
   const [consentimento, setConsentimento] = useState(false);
   const [precisaConsentimento, setPrecisaConsentimento] = useState(true);
   const [modalidade, setModalidade] = useState("presencial");
@@ -65,7 +80,12 @@ export default function Agendamento() {
             if (itens.length < 100) break;
           }
           setProfissionais(todos);
-          setPaciente((atual) => ({ ...atual, nome_completo: usuario.full_name || "", email: usuario.email || "" }));
+          const registrosPaciente = await base44.entities.Paciente
+            .filter({ email: usuario.email }, { limit: 1 })
+            .catch(() => []);
+          const perfilAdmin = (Array.isArray(registrosPaciente) ? registrosPaciente : (registrosPaciente?.items || []))[0];
+          setPaciente(dadosPacienteFormulario(perfilAdmin || {}, usuario));
+          if (perfilAdmin?.consentimento_lgpd_em) setPrecisaConsentimento(false);
           return;
         }
         // Recupera o profissional principal da indicação para pré-selecionar a agenda.
@@ -81,25 +101,17 @@ export default function Agendamento() {
           const catalogo = await base44.functions.invoke("indicacaoPaciente", { acao: "catalogo" }).catch(() => null);
           setProfissionais(catalogo?.data?.profissionais || []);
         }
-        setPaciente((atual) => ({
-          ...atual,
-          nome_completo: usuario.full_name || "",
-          email: usuario.email || "",
-        }));
-        const porEmail = await base44.entities.Paciente
-          .filter({ email: usuario.email }, { limit: 1 })
-          .catch(() => []);
-        const existente = (Array.isArray(porEmail) ? porEmail : (porEmail?.items || []))[0];
-        if (existente) {
-          setPaciente({
-            nome_completo: existente.nome_completo || usuario.full_name || "",
-            telefone: existente.telefone || "",
-            email: existente.email || usuario.email || "",
-            cpf: existente.cpf || "",
-            objetivo: existente.objetivo || "emagrecimento",
-          });
-          if (existente.consentimento_lgpd_em) setPrecisaConsentimento(false);
+        // O portal recupera o cadastro completo do paciente com permissão segura
+        // (inclusive quando o registro foi criado pela clínica).
+        let existente = vinculo?.data?.paciente || null;
+        if (!existente) {
+          const porEmail = await base44.entities.Paciente
+            .filter({ email: usuario.email }, { limit: 1 })
+            .catch(() => []);
+          existente = (Array.isArray(porEmail) ? porEmail : (porEmail?.items || []))[0] || null;
         }
+        setPaciente(dadosPacienteFormulario(existente || {}, usuario));
+        if (existente?.consentimento_lgpd_em) setPrecisaConsentimento(false);
       })
       .catch(() => base44.auth.redirectToLogin(window.location.href));
 
@@ -214,6 +226,13 @@ export default function Agendamento() {
         telefone: paciente.telefone,
         email: paciente.email,
         cpf: paciente.cpf,
+        rg: paciente.rg,
+        endereco: paciente.endereco,
+        data_nascimento: paciente.data_nascimento,
+        alergias: paciente.alergias,
+        medicamentos: paciente.medicamentos,
+        observacoes: paciente.observacoes,
+        historico: paciente.historico,
         data,
         horario,
         servico_id: selectedServico.id,
@@ -511,10 +530,38 @@ export default function Agendamento() {
             />
           </div>
           <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">RG</label>
+            <input value={paciente.rg} onChange={(e) => setPaciente({ ...paciente, rg: e.target.value })} className={inputClass} placeholder="Número do RG" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Endereço</label>
+            <input value={paciente.endereco} onChange={(e) => setPaciente({ ...paciente, endereco: e.target.value })} className={inputClass} placeholder="Rua, número, bairro, cidade" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Data de nascimento</label>
+            <input type="date" value={paciente.data_nascimento} onChange={(e) => setPaciente({ ...paciente, data_nascimento: e.target.value })} className={inputClass} />
+          </div>
+          <div>
             <label className="text-sm font-medium text-slate-700 mb-1.5 block">Objetivo</label>
             <select value={paciente.objetivo} onChange={(e) => setPaciente({ ...paciente, objetivo: e.target.value })} className={`${inputClass} bg-white`}>
               {objetivoOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Alergias</label>
+            <input value={paciente.alergias} onChange={(e) => setPaciente({ ...paciente, alergias: e.target.value })} className={inputClass} placeholder="Alergias conhecidas" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Medicamentos em uso</label>
+            <input value={paciente.medicamentos} onChange={(e) => setPaciente({ ...paciente, medicamentos: e.target.value })} className={inputClass} placeholder="Medicamentos atuais" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Histórico relevante</label>
+            <textarea value={paciente.historico} onChange={(e) => setPaciente({ ...paciente, historico: e.target.value })} rows={3} className={`${inputClass} resize-none`} placeholder="Histórico relevante para o atendimento" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Observações</label>
+            <textarea value={paciente.observacoes} onChange={(e) => setPaciente({ ...paciente, observacoes: e.target.value })} rows={2} className={`${inputClass} resize-none`} placeholder="Observações adicionais" />
           </div>
           {selectedServico.modalidade === "ambos" && (
             <div>
