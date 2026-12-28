@@ -95,8 +95,8 @@ export default function GestaoDisponibilidade() {
         horario_inicio: inicio,
         horario_fim: fim,
       };
-      if (editando) await base44.entities.Disponibilidade.update(editando, dados);
-      else await base44.entities.Disponibilidade.create(dados);
+      const resposta = await base44.functions.invoke("gerenciarDisponibilidade", { ...dados, acao: editando ? "editar" : "criar", id: editando || undefined });
+      if (!resposta?.data?.ok) throw new Error(resposta?.data?.error || "Não foi possível salvar o horário.");
       setEditando(null);
       await carregar();
     } catch (e) {
@@ -109,7 +109,8 @@ export default function GestaoDisponibilidade() {
   const remover = async (id) => {
     setErro("");
     try {
-      await base44.entities.Disponibilidade.delete(id);
+      const resposta = await base44.functions.invoke("gerenciarDisponibilidade", { acao: "excluir", id, profissional_id: profissionalId });
+      if (!resposta?.data?.ok) throw new Error(resposta?.data?.error || "Não foi possível excluir o horário.");
       await carregar();
     } catch (e) {
       setErro(e?.response?.data?.error || e?.message || "Não foi possível remover este horário.");
