@@ -10,13 +10,28 @@ import { LINK_CADASTRO_PACIENTE } from "@/lib/appLinks";
 import { useUserRole } from "@/hooks/useUserRole";
 
 export default function Home() {
-  const { role } = useUserRole();
+  const { user, role, profissionalId } = useUserRole();
   const isProfissional = role === "profissional";
   const isPaciente = role === "paciente";
+  const [profissionalAtual, setProfissionalAtual] = useState(null);
   const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
   const [conviteOpen, setConviteOpen] = useState(false);
   const [convitePacienteOpen, setConvitePacienteOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isProfissional || !profissionalId) return;
+    let ativo = true;
+    base44.entities.Profissional.get(profissionalId)
+      .then((profissional) => { if (ativo) setProfissionalAtual(profissional); })
+      .catch(() => {});
+    return () => { ativo = false; };
+  }, [isProfissional, profissionalId]);
+
+  const nomeProfissional = profissionalAtual?.nome_completo || user?.full_name || "profissional";
+  const mensagemIndicacaoPaciente = isProfissional
+    ? `Olá! Tudo bem? 😊\n\nAqui é o(a) Dr(a). ${nomeProfissional}.\n\nEstou utilizando um novo aplicativo para realizar meus atendimentos online: a CDN-CLÍNICA VIRTUAL.\n\nPor meio dele, você poderá realizar seu cadastro e ter acesso às informações necessárias para agendar seu atendimento comigo.\n\nSerá um prazer cuidar de você!\n\nAcesse o link e faça seu cadastro:`
+    : "Olá! Cadastre seus dados na CDN-CLÍNICA VIRTUAL:";
 
   useEffect(() => {
     const loadProfissionais = () => {
@@ -63,6 +78,15 @@ export default function Home() {
               <Link to="/agendar" className="inline-flex items-center justify-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
                 <CalendarPlus className="w-5 h-5" /> Agendar consulta
               </Link>
+            )}
+            {isProfissional && (
+              <button
+                type="button"
+                onClick={() => setConvitePacienteOpen(true)}
+                className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-all"
+              >
+                <Users className="w-5 h-5" /> Indique um paciente
+              </button>
             )}
             {!isProfissional && !isPaciente && (
               <>
@@ -170,7 +194,7 @@ export default function Home() {
             link={LINK_CADASTRO_PACIENTE}
             titulo="Link e QR Code de cadastro de paciente"
             descricao="Compartilhe com o paciente para ele mesmo preencher os dados."
-            whatsappTexto="Olá! Cadastre seus dados na CDN-CLÍNICA VIRTUAL:"
+            whatsappTexto={mensagemIndicacaoPaciente}
           />
           <Link
             to="/seja-paciente"
