@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, Mail, Cake, Target, Loader2, Calendar, Clock, Video, MapPin, Pencil } from "lucide-react";
+import { ArrowLeft, Phone, Mail, Cake, Target, Loader2, Calendar, Clock, Video, MapPin, MessageCircle, Pencil } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
 import PrivateImage from "@/components/PrivateImage";
 import StatusBadge from "@/components/StatusBadge";
@@ -54,6 +54,7 @@ export default function FichaPaciente() {
   }
 
   const idade = calcAge(paciente.data_nascimento);
+  const whatsappLink = `https://wa.me/55${(paciente.telefone || "").replace(/\D/g, "")}`;
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -84,6 +85,9 @@ export default function FichaPaciente() {
           <div className="flex-1 min-w-0">
             <h1 className="font-display text-xl font-bold text-slate-800 leading-tight">{paciente.nome_completo}</h1>
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-slate-500">
+              {!isProfissional && paciente.telefone && (
+                <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {paciente.telefone}</span>
+              )}
               {paciente.email && (
                 <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {paciente.email}</span>
               )}
@@ -92,6 +96,11 @@ export default function FichaPaciente() {
               )}
             </div>
           </div>
+          {!isProfissional && paciente.telefone && (
+            <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 w-9 h-9 rounded-full bg-[#25D366]/10 flex items-center justify-center hover:bg-[#25D366]/20 transition-all">
+              <MessageCircle className="w-4 h-4 text-[#1a9c50]" />
+            </a>
+          )}
         </div>
 
         {paciente.objetivo && (
