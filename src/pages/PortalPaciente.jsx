@@ -18,8 +18,7 @@ export default function PortalPaciente() {
   const retorno = "/portal" + (codigo ? "?indicacao=" + encodeURIComponent(codigo) : "");
 
   useEffect(() => {
-    (async () => {
-      const codigo = new URLSearchParams(window.location.search).get("indicacao");
+    const load = async () => {
       try {
         const autenticado = await base44.auth.isAuthenticated();
         if (!autenticado) {
@@ -29,6 +28,7 @@ export default function PortalPaciente() {
         const res = await base44.functions.invoke("indicacaoPaciente", { acao: "portal", codigo });
         setProfissional(res?.data?.profissional || null);
         setConsultas(res?.data?.consultas || []);
+        setErro("");
         if (codigo) window.history.replaceState(null, "", "/portal");
       } catch (e) {
         if (e?.response?.status === 401) setPrecisaLogin(true);
@@ -36,8 +36,14 @@ export default function PortalPaciente() {
       } finally {
         setLoading(false);
       }
-    })();
-  }, []);
+    };
+    load();
+    const handleRealtime = (event) => {
+      if (["Consulta", "Profissional", "*"].includes(event.detail?.entityName)) load();
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
+  }, [codigo]);
 
   if (loading) {
     return (
