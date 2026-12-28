@@ -28,6 +28,14 @@ export default async function (req) {
 
     const dados: Record<string, any> = {};
 
+    if (body.nome_completo !== undefined) {
+      const nome = String(body.nome_completo || '').trim().replace(/\s+/g, ' ');
+      if (nome.length < 3 || nome.includes('@')) {
+        return Response.json({ error: 'Informe um nome completo válido, diferente do e-mail.' }, { status: 400 });
+      }
+      dados.data = { ...(alvo.data || {}), nome_completo: nome };
+    }
+
     if (body.role !== undefined) {
       const role = String(body.role);
       if (!ROLES.includes(role)) return Response.json({ error: 'Papel inválido' }, { status: 400 });
@@ -47,7 +55,7 @@ export default async function (req) {
         );
         if (vinculo) {
           const atual = alvo.data && typeof alvo.data === 'object' ? alvo.data : {};
-          dados.data = { ...atual, profissional_id: vinculo.id };
+          dados.data = { ...atual, ...(dados.data || {}), profissional_id: vinculo.id };
         }
       }
     }
@@ -62,7 +70,7 @@ export default async function (req) {
     if (body.profissional_id !== undefined) {
       const atual = alvo.data && typeof alvo.data === 'object' ? alvo.data : {};
       const profId = String(body.profissional_id || '').trim();
-      dados.data = { ...atual, profissional_id: profId || null };
+      dados.data = { ...atual, ...(dados.data || {}), profissional_id: profId || null };
     }
 
     if (Object.keys(dados).length === 0) {
