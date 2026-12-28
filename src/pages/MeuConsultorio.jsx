@@ -44,17 +44,24 @@ export default function MeuConsultorio() {
   const [gerando, setGerando] = useState(null);
 
   useEffect(() => {
-    (async () => {
+    const load = async () => {
       try {
         const res = await base44.functions.invoke("meuConsultorio", {});
         setProfissional(res?.data?.profissional || null);
         setConsultas(res?.data?.consultas || []);
+        setErro("");
       } catch (e) {
         setErro(e?.response?.data?.error || "Não foi possível carregar seu consultório.");
       } finally {
         setLoading(false);
       }
-    })();
+    };
+    load();
+    const handleRealtime = (event) => {
+      if (["Consulta", "Pagamento", "Profissional", "*"].includes(event.detail?.entityName)) load();
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
   }, []);
 
   const handleGerarLink = async (consulta) => {
