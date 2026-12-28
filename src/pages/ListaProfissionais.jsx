@@ -25,10 +25,16 @@ export default function ListaProfissionais() {
   };
 
   useEffect(() => {
-    base44.entities.Profissional.list("-created_date")
+    const load = () => base44.entities.Profissional.list("-created_date")
       .then(setProfissionais)
       .catch(() => setProfissionais([]))
       .finally(() => setLoading(false));
+    load();
+    const handleRealtime = (event) => {
+      if (["Profissional", "*"].includes(event.detail?.entityName)) load();
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
   }, []);
 
   return (
