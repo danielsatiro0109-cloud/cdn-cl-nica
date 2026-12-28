@@ -41,7 +41,8 @@
               "allow": true,
               "app_user_fields": {
                 "role": "${ .buscar_vinculo.role // \"paciente\" }",
-                "profissional_id": "${ .buscar_vinculo.profissional_id // \"\" }"
+                "profissional_id": "${ .buscar_vinculo.profissional_id // \"\" }",
+                "paciente_id": "${ .buscar_vinculo.paciente_id // \"\" }"
               }
             }
           },
