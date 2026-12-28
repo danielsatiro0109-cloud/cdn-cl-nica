@@ -126,6 +126,14 @@ export default async function (req) {
       pacienteVinculado = await base44.asServiceRole.entities.Paciente.get(pacientePorId)
         .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     }
+    if (!pacienteVinculado) {
+      const encontradosPorUsuario = await base44.asServiceRole.entities.Paciente.filter({ user_id: user.id }, { limit: 2 });
+      const pacientesPorUsuario = lista(encontradosPorUsuario);
+      if (pacientesPorUsuario.length > 1) {
+        return Response.json({ error: 'Há mais de um cadastro de paciente vinculado a esta conta. Contate a clínica.' }, { status: 409 });
+      }
+      pacienteVinculado = pacientesPorUsuario[0] || null;
+    }
     if (!pacienteVinculado && emailPaciente) {
       const encontradosPaciente = await base44.asServiceRole.entities.Paciente.filter({ email: emailPaciente }, { limit: 10 });
       const pacientes = lista(encontradosPaciente);
