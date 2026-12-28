@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { vincularUsuario } from '../../shared/usuarios.ts';
 
 const CAMPOS = ['nome_completo', 'foto_url', 'telefone', 'email', 'cpf', 'rg', 'endereco', 'data_nascimento', 'objetivo', 'alergias', 'medicamentos', 'observacoes', 'historico'];
+const lista = (r: any): any[] => Array.isArray(r) ? r : (r?.items || []);
 
 export default async function (req) {
   try {
@@ -20,33 +21,64 @@ export default async function (req) {
       }
     });
 
-    const digitos = (v: unknown) => String(v || '').replace(/\D/g, '');
+    const codigoIndicacao = String(body.codigo_indicacao || '').trim();
+    let profissionalId: string | null = null;
+    if (codigoIndicacao) {
+      const encontradosProf = await base44.asServiceRole.entities.Profissional.filter(
+        { codigo_indicacao: codigoIndicacao },
+        { limit: 2 },
+      );
+      const profissionais = lista(encontradosProf);
+      if (profissionais.length !== 1) {
+        return Response.json({ error: 'Link de indicação inválido ou não encontrado.' }, { status: 404 });
+      }
+      if (profissionais[0].ativo === false) {
+        return Response.json({ error: 'Este profissional não está aceitando novos pacientes pelo link.' }, { status: 403 });
+      }
+      profissionalId = profissionais[0].id;
+    }
+
+    const digitos = (v: unknown) => String(v || '').replace(/\\D/g, '');
     const cpfNovo = digitos(dados.cpf);
     const emailNovo = String(dados.email || '').trim().toLowerCase();
 
-    const existentes = await base44.asServiceRole.entities.Paciente.list();
-    const duplicado = existentes.find((p: any) => {
-      if (cpfNovo && digitos(p.cpf) === cpfNovo) return true;
-      if (emailNovo && String(p.email || '').trim().toLowerCase() === emailNovo) return true;
-      return false;
-    });
-    if (duplicado) {
-      return Response.json(
-        { error: `Já existe um cadastro com esse CPF ou e-mail (${duplicado.nome_completo}).` },
-        { status: 409 }
-      );
+    const existentes = lista(await base44.asServiceRole.entities.Paciente.list());
+    const porCpf = cpfNovo ? existentes.filter((p: any) => digitos(p.cpf) === cpfNovo) : [];
+    const porEmail = emailNovo ? existentes.filter((p: any) => String(p.email || '').trim().toLowerCase() === emailNovo) : [];
+    const correspondencias = [...new Map([...porCpf, ...porEmail].map((p: any) => [p.id, p])).values()];
+
+    if (correspondencias.length > 1) {
+      return Response.json({ error: 'CPF e e-mail já constam em cadastros diferentes. A equipe precisa conferir os dados.' }, { status: 409 });
     }
 
-    const criado = await base44.asServiceRole.entities.Paciente.create(dados);
+    let paciente = correspondencias[0] || null;
+    if (paciente) {
+      if (profissionalId) {
+        const ids = [...new Set([...(paciente.profissional_ids || []), profissionalId])];
+        paciente = await base44.asServiceRole.entities.Paciente.update(paciente.id, { profissional_ids: ids });
+      }
+    } else {
+      paciente = await base44.asServiceRole.entities.Paciente.create({
+        ...dados,
+        ...(profissionalId ? { profissional_ids: [profissionalId] } : {}),
+      });
+    }
 
-    // O cadastro já entra em Usuários do app, com o papel e o vínculo das regras de acesso.
     const usuario = await vincularUsuario(base44, {
       email: dados.email,
       role: 'paciente',
-      dados: { paciente_id: criado.id },
+      dados: {
+        paciente_id: paciente.id,
+        ...(profissionalId ? { profissional_id: profissionalId } : {}),
+      },
     }).catch(() => null);
 
-    return Response.json({ id: criado.id, usuario_vinculado: !!usuario });
+    return Response.json({
+      id: paciente.id,
+      usuario_vinculado: !!usuario,
+      profissional_vinculado: !!profissionalId,
+      cadastro_existente: correspondencias.length > 0,
+    });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
