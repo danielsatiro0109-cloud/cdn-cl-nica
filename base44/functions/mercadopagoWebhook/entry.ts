@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
-import { enviarMensagemWhatsApp, textoConfirmacao } from '../../shared/whatsapp.ts';
+import { enviarComprovanteEmail } from '../../shared/emailPagamento.ts';
 import { gerarLinkMeetComRegistro } from '../../shared/meet.ts';
 
 function parseSignature(header) {
@@ -64,7 +64,7 @@ export default async function (req) {
     const jaProcessado = firstItem(
       await base44.asServiceRole.entities.Pagamento.filter({ payment_id: String(payment.id) }, { limit: 1 })
     );
-    if (jaProcessado?.status === 'aprovado') {
+    if (jaProcessado?.status === 'aprovado' && jaProcessado?.email_comprovante_enviado_em) {
       return Response.json({ ok: true, duplicate: true });
     }
 
@@ -76,13 +76,14 @@ export default async function (req) {
     );
 
     if (status === 'approved') {
+      if (Number(payment.transaction_amount) !== Number(consulta.valor) || payment.currency_id !== 'BRL') return Response.json({error:'Valor divergente'}, {status:400});
       if (pagamento && pagamento.status !== 'aprovado') {
         await base44.asServiceRole.entities.Pagamento.update(pagamento.id, {
           status: 'aprovado',
           payment_id: String(payment.id),
         });
       }
-      if (consulta.status !== 'PAGA') {
+      if (consulta.status !== 'PAGA' && consulta.status !== 'CONCLUIDA') {
         await base44.asServiceRole.entities.Consulta.update(consulta.id, { status: 'PAGA' });
       }
       let linkMeet = consulta.meet_link || null;
@@ -108,11 +109,7 @@ export default async function (req) {
           horario: consulta.horario,
         });
       }
-      await enviarMensagemWhatsApp(base44, {
-        consulta,
-        tipo: 'confirmacao',
-        texto: textoConfirmacao(consulta, codigoConfirmacao, linkMeet),
-      }).catch(() => null);
+      await enviarComprovanteEmail(base44, consulta, payment).catch(() => null);
     } else if (status === 'rejected' || status === 'cancelled') {
       if (pagamento && pagamento.status !== 'cancelado') {
         await base44.asServiceRole.entities.Pagamento.update(pagamento.id, {
