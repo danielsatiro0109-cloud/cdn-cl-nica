@@ -89,7 +89,8 @@ export default async function (req) {
 
       await enviarComprovanteEmail(base44, consulta, pagamentoMP).catch(() => null);
 
-      return Response.json({ status: 'aprovado', consulta: {
+      const registroEmail = firstItem(await base44.asServiceRole.entities.Pagamento.filter({payment_id: String(pagamentoMP.id)}, {limit:1}));
+      return Response.json({ status: 'aprovado', email_enviado: Boolean(registroEmail?.email_comprovante_enviado_em), consulta: {
         id: consulta.id, tipo_consulta: consulta.tipo_consulta, data: consulta.data,
         horario: consulta.horario, valor: consulta.valor, modalidade: consulta.modalidade,
         meet_link: linkMeet, codigo_comprovante: comprovante?.codigo_unico || null,
