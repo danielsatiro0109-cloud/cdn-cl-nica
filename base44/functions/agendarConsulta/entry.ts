@@ -94,11 +94,15 @@ export default async function (req) {
     );
     const lista = Array.isArray(doDia) ? doDia : (doDia?.items || []);
     const conflito = lista.some((c: any) => {
-      if (c.horario !== horario) return false;
       if (!STATUS_BLOQUEIA.includes(c.status)) return false;
-      if (c.status !== 'AGUARDANDO_PAGAMENTO') return true;
-      const criado = new Date(c.created_date).getTime();
-      return Date.now() - criado < JANELA_PENDENTE_MS;
+      if (c.status === 'AGUARDANDO_PAGAMENTO') {
+        const criado = new Date(c.created_date).getTime();
+        if (Number.isFinite(criado) && Date.now() - criado >= JANELA_PENDENTE_MS) return false;
+      }
+      const inicioExistente = paraMinutos(c.horario);
+      const duracaoExistente = Number(c.duracao_minutos) > 0 ? Number(c.duracao_minutos) : 30;
+      return inicioMinutos < inicioExistente + duracaoExistente &&
+        inicioExistente < inicioMinutos + duracaoServico;
     });
     if (conflito) return Response.json({ error: 'Horário indisponível.' }, { status: 409 });
 
