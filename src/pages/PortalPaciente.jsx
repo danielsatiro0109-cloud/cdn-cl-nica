@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import PrivateImage from "@/components/PrivateImage";
+import EscolherProfissional from "@/components/EscolherProfissional";
 import StatusBadge from "@/components/StatusBadge";
 import { CalendarDays, Clock, Loader2, LogIn, MapPin, Stethoscope, Video, RefreshCw } from "lucide-react";
 
@@ -16,6 +17,7 @@ export default function PortalPaciente() {
   const [erro, setErro] = useState("");
   const [atualizando, setAtualizando] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [escolhendo, setEscolhendo] = useState(false);
   const codigo = new URLSearchParams(window.location.search).get("indicacao");
   const retorno = "/portal" + (codigo ? "?indicacao=" + encodeURIComponent(codigo) : "");
 
@@ -112,9 +114,16 @@ export default function PortalPaciente() {
       ) : (
         <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4 mb-6">
           <p className="text-sm text-amber-700">
-            Você ainda não está vinculado a um profissional. Use o link de indicação enviado pela clínica.
+Você ainda não está vinculado a um profissional. Escolha um profissional abaixo.
           </p>
         </div>
+      )}
+
+      {(!profissional || escolhendo) ? (
+        <EscolherProfissional onEscolhido={(p) => { setProfissional(p); setEscolhendo(false); setRefreshKey(v => v + 1); }}
+          onCancelar={profissional ? () => setEscolhendo(false) : undefined} />
+      ) : (
+        <button type="button" onClick={() => setEscolhendo(true)} className="text-sm text-emerald-700 font-medium mb-5">Escolher outro profissional</button>
       )}
 
       {consultas.length === 0 ? (
