@@ -115,7 +115,7 @@ export default async function (req) {
 
     const pacientes = await base44.asServiceRole.entities.Paciente.list();
     const listaPacientes = Array.isArray(pacientes) ? pacientes : (pacientes?.items || []);
-    const paciente = listaPacientes.find(
+    const paciente = listaPacientes.find((p: any) => p.user_id === user.id) || listaPacientes.find(
       (p: any) => String(p.email || '').trim().toLowerCase() === email
     );
 
