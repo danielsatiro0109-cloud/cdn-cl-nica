@@ -10,7 +10,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
               <HeartPulse className="w-4 h-4 text-primary-foreground" />
             </div>
-            <span className="font-bold text-foreground tracking-tight">CDN-CLÍNICA VIRTUAL</span>
+            <span className="font-bold text-foreground tracking-tight">PORTAL NUTRICLIN</span>
           </div>
         </div>
         <div className="text-center mb-10">

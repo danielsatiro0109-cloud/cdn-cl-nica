@@ -48,8 +48,8 @@ export default function Home() {
     ? linkIndicacaoPaciente(profissionalAtual.codigo_indicacao)
     : "";
   const mensagemIndicacaoPaciente = isProfissional
-    ? `Olá! Tudo bem? 😊\n\nAqui é o(a) Dr(a). ${nomeProfissional}.\n\nEstou utilizando um novo aplicativo para realizar meus atendimentos online: a CDN-CLÍNICA VIRTUAL.\n\nPor meio dele, você poderá realizar seu cadastro e ter acesso às informações necessárias para agendar seu atendimento comigo.\n\nSerá um prazer cuidar de você!\n\nAcesse o link e faça seu cadastro:`
-    : "Olá! Cadastre seus dados na CDN-CLÍNICA VIRTUAL:";
+    ? `Olá! Tudo bem? 😊\n\nAqui é o(a) Dr(a). ${nomeProfissional}.\n\nEstou utilizando um novo aplicativo para realizar meus atendimentos online: a PORTAL NUTRICLIN.\n\nPor meio dele, você poderá realizar seu cadastro e ter acesso às informações necessárias para agendar seu atendimento comigo.\n\nSerá um prazer cuidar de você!\n\nAcesse o link e faça seu cadastro:`
+    : "Olá! Cadastre seus dados na PORTAL NUTRICLIN:";
 
   useEffect(() => {
     const loadProfissionais = () => {
@@ -83,7 +83,7 @@ export default function Home() {
             <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
               <HeartPulse className="w-10 h-10 text-white" />
             </div>
-            <span className="text-white/90 font-display font-bold tracking-wide text-2xl sm:text-3xl">CDN-CLÍNICA VIRTUAL</span>
+            <span className="text-white/90 font-display font-bold tracking-wide text-2xl sm:text-3xl">PORTAL NUTRICLIN</span>
           </div>
           <h1 className="font-display text-6xl sm:text-7xl font-bold text-white leading-tight max-w-5xl">
             Sua saúde começa aqui

@@ -8,7 +8,7 @@ export default function ConviteProfissionalCard() {
       link={LINK_CADASTRO_PROFISSIONAL}
       titulo="Link e QR Code de cadastro"
       descricao="Compartilhe com o profissional para ele mesmo preencher o cadastro."
-      whatsappTexto="Olá! Cadastre seu perfil de profissional na CDN-CLÍNICA VIRTUAL:"
+      whatsappTexto="Olá! Cadastre seu perfil de profissional na PORTAL NUTRICLIN:"
     />
   );
 }

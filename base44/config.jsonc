@@ -1,5 +1,5 @@
 {
-  "name": "CDN-CLÍNICA VIRTUAL",
+  "name": "PORTAL NUTRICLIN",
   "site": {
     "installCommand": "npm install",
     "buildCommand": "npm run build",

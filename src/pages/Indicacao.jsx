@@ -39,7 +39,7 @@ export default function Indicacao() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50/40 via-white to-teal-50/30 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <span className="font-display font-bold text-slate-800 tracking-wide">CDN-CLÍNICA VIRTUAL</span>
+          <span className="font-display font-bold text-slate-800 tracking-wide">PORTAL NUTRICLIN</span>
         </div>
 
         {erro ? (

@@ -1,4 +1,4 @@
-# CDN-CLÍNICA VIRTUAL
+# PORTAL NUTRICLIN
 
 Este é o app de uma clínica multiprofissional de saúde (nutrição, psicologia, fisioterapia, medicina e áreas afins), com atendimentos presenciais e online por videochamada. O app é em português do Brasil: responda sempre em português do Brasil.
 
