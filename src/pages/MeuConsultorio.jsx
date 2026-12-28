@@ -42,6 +42,25 @@ export default function MeuConsultorio() {
   const [filtro, setFiltro] = useState("todas");
   const [aba, setAba] = useState("proximas");
   const [gerando, setGerando] = useState(null);
+  const [periodo, setPeriodo] = useState(() => {
+    const d = new Date();
+    return { ano: d.getFullYear(), mes: d.getMonth(), metade: d.getDate() <= 15 ? 1 : 2 };
+  });
+  const mudarPeriodo = (passo) => setPeriodo(p => {
+    const indice = p.ano * 24 + p.mes * 2 + p.metade - 1 + passo;
+    return { ano: Math.floor(indice / 24), mes: Math.floor((indice % 24) / 2), metade: indice % 2 + 1 };
+  });
+  const resumo = useMemo(() => {
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const inicio = new Date(periodo.ano, periodo.mes, periodo.metade === 1 ? 1 : 16);
+    const fim = new Date(periodo.ano, periodo.mes + 1, 0);
+    if (periodo.metade === 1) fim.setDate(15);
+    const itens = consultas.filter(c => c.data >= iso(inicio) && c.data <= iso(fim));
+    const contar = s => itens.filter(c => c.status === s).length;
+    return { inicio: inicio.toLocaleDateString("pt-BR"), fim: fim.toLocaleDateString("pt-BR"),
+      total: itens.length, concluidas: contar("CONCLUIDA"), pagas: contar("PAGA"),
+      canceladas: contar("CANCELADA"), aguardando: contar("AGUARDANDO_PAGAMENTO") };
+  }, [consultas, periodo]);
 
   useEffect(() => {
     const load = async () => {
@@ -134,6 +153,26 @@ export default function MeuConsultorio() {
             {profissional?.nome_completo || "Seus atendimentos"}
           </h1>
         </header>
+
+        <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-5">
+          <h2 className="font-semibold text-slate-800">Meus resultados — quinzenal</h2>
+          <p className="text-xs text-slate-500 mt-1">Consultas do seu perfil por quinzena do mês.</p>
+          <div className="flex items-center justify-between gap-2 my-3">
+            <button className="border rounded-lg px-3 py-1 text-sm" onClick={() => mudarPeriodo(-1)}>Anterior</button>
+            <span className="text-sm font-medium text-center">{resumo.inicio} a {resumo.fim}</span>
+            <button className="border rounded-lg px-3 py-1 text-sm" onClick={() => mudarPeriodo(1)}>Próxima</button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {[
+              ["Total de consultas", resumo.total], ["Concluídas", resumo.concluidas],
+              ["Pagas", resumo.pagas], ["Aguardando pagamento", resumo.aguardando],
+              ["Canceladas", resumo.canceladas]
+            ].map(([label, valor]) => <div key={label} className="bg-slate-50 rounded-lg p-3">
+              <p className="text-xl font-bold text-teal-700">{valor}</p>
+              <p className="text-xs text-slate-600">{label}</p>
+            </div>)}
+          </div>
+        </section>
 
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center flex-shrink-0">
