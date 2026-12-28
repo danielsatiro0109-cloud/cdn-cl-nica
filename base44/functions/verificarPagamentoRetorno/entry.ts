@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
+import { usuarioPodeAcessarConsulta } from '../../shared/consultaAccess.ts';
 import { enviarComprovanteEmail } from '../../shared/emailPagamento.ts';
 import { gerarLinkMeetComRegistro } from '../../shared/meet.ts';
 
@@ -17,11 +18,7 @@ export default async function (req) {
       .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!consulta) return Response.json({ error: 'Consulta não encontrada' }, { status: 404 });
 
-    let autorizado = ['admin', 'recepcao', 'profissional'].includes(user.role) || consulta.created_by_id === user.id;
-    if (!autorizado && user.email) {
-      const paciente = firstItem(await base44.asServiceRole.entities.Paciente.filter({ email: user.email }, { limit: 1 }));
-      autorizado = Boolean(paciente && consulta.paciente_id === paciente.id);
-    }
+    const autorizado = await usuarioPodeAcessarConsulta(base44, user, consulta);
     if (!autorizado) return Response.json({ error: 'Acesso negado' }, { status: 403 });
 
     const token = secrets.get('MP_ACCESS_TOKEN');
