@@ -24,7 +24,16 @@ export default async function (req) {
         const criado = new Date(c.created_date).getTime();
         return !Number.isFinite(criado) || agora - criado < JANELA_PENDENTE_MS;
       })
-      .map((c: any) => c.horario);
+      .flatMap((c: any) => {
+        const [h, m] = String(c.horario || '').split(':').map(Number);
+        if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || h > 23 || m < 0 || m > 59) return [];
+        const inicio = h * 60 + m;
+        const duracao = Number(c.duracao_minutos) > 0 ? Number(c.duracao_minutos) : 30;
+        return Array.from({ length: Math.min(Math.ceil(duracao), 1440 - inicio) }, (_, i) => {
+          const minuto = inicio + i;
+          return `${String(Math.floor(minuto / 60)).padStart(2, '0')}:${String(minuto % 60).padStart(2, '0')}`;
+        });
+      });
 
     return Response.json({ ocupados: [...new Set(ocupados)] });
   } catch (error) {
