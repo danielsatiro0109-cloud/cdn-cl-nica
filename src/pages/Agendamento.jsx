@@ -69,9 +69,17 @@ export default function Agendamento() {
         }
         // Recupera o profissional principal da indicação para pré-selecionar a agenda.
         const vinculo = await base44.functions.invoke("indicacaoPaciente", { acao: "portal" }).catch(() => null);
-        setProfissionalVinculado(vinculo?.data?.profissional?.id || null);
-        const lista = await base44.entities.Profissional.filter({ ativo: true });
-        setProfissionais(Array.isArray(lista) ? lista : (lista?.items || []));
+        const profissionalDoVinculo = vinculo?.data?.profissional || null;
+        setProfissionalVinculado(profissionalDoVinculo?.id || null);
+        if (profissionalDoVinculo?.id) {
+          // O paciente não tem permissão para listar todos os profissionais.
+          // Usa o cadastro público retornado pela função segura do próprio vínculo.
+          setProfissional(profissionalDoVinculo);
+          setProfissionais([profissionalDoVinculo]);
+        } else {
+          const lista = await base44.entities.Profissional.filter({ ativo: true }).catch(() => []);
+          setProfissionais(Array.isArray(lista) ? lista : (lista?.items || []));
+        }
         setPaciente((atual) => ({
           ...atual,
           nome_completo: usuario.full_name || "",
