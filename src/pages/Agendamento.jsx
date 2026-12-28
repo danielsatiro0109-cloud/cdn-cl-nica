@@ -180,7 +180,7 @@ export default function Agendamento() {
   }, [profissional, data, user]);
 
   const availableSlots = selectedServico && profissional
-    ? user?.role !== "admin" && datasDisponiveis.length
+    ? user?.role !== "admin"
       ? (datasDisponiveis.find((item) => item.data === data)?.horarios || [])
       : horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s))
     : [];
