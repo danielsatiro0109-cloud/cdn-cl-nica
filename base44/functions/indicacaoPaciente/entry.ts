@@ -184,9 +184,14 @@ export default async function (req) {
         meet_link: consulta.meet_link || null,
       }));
 
+    const idsNutri = new Set();
+    for (const id of new Set(consultasUnicas.map(c => c.profissional_id).filter(Boolean))) {
+      const p = await base44.asServiceRole.entities.Profissional.get(id).catch(() => null);
+      if (p?.especialidade === 'nutricao') idsNutri.add(id);
+    }
     return Response.json({
       profissional: profissional ? publicFields(profissional) : null,
-      consultas: consultasUnicas,
+      consultas: consultasUnicas.map(c => ({...c, anamnese_disponivel: c.status === 'PAGA' && idsNutri.has(c.profissional_id)})), 
       paciente: pacienteVinculado ? {
         nome_completo: pacienteVinculado.nome_completo || '',
         foto_url: pacienteVinculado.foto_url || '',
