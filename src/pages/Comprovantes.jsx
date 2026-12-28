@@ -10,10 +10,16 @@ export default function Comprovantes() {
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
-    base44.entities.ComprovanteConsulta.list("-created_date", 200)
+    const load = () => base44.entities.ComprovanteConsulta.list("-created_date", 200)
       .then(setComprovantes)
       .catch(() => setComprovantes([]))
       .finally(() => setLoading(false));
+    load();
+    const handleRealtime = (event) => {
+      if (["ComprovanteConsulta", "*"].includes(event.detail?.entityName)) load();
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
   }, []);
 
   const filtered = comprovantes.filter(
