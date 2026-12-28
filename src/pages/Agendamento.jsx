@@ -78,8 +78,8 @@ export default function Agendamento() {
           setProfissional(profissionalDoVinculo);
           setProfissionais([profissionalDoVinculo]);
         } else {
-          const lista = await base44.entities.Profissional.filter({ ativo: true }).catch(() => []);
-          setProfissionais(Array.isArray(lista) ? lista : (lista?.items || []));
+          const catalogo = await base44.functions.invoke("indicacaoPaciente", { acao: "catalogo" }).catch(() => null);
+          setProfissionais(catalogo?.data?.profissionais || []);
         }
         setPaciente((atual) => ({
           ...atual,
@@ -173,8 +173,8 @@ export default function Agendamento() {
           const pagina = await base44.entities.Profissional.list("nome_completo", 100).catch(() => []);
           lista = Array.isArray(pagina) ? pagina : (pagina?.items || []);
         } else {
-          const res = await base44.entities.Profissional.filter({ ativo: true }).catch(() => []);
-          lista = Array.isArray(res) ? res : (res?.items || []);
+          const res = await base44.functions.invoke("indicacaoPaciente", { acao: "catalogo" }).catch(() => null);
+          lista = res?.data?.profissionais || [];
         }
         setProfissionais(lista);
       }
