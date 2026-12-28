@@ -176,7 +176,26 @@ export default async function (req) {
         meet_link: consulta.meet_link || null,
       }));
 
-    return Response.json({ profissional: profissional ? publicFields(profissional) : null, consultas: consultasUnicas });
+    return Response.json({
+      profissional: profissional ? publicFields(profissional) : null,
+      consultas: consultasUnicas,
+      paciente: pacienteVinculado ? {
+        nome_completo: pacienteVinculado.nome_completo || '',
+        foto_url: pacienteVinculado.foto_url || '',
+        telefone: pacienteVinculado.telefone || '',
+        email: pacienteVinculado.email || '',
+        cpf: pacienteVinculado.cpf || '',
+        rg: pacienteVinculado.rg || '',
+        endereco: pacienteVinculado.endereco || '',
+        data_nascimento: pacienteVinculado.data_nascimento || '',
+        objetivo: pacienteVinculado.objetivo || 'emagrecimento',
+        alergias: pacienteVinculado.alergias || '',
+        medicamentos: pacienteVinculado.medicamentos || '',
+        observacoes: pacienteVinculado.observacoes || '',
+        historico: pacienteVinculado.historico || '',
+        consentimento_lgpd_em: pacienteVinculado.consentimento_lgpd_em || null,
+      } : null,
+    });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
