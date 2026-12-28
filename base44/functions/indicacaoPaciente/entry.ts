@@ -8,6 +8,7 @@ const publicFields = (p) => ({
   especialidade: p.especialidade,
   bio: p.bio,
   foto_url: p.foto_url,
+  codigo_indicacao: p.codigo_indicacao,
 });
 
 export default async function (req) {
@@ -34,6 +35,36 @@ export default async function (req) {
 
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    // Gera/recupera o link individual usando o e-mail do cadastro profissional.
+    // Não depende de user.data.profissional_id, que pode estar ausente ou desatualizado.
+    if (acao === 'meu_link') {
+      if (user.role !== 'profissional') {
+        return Response.json({ error: 'Apenas profissionais podem gerar link individual.' }, { status: 403 });
+      }
+      const email = String(user.email || '').trim().toLowerCase();
+      if (!email) return Response.json({ error: 'Conta sem e-mail.' }, { status: 400 });
+      const encontrados = await base44.asServiceRole.entities.Profissional.filter({ email }, { limit: 2 });
+      const profissionais = lista(encontrados);
+      if (profissionais.length > 1) {
+        return Response.json({ error: 'Há mais de um cadastro profissional com este e-mail. Contate a clínica.' }, { status: 409 });
+      }
+      profissional = profissionais[0] || null;
+      if (!profissional && user.data?.profissional_id) {
+        profissional = await base44.asServiceRole.entities.Profissional
+          .get(user.data.profissional_id)
+          .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+      }
+      if (!profissional) return Response.json({ error: 'Cadastro profissional não encontrado para este e-mail.' }, { status: 404 });
+      if (profissional.ativo === false) return Response.json({ error: 'Cadastro profissional inativo.' }, { status: 403 });
+      if (!profissional.codigo_indicacao) {
+        const codigoNovo = `pcv-${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+        profissional = await base44.asServiceRole.entities.Profissional.update(profissional.id, {
+          codigo_indicacao: codigoNovo,
+        });
+      }
+      return Response.json({ profissional: publicFields(profissional) });
+    }
 
     if (profissional) {
       if (user.role && !['user', 'paciente'].includes(user.role)) {
