@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
-import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, Phone, User, QrCode, Ban } from "lucide-react";
+import { CalendarDays, Clock, Video, MapPin, Loader2, MessageCircle, Check, User, QrCode, Ban } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import ComprovanteCard from "@/components/ComprovanteCard";
 import AgendaCalendarioMensal from "@/components/AgendaCalendarioMensal";
@@ -265,11 +265,6 @@ export default function AgendaNutricionista() {
                       {c.modalidade === "online" ? "Online" : "Presencial"}
                     </span>
                     <span className="text-xs font-medium text-slate-700">{formatCurrency(c.valor)}</span>
-                    {c.paciente_telefone && (
-                      <span className="flex items-center gap-1 text-xs text-slate-400">
-                        <Phone className="w-3 h-3" /> {c.paciente_telefone}
-                      </span>
-                    )}
                   </div>
                 </div>
                 <StatusBadge status={c.status} />
@@ -299,7 +294,7 @@ export default function AgendaNutricionista() {
                     </button>
                     {c.meet_link && (
                       <a href={c.meet_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs bg-teal-50 text-teal-700 px-3 py-1.5 rounded-lg font-medium hover:bg-teal-100 transition-all">
-                        <Video className="w-3 h-3" /> Videochamada
+                        <Video className="w-3 h-3" /> Entrar na videochamada
                       </a>
                     )}
                     <a href={mensagensPendentes[c.id]?.link_manual || whatsappLink(c, "comprovante")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs bg-[#25D366]/10 text-[#1a9c50] px-3 py-1.5 rounded-lg font-medium hover:bg-[#25D366]/20 transition-all">
