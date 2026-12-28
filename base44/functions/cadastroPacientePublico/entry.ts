@@ -38,7 +38,7 @@ export default async function (req) {
       profissionalId = profissionais[0].id;
     }
 
-    const digitos = (v: unknown) => String(v || '').replace(/\\D/g, '');
+    const digitos = (v: unknown) => String(v || '').replace(/\D/g, '');
     const cpfNovo = digitos(dados.cpf);
     const emailNovo = String(dados.email || '').trim().toLowerCase();
 
