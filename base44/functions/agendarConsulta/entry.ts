@@ -30,6 +30,13 @@ export default async function (req) {
     const telefone = soDigitos(body.telefone);
     const email = String(body.email || user.email || '').trim().toLowerCase();
     const cpf = soDigitos(body.cpf);
+    const rg = String(body.rg || '').trim();
+    const endereco = String(body.endereco || '').trim();
+    const dataNascimento = String(body.data_nascimento || '').trim();
+    const alergias = String(body.alergias || '').trim();
+    const medicamentos = String(body.medicamentos || '').trim();
+    const observacoes = String(body.observacoes || '').trim();
+    const historico = String(body.historico || '').trim();
     const data = String(body.data || '').trim();
     const horario = String(body.horario || '').trim();
     const servicoId = String(body.servico_id || '').trim();
@@ -120,7 +127,14 @@ export default async function (req) {
         telefone,
         email,
         ...(cpf ? { cpf } : {}),
+        ...(rg ? { rg } : {}),
+        ...(endereco ? { endereco } : {}),
+        ...(dataNascimento ? { data_nascimento: dataNascimento } : {}),
         ...(objetivo ? { objetivo } : {}),
+        ...(alergias ? { alergias } : {}),
+        ...(medicamentos ? { medicamentos } : {}),
+        ...(observacoes ? { observacoes } : {}),
+        ...(historico ? { historico } : {}),
         ...(consentimento ? { consentimento_lgpd_em: agora } : {}),
         profissional_ids: [profissionalId],
       });
@@ -128,12 +142,23 @@ export default async function (req) {
       const ids = Array.isArray(paciente.profissional_ids) ? paciente.profissional_ids : [];
       const precisaVincular = !ids.includes(profissionalId);
       const precisaConsentir = consentimento && !paciente.consentimento_lgpd_em;
-      if (precisaVincular || precisaConsentir) {
-        pacienteFinal = await base44.asServiceRole.entities.Paciente.update(paciente.id, {
-          ...(precisaVincular ? { profissional_ids: [...ids, profissionalId] } : {}),
-          ...(precisaConsentir ? { consentimento_lgpd_em: agora } : {}),
-        });
-      }
+      const atualizacaoPaciente: Record<string, any> = {
+        nome_completo: nome,
+        telefone,
+        email,
+        ...(cpf ? { cpf } : {}),
+        ...(rg ? { rg } : {}),
+        ...(endereco ? { endereco } : {}),
+        ...(dataNascimento ? { data_nascimento: dataNascimento } : {}),
+        ...(objetivo ? { objetivo } : {}),
+        ...(alergias ? { alergias } : {}),
+        ...(medicamentos ? { medicamentos } : {}),
+        ...(observacoes ? { observacoes } : {}),
+        ...(historico ? { historico } : {}),
+        ...(precisaVincular ? { profissional_ids: [...ids, profissionalId] } : {}),
+        ...(precisaConsentir ? { consentimento_lgpd_em: agora } : {}),
+      };
+      pacienteFinal = await base44.asServiceRole.entities.Paciente.update(paciente.id, atualizacaoPaciente);
     }
 
     if (consentimento && !pacienteFinal?.consentimento_lgpd_em) {
