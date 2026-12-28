@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import PrivateImage from "@/components/PrivateImage";
 import StatusBadge from "@/components/StatusBadge";
-import { CalendarDays, Clock, Loader2, LogIn, MapPin, Stethoscope, Video } from "lucide-react";
+import { CalendarDays, Clock, Loader2, LogIn, MapPin, Stethoscope, Video, RefreshCw } from "lucide-react";
 
 const formatCurrency = (v) => `R$ ${Number(v || 0).toFixed(2)}`;
 const formatDate = (d) => (d ? new Date(d + "T00:00").toLocaleDateString("pt-BR") : "");
@@ -14,6 +14,8 @@ export default function PortalPaciente() {
   const [profissional, setProfissional] = useState(null);
   const [consultas, setConsultas] = useState([]);
   const [erro, setErro] = useState("");
+  const [atualizando, setAtualizando] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const codigo = new URLSearchParams(window.location.search).get("indicacao");
   const retorno = "/portal" + (codigo ? "?indicacao=" + encodeURIComponent(codigo) : "");
 
@@ -35,6 +37,7 @@ export default function PortalPaciente() {
         else setErro("Não foi possível carregar o vínculo. Tente novamente.");
       } finally {
         setLoading(false);
+        setAtualizando(false);
       }
     };
     load();
@@ -43,7 +46,7 @@ export default function PortalPaciente() {
     };
     window.addEventListener("base44:realtime", handleRealtime);
     return () => window.removeEventListener("base44:realtime", handleRealtime);
-  }, [codigo]);
+  }, [codigo, refreshKey]);
 
   if (loading) {
     return (
@@ -73,8 +76,20 @@ export default function PortalPaciente() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <h1 className="font-display text-2xl font-bold text-slate-800 mb-1">Meu portal</h1>
-      <p className="text-sm text-slate-500 mb-5">Acompanhe suas consultas.</p>
+      <div className="flex items-start justify-between gap-3 mb-5">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-slate-800 mb-1">Meu portal</h1>
+          <p className="text-sm text-slate-500">Acompanhe suas consultas agendadas e anteriores.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => { setAtualizando(true); setRefreshKey((v) => v + 1); }}
+          disabled={atualizando}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-60"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${atualizando ? "animate-spin" : ""}`} /> Atualizar
+        </button>
+      </div>
 
       {erro && <p className="text-sm text-rose-600 mb-4">{erro}</p>}
       {profissional ? (
@@ -116,13 +131,14 @@ export default function PortalPaciente() {
             <div key={c.id} className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <span className="flex items-center gap-1 text-sm font-bold text-emerald-600">
-                      <Clock className="w-3.5 h-3.5" /> {c.horario}
+                      <Clock className="w-3.5 h-3.5" /> {c.horario || "Horário a confirmar"}
                     </span>
                     <span className="text-xs text-slate-400">{formatDate(c.data)}</span>
                   </div>
-                  <p className="font-semibold text-slate-800 text-sm">{c.tipo_consulta}</p>
+                  <p className="font-semibold text-slate-800 text-sm">{c.tipo_consulta || "Consulta"}</p>
+                  {c.profissional_nome && <p className="text-xs text-slate-500 mt-1">Profissional: {c.profissional_nome}</p>}
                   <div className="flex items-center gap-3 mt-2 flex-wrap">
                     <span className="flex items-center gap-1 text-xs text-slate-500">
                       {c.modalidade === "online" ? <Video className="w-3.5 h-3.5" /> : <MapPin className="w-3.5 h-3.5" />}
@@ -133,7 +149,7 @@ export default function PortalPaciente() {
                 </div>
                 <StatusBadge status={c.status} />
               </div>
-              {c.status === "PAGA" && c.meet_link && (
+              {c.status === "PAGA" && c.modalidade === "online" && c.meet_link && (
                 <a
                   href={c.meet_link}
                   target="_blank"
