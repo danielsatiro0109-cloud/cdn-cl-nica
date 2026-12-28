@@ -73,6 +73,17 @@ export default function UsuariosPermissoes() {
     }
   };
 
+  const nomeUsuario = (u) => {
+    const valido = (v) => typeof v === "string" && v.trim() && !v.includes("@");
+    const email = String(u.email || "").trim().toLowerCase();
+    const cadastro = [...profissionais, ...pacientes].find(p =>
+      (u.data?.profissional_id && p.id === u.data.profissional_id) ||
+      (u.data?.paciente_id && p.id === u.data.paciente_id) ||
+      (email && String(p.email || "").trim().toLowerCase() === email)
+    );
+    return [u.data?.nome_completo, cadastro?.nome_completo, u.full_name].find(valido) || "";
+  };
+
   const handleProfissionalIdChange = (userId, profId) =>
     atualizarUsuario(userId, { profissional_id: profId });
 
@@ -177,11 +188,11 @@ export default function UsuariosPermissoes() {
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
                     <span className="text-sm font-bold text-emerald-700">
-                      {(u.full_name || u.email || "?").charAt(0).toUpperCase()}
+                      {(nomeUsuario(u) || "?").charAt(0).toUpperCase()}
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-800 truncate">{u.full_name || u.email}</p>
+                    <p className="text-sm font-medium text-slate-800 truncate">{nomeUsuario(u) || "Nome completo não informado"}</p>
                     <p className="text-xs text-slate-400 truncate">{u.email}</p>
                   </div>
                 </div>
@@ -227,7 +238,7 @@ export default function UsuariosPermissoes() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-2 mt-3">
-                <button disabled={updating === u.id} onClick={() => setEditando({ ...u, role: u.role || "paciente", ativo: u.ativo !== false, profissional_id: u.data?.profissional_id || u.profissional_id || "" })} className="inline-flex items-center gap-1 rounded-lg bg-blue-50 text-blue-700 px-3 py-1.5 text-xs"><Pencil size={14}/> Editar</button>
+                <button disabled={updating === u.id} onClick={() => setEditando({ ...u, nome_completo: nomeUsuario(u), role: u.role || "paciente", ativo: u.ativo !== false, profissional_id: u.data?.profissional_id || u.profissional_id || "" })} className="inline-flex items-center gap-1 rounded-lg bg-blue-50 text-blue-700 px-3 py-1.5 text-xs"><Pencil size={14}/> Editar</button>
                 <button disabled={updating === u.id || u.id === meuId} onClick={() => excluirUsuario(u)} className="inline-flex items-center gap-1 rounded-lg bg-rose-50 text-rose-700 px-3 py-1.5 text-xs disabled:opacity-40"><Trash2 size={14}/> Excluir</button>
               </div>
             </div>
@@ -237,10 +248,12 @@ export default function UsuariosPermissoes() {
       {editando && <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Editar usuário">
         <form className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3" onSubmit={async e => {
           e.preventDefault();
-          const ok = await atualizarUsuario(editando.id, { role: editando.role, ativo: editando.ativo, ...(editando.role === "profissional" ? { profissional_id: editando.profissional_id } : {}) });
+          const ok = await atualizarUsuario(editando.id, { nome_completo: editando.nome_completo, role: editando.role, ativo: editando.ativo, ...(editando.role === "profissional" ? { profissional_id: editando.profissional_id } : {}) });
           if (ok) setEditando(null);
         }}>
-          <h2 className="font-semibold">Editar usuário</h2><p className="text-sm">{editando.full_name || editando.email}</p>
+          <h2 className="font-semibold">Editar usuário</h2>
+          <label className="block text-sm">Nome completo<input required minLength={3} className="block w-full border rounded-lg p-2" value={editando.nome_completo} onChange={e => setEditando({ ...editando, nome_completo: e.target.value })} /></label>
+          <p className="text-sm text-slate-500">E-mail: {editando.email}</p>
           <label className="block text-sm">Papel<select className="block w-full border rounded-lg p-2" value={editando.role} onChange={e => setEditando({ ...editando, role: e.target.value })}>{roleOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
           {editando.role === "profissional" && <label className="block text-sm">Profissional vinculado<select className="block w-full border rounded-lg p-2" value={editando.profissional_id} onChange={e => setEditando({ ...editando, profissional_id: e.target.value })}><option value="">Sem vínculo</option>{profissionais.map(p => <option key={p.id} value={p.id}>{p.nome_completo}</option>)}</select></label>}
           <label className="flex gap-2 text-sm"><input type="checkbox" checked={editando.ativo} onChange={e => setEditando({ ...editando, ativo: e.target.checked })}/> Ativo</label>
