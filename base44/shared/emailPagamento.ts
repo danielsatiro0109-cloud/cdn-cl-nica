@@ -1,3 +1,5 @@
+import { elegivel, obterAnamnese } from './anamnese.ts';
+
 // Comprovante oficial de pagamento do PORTAL NUTRICLIN.
 // Documento informativo emitido pelo portal; não substitui nota fiscal nem recibo fiscal.
 function formatarData(valor) {
