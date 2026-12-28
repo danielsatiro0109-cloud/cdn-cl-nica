@@ -10,7 +10,7 @@ import { LINK_CADASTRO_PACIENTE } from "@/lib/appLinks";
 import { useUserRole } from "@/hooks/useUserRole";
 
 export default function Home() {
-  const { user, role, profissionalId } = useUserRole();
+  const { user, role } = useUserRole();
   const isProfissional = role === "profissional";
   const isPaciente = role === "paciente";
   const [profissionalAtual, setProfissionalAtual] = useState(null);
@@ -26,7 +26,7 @@ export default function Home() {
     setCarregandoNomeProfissional(true);
     setErroNomeProfissional("");
     try {
-      const idVinculado = user?.data?.profissional_id || user?.profissional_id || profissionalId;
+      const idVinculado = user?.data?.profissional_id;
       let profissional = null;
       if (idVinculado) {
         try {
@@ -44,7 +44,7 @@ export default function Home() {
       }
       setProfissionalAtual(profissional);
       return profissional.nome_completo.trim();
-    } catch (error) {
+    } catch {
       setProfissionalAtual(null);
       setErroNomeProfissional("Não foi possível localizar seu Nome completo no cadastro de profissional. Peça à administração para conferir o vínculo da sua conta.");
       return "";
