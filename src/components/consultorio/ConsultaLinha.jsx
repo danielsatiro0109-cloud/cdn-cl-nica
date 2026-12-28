@@ -1,11 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Clock, Loader2, MessageCircle, RefreshCw, Video } from "lucide-react";
+import { Clock, Loader2, RefreshCw, Video } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 
 export default function ConsultaLinha({ consulta, onGerarLink, gerando, nutricionista }) {
-  const telefone = String(consulta.paciente_telefone || "").replace(/\D/g, "");
-  const whatsapp = telefone ? `https://wa.me/55${telefone}` : null;
   const podeEntrar = consulta.status === "PAGA" && consulta.meet_link;
 
   return (
@@ -20,16 +18,6 @@ export default function ConsultaLinha({ consulta, onGerarLink, gerando, nutricio
           </div>
           <p className="font-semibold text-slate-800 text-sm mt-1 truncate">{consulta.paciente_nome}</p>
           <p className="text-xs text-slate-500">{consulta.tipo_consulta || "Consulta"}</p>
-          {whatsapp && (
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#1a9c50] mt-2 hover:underline"
-            >
-              <MessageCircle className="w-3.5 h-3.5" /> {consulta.paciente_telefone}
-            </a>
-          )}
         </div>
         <StatusBadge status={consulta.status} />
       </div>
@@ -44,7 +32,7 @@ export default function ConsultaLinha({ consulta, onGerarLink, gerando, nutricio
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs bg-teal-500 text-white px-3 py-1.5 rounded-lg font-medium hover:bg-teal-600 transition-all"
             >
-              <Video className="w-3.5 h-3.5" /> Entrar no Meet
+              <Video className="w-3.5 h-3.5" /> Entrar na videochamada
             </a>
           )}
           {!consulta.meet_link && (
