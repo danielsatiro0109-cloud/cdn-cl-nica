@@ -6,6 +6,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
+import RealtimeDataSync from '@/components/RealtimeDataSync';
 // Add page imports here
 import Layout from '@/components/Layout';
 import Home from './pages/Home';
@@ -113,6 +114,7 @@ function App() {
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
+          <RealtimeDataSync />
           <ScrollToTop />
           <AuthenticatedApp />
         </Router>
