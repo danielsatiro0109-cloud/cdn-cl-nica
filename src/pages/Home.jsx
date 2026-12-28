@@ -10,7 +10,7 @@ import { LINK_CADASTRO_PACIENTE } from "@/lib/appLinks";
 import { useUserRole } from "@/hooks/useUserRole";
 
 export default function Home() {
-  const { user, role, profissionalId } = useUserRole();
+  const { user, role } = useUserRole();
   const isProfissional = role === "profissional";
   const isPaciente = role === "paciente";
   const [profissionalAtual, setProfissionalAtual] = useState(null);
