@@ -57,6 +57,7 @@ export default async function (req) {
 
     const profissional = await base44.asServiceRole.entities.Profissional.get(profissionalId).catch(() => null);
     if (!profissional) return Response.json({ error: 'Profissional não encontrado.' }, { status: 404 });
+    if (profissional.ativo === false) return Response.json({ error: 'Este profissional não está aceitando novos agendamentos.' }, { status: 403 });
 
     const servico = await base44.asServiceRole.entities.Servico.get(servicoId).catch(() => null);
     if (!servico) return Response.json({ error: 'Serviço não encontrado.' }, { status: 404 });
@@ -118,6 +119,9 @@ export default async function (req) {
     const paciente = listaPacientes.find((p: any) => p.user_id === user.id) || listaPacientes.find(
       (p: any) => String(p.email || '').trim().toLowerCase() === email
     );
+    if (paciente?.profissional_indicacao_id && paciente.profissional_indicacao_id !== profissionalId) {
+      return Response.json({ error: 'Seu cadastro foi realizado por indicação e está vinculado diretamente ao profissional indicado. Se precisar alterar esse vínculo, entre em contato com a clínica.' }, { status: 403 });
+    }
 
     const agora = new Date().toISOString();
     let pacienteFinal = paciente;
