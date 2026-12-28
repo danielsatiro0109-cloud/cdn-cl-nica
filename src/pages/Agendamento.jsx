@@ -257,34 +257,71 @@ export default function Agendamento() {
     }
   };
 
-  // Mantém a tela da clínica aberta enquanto o paciente paga em outra aba.
-  // O Pix nem sempre redireciona automaticamente do Checkout Pro para a back_url.
+  // Mantém a CDN acompanhando o pagamento mesmo quando o Checkout Pro está em outra aba.
+  // Ao voltar o foco para a CDN, consulta imediatamente; isso evita depender do botão
+  // "Voltar para CDN Serviço e Comércio" do Mercado Pago.
   useEffect(() => {
     if (step !== 5 || !initPoint || !agendamento?.id) return undefined;
+
     let ativo = true;
-    let timer;
+    let timer = null;
+    let consultando = false;
+    let finalizado = false;
     let tentativas = 0;
-    const consultar = async () => {
-      if (!ativo || tentativas >= 45) return;
+
+    const agendarConsulta = (atraso) => {
+      if (!ativo || finalizado) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(consultarPagamento, atraso);
+    };
+
+    const consultarPagamento = async () => {
+      if (!ativo || finalizado || consultando) return;
+      consultando = true;
       tentativas += 1;
       try {
         const resposta = await base44.functions.invoke("verificarPagamentoRetorno", { consulta_id: agendamento.id });
         const dados = resposta?.data || resposta || {};
+
         if (dados.status === "aprovado") {
+          finalizado = true;
           navigate(`/pagamento/sucesso?external_reference=${encodeURIComponent(agendamento.id)}`, { replace: true });
           return;
         }
         if (dados.status === "falha") {
+          finalizado = true;
           navigate(`/pagamento/falha?external_reference=${encodeURIComponent(agendamento.id)}`, { replace: true });
           return;
         }
       } catch (error) {
         console.warn("Ainda não foi possível consultar a confirmação do pagamento.", error);
+      } finally {
+        consultando = false;
       }
-      if (ativo && tentativas < 45) timer = setTimeout(consultar, 8000);
+
+      // Continua por até 20 minutos em primeiro plano; em segundo plano reduz a frequência.
+      if (ativo && !finalizado && tentativas < 240) {
+        agendarConsulta(document.visibilityState === "visible" ? 5000 : 15000);
+      }
     };
-    timer = setTimeout(consultar, 8000);
-    return () => { ativo = false; clearTimeout(timer); };
+
+    const consultarAoRetornar = () => {
+      if (document.visibilityState === "visible") agendarConsulta(250);
+    };
+
+    document.addEventListener("visibilitychange", consultarAoRetornar);
+    window.addEventListener("focus", consultarAoRetornar);
+    window.addEventListener("pageshow", consultarAoRetornar);
+
+    agendarConsulta(1500);
+
+    return () => {
+      ativo = false;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", consultarAoRetornar);
+      window.removeEventListener("focus", consultarAoRetornar);
+      window.removeEventListener("pageshow", consultarAoRetornar);
+    };
   }, [step, initPoint, agendamento?.id, navigate]);
 
   const textoCobranca = () => textoPagamento(agendamento || {}, initPoint);
