@@ -13,7 +13,7 @@ const objetivoLabels = {
 };
 
 export default function ListaPacientes() {
-  const { isAdmin } = useUserRole();
+  const { isAdmin, isProfissional } = useUserRole();
   const [pacientes, setPacientes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -46,7 +46,7 @@ export default function ListaPacientes() {
   }, []);
 
   const filtered = pacientes.filter((p) =>
-    !search || (p.nome_completo || "").toLowerCase().includes(search.toLowerCase()) || (p.telefone || "").includes(search)
+    !search || (p.nome_completo || "").toLowerCase().includes(search.toLowerCase()) || (!isProfissional && (p.telefone || "").includes(search))
   );
 
   return (
@@ -66,7 +66,7 @@ export default function ListaPacientes() {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar por nome ou telefone..."
+          placeholder={isProfissional ? "Buscar por nome..." : "Buscar por nome ou telefone..."}
           className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
         />
       </div>
@@ -96,7 +96,7 @@ export default function ListaPacientes() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-slate-800 text-sm truncate">{p.nome_completo}</h3>
                   <div className="flex items-center gap-3 mt-0.5">
-                    {p.telefone && (
+                    {!isProfissional && p.telefone && (
                       <span className="flex items-center gap-1 text-xs text-slate-400">
                         <Phone className="w-3 h-3" /> {p.telefone}
                       </span>
