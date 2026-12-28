@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { CalendarDays, CheckCircle2, Loader2 } from "lucide-react";
 import ConsultaLinha from "@/components/consultorio/ConsultaLinha";
+import GestaoDisponibilidade from "@/components/GestaoDisponibilidade";
 import { toast } from "@/components/ui/use-toast";
 
 const hojeStr = () => new Date().toISOString().split("T")[0];
@@ -153,6 +154,8 @@ export default function MeuConsultorio() {
             {profissional?.nome_completo || "Seus atendimentos"}
           </h1>
         </header>
+
+        <div className="mb-5"><GestaoDisponibilidade /></div>
 
         <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-5">
           <h2 className="font-semibold text-slate-800">Meus resultados — quinzenal</h2>
