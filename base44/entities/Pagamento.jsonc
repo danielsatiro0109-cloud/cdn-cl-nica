@@ -51,6 +51,14 @@
     "init_point": {
       "type": "string",
       "title": "Init Point (URL de checkout)"
+    },
+    "email_comprovante_enviado_em": {
+      "type": "string",
+      "title": "E-mail enviado em"
+    },
+    "email_comprovante_erro": {
+      "type": "string",
+      "title": "Erro no envio do e-mail"
     }
   },
   "required": [
