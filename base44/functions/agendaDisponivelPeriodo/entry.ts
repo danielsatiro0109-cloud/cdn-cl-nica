@@ -97,7 +97,11 @@ export default async function (req: Request): Promise<Response> {
           if (consulta.status !== 'AGUARDANDO_PAGAMENTO') return true;
           const criado = new Date(consulta.created_date).getTime();
           return !Number.isFinite(criado) || Date.now() - criado < JANELA_PENDENTE_MS;
-        }).map((consulta) => String(consulta.horario || '').slice(0, 5)));
+        }).map((consulta) => {
+          const inicio = paraMinutos(consulta.horario);
+          const duracaoExistente = Number(consulta.duracao_minutos) > 0 ? Number(consulta.duracao_minutos) : 30;
+          return { inicio, fim: inicio + duracaoExistente };
+        }));
 
         const horarios = [];
         for (const bloco of item.blocos) {
@@ -106,7 +110,7 @@ export default async function (req: Request): Promise<Response> {
           for (let minuto = inicioMinutos; minuto + duracao <= fimMinutos; minuto += duracao) {
             if (item.data === hoje.data && minuto <= hoje.minutos) continue;
             const horario = paraHora(minuto);
-            if (!ocupados.has(horario)) horarios.push(horario);
+            if (![...ocupados].some((c) => minuto < c.fim && c.inicio < minuto + duracao)) horarios.push(horario);
           }
         }
         const horariosUnicos = [...new Set(horarios)].sort();
