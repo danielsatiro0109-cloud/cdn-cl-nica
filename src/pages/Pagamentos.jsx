@@ -58,10 +58,16 @@ export default function Pagamentos() {
   };
 
   useEffect(() => {
-    base44.entities.Pagamento.list("-created_date", 200)
+    const load = () => base44.entities.Pagamento.list("-created_date", 200)
       .then(setPagamentos)
       .catch(() => setPagamentos([]))
       .finally(() => setLoading(false));
+    load();
+    const handleRealtime = (event) => {
+      if (["Pagamento", "*"].includes(event.detail?.entityName)) load();
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
   }, []);
 
   const filtered = pagamentos
