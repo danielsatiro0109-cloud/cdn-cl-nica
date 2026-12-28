@@ -99,7 +99,23 @@ export default async function (req) {
     }
 
     // Portal do paciente: somente o profissional que o indicou e as consultas dele com esse profissional.
-    const profissionalId = profissional?.id || user.data?.profissional_id || user.profissional_id || null;
+    let profissionalId = profissional?.id || user.data?.profissional_id || user.profissional_id || null;
+    // O vínculo principal também pode estar salvo no cadastro do paciente,
+    // mesmo quando o campo profissional_id da conta ainda está vazio.
+    if (!profissionalId) {
+      const email = String(user.email || '').trim().toLowerCase();
+      if (email) {
+        const encontradosPaciente = await base44.asServiceRole.entities.Paciente.filter({ email }, { limit: 10 });
+        const pacientes = lista(encontradosPaciente);
+        const pacienteVinculado = pacientes.find((item) =>
+          item.id === user.data?.paciente_id || item.id === user.paciente_id
+        ) || pacientes[0] || null;
+        const idsVinculados = Array.isArray(pacienteVinculado?.profissional_ids)
+          ? pacienteVinculado.profissional_ids.filter(Boolean)
+          : [];
+        profissionalId = idsVinculados[0] || null;
+      }
+    }
     if (!profissional) {
       profissional = profissionalId
         ? await base44.asServiceRole.entities.Profissional.get(profissionalId).catch((e) => (e.status === 404 ? null : Promise.reject(e)))
