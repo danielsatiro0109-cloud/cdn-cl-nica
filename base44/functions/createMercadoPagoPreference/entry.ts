@@ -49,6 +49,78 @@ export default async function (req) {
     if (!token) return Response.json({ error: 'Mercado Pago não configurado' }, { status: 500 });
 
     const origin = appOrigin(req);
+
+    // Pix é criado diretamente pela API de pagamentos para que o paciente
+    // permaneça na CDN e a confirmação possa ser acompanhada em tempo real.
+    if (metodo === 'pix') {
+      const existente = firstItem(await base44.asServiceRole.entities.Pagamento.filter(
+        { external_reference: consulta.id, metodo: 'pix' }, { sort: '-created_date', limit: 1 }
+      ));
+
+      if (existente?.payment_id) {
+        const pagamentoExistente = await mpRequest(token, `/v1/payments/${encodeURIComponent(existente.payment_id)}`)
+          .catch(() => null);
+        const dadosPixExistente = pagamentoExistente?.point_of_interaction?.transaction_data;
+        if (pagamentoExistente && ['pending', 'in_process'].includes(pagamentoExistente.status) && dadosPixExistente?.qr_code) {
+          return Response.json({
+            pix: {
+              payment_id: String(pagamentoExistente.id),
+              status: pagamentoExistente.status,
+              qr_code: dadosPixExistente.qr_code,
+              qr_code_base64: dadosPixExistente.qr_code_base64 || null,
+              ticket_url: dadosPixExistente.ticket_url || null,
+            },
+          });
+        }
+        if (pagamentoExistente?.status === 'approved') {
+          return Response.json({ status: 'aprovado', payment_id: String(pagamentoExistente.id) });
+        }
+      }
+
+      const emailPagador = String(body.payer_email || user.email || '').trim();
+      if (!emailPagador) return Response.json({ error: 'E-mail do pagador é obrigatório para gerar o Pix' }, { status: 400 });
+
+      const pagamentoPix = await mpRequest(token, '/v1/payments', {
+        method: 'POST',
+        body: JSON.stringify({
+          transaction_amount: Number(valor.toFixed(2)),
+          description: `Consulta - ${consulta.profissional_nome || 'Profissional'}`,
+          payment_method_id: 'pix',
+          payer: { email: emailPagador },
+          external_reference: consulta.id,
+          notification_url: `${origin}/functions/mercadopagoWebhook`,
+        }),
+        headers: { 'X-Idempotency-Key': `${consulta.id}-pix` },
+      });
+
+      const dadosPix = pagamentoPix?.point_of_interaction?.transaction_data;
+      if (!pagamentoPix?.id || !dadosPix?.qr_code) {
+        return Response.json({ error: 'O Mercado Pago não retornou o QR Code Pix. Tente novamente.' }, { status: 502 });
+      }
+
+      await base44.asServiceRole.entities.Pagamento.create({
+        consulta_id: consulta.id,
+        paciente_nome: consulta.paciente_nome,
+        profissional_id: consulta.profissional_id,
+        profissional_nome: consulta.profissional_nome,
+        valor,
+        metodo: 'pix',
+        status: pagamentoPix.status === 'approved' ? 'aprovado' : 'pendente',
+        payment_id: String(pagamentoPix.id),
+        external_reference: consulta.id,
+      });
+
+      return Response.json({
+        pix: {
+          payment_id: String(pagamentoPix.id),
+          status: pagamentoPix.status,
+          qr_code: dadosPix.qr_code,
+          qr_code_base64: dadosPix.qr_code_base64 || null,
+          ticket_url: dadosPix.ticket_url || null,
+        },
+      });
+    }
+
     const preference = {
       items: [
         {
