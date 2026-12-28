@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
 import { enviarComprovanteEmail } from '../../shared/emailPagamento.ts';
+import { notificarAnamnese } from '../../shared/notificarAnamnese.ts';
 import { gerarLinkMeetComRegistro } from '../../shared/meet.ts';
 
 function parseSignature(header) {
@@ -112,6 +113,7 @@ export default async function (req) {
           horario: consulta.horario,
         });
       }
+      await notificarAnamnese(base44, consulta).catch(() => null);
       await enviarComprovanteEmail(base44, consulta, payment).catch(() => null);
     } else if (status === 'rejected' || status === 'cancelled') {
       if (pagamento && pagamento.status !== 'cancelado') {
