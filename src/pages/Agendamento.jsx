@@ -305,42 +305,64 @@ export default function Agendamento() {
         </div>
       )}
 
-      {/* Step 2: Professional + Date & Time */}
+      {/* Step 2: Patients with a referral go directly to the professional's available dates. */}
       {step === 2 && (
         <div>
-          <label className="text-sm font-medium text-slate-700 mb-2 block">Quem vai atender? *</label>
-          {user?.role === "admin" && <p className="text-xs text-slate-500 mb-2">Todos os profissionais cadastrados. Inativos não podem receber novos agendamentos.</p>}
-          {profissionalVinculado && profissional?.id === profissionalVinculado && (
-            <p className="text-xs text-emerald-700 mb-2">Profissional da sua indicação selecionado automaticamente. Você pode escolher outro, se desejar.</p>
-          )}
-          {profissionais.length === 0 ? (
-            <div className="text-center py-6 bg-amber-50 rounded-xl border border-amber-100 mb-4">
-              <Stethoscope className="w-8 h-8 text-amber-300 mx-auto mb-2" />
-              <p className="text-xs text-amber-700">Nenhum profissional disponível no momento.</p>
-            </div>
-          ) : (
-            <div className="flex gap-3 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
-              {profissionais.map((p) => (
-                <div key={p.id} className="flex-shrink-0">
-                  <div className={p.ativo === false ? "opacity-50 pointer-events-none" : ""}>
-                    <ProfissionalCard profissional={p} selected={profissional?.id === p.id} onClick={() => { if (p.ativo !== false) { setProfissional(p); setHorario(null); } }} compact />
-                    {p.ativo === false && <p className="text-xs text-rose-600">Inativo</p>}
-                  </div>
+          {!pacienteComVinculo && (
+            <>
+              <label className="text-sm font-medium text-slate-700 mb-2 block">Quem vai atender? *</label>
+              {user?.role === "admin" && <p className="text-xs text-slate-500 mb-2">Todos os profissionais cadastrados. Inativos não podem receber novos agendamentos.</p>}
+              {profissionais.length === 0 ? (
+                <div className="text-center py-6 bg-amber-50 rounded-xl border border-amber-100 mb-4">
+                  <Stethoscope className="w-8 h-8 text-amber-300 mx-auto mb-2" />
+                  <p className="text-xs text-amber-700">Nenhum profissional disponível no momento.</p>
                 </div>
-              ))}
-            </div>
+              ) : (
+                <div className="flex gap-3 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
+                  {profissionais.map((p) => (
+                    <div key={p.id} className="flex-shrink-0">
+                      <div className={p.ativo === false ? "opacity-50 pointer-events-none" : ""}>
+                        <ProfissionalCard profissional={p} selected={profissional?.id === p.id} onClick={() => { if (p.ativo !== false) { setProfissional(p); setHorario(null); } }} compact />
+                        {p.ativo === false && <p className="text-xs text-rose-600">Inativo</p>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
 
-          <div className="mb-4">
-            <label className="text-sm font-medium text-slate-700 mb-2 block">Data</label>
-            <input
-              type="date"
-              min={todayStr()}
-              value={data}
-              onChange={(e) => setData(e.target.value)}
-              className={inputClass}
-            />
-          </div>
+          {user?.role === "admin" ? (
+            <div className="mb-4">
+              <label className="text-sm font-medium text-slate-700 mb-2 block">Data</label>
+              <input type="date" min={todayStr()} value={data} onChange={(e) => setData(e.target.value)} className={inputClass} />
+            </div>
+          ) : (
+            <div className="mb-4">
+              <label className="text-sm font-medium text-slate-700 mb-2 block">Escolha uma data disponível</label>
+              {loadingDatas ? (
+                <div className="flex justify-center py-6"><Loader2 className="w-6 h-6 animate-spin text-emerald-400" /></div>
+              ) : !profissional ? (
+                <p className="text-sm text-slate-400 py-5 text-center">Aguardando identificação do profissional.</p>
+              ) : datasDisponiveis.length === 0 ? (
+                <p className="text-sm text-slate-400 py-5 text-center">Não há datas com horários disponíveis nos próximos 60 dias.</p>
+              ) : (
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {datasDisponiveis.map((item) => {
+                    const dia = new Date(item.data + "T00:00:00");
+                    const semana = dia.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+                    const dataCurta = dia.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
+                    return (
+                      <button key={item.data} onClick={() => { setData(item.data); setHorario(null); }} className={data === item.data ? "rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-700 px-2 py-3 text-center" : "rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 px-2 py-3 text-center"}>
+                        <span className="block text-xs capitalize">{semana}</span>
+                        <span className="block text-sm font-semibold">{dataCurta}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
           <label className="text-sm font-medium text-slate-700 mb-2 block">Horários disponíveis</label>
           {!profissional ? (
             <p className="text-sm text-slate-400 py-8 text-center">Escolha um profissional para ver os horários.</p>
