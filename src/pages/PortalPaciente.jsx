@@ -13,6 +13,7 @@ export default function PortalPaciente() {
   const [loading, setLoading] = useState(true);
   const [precisaLogin, setPrecisaLogin] = useState(false);
   const [profissional, setProfissional] = useState(null);
+  const [temIndicacaoDireta, setTemIndicacaoDireta] = useState(false);
   const [consultas, setConsultas] = useState([]);
   const [erro, setErro] = useState("");
   const [atualizando, setAtualizando] = useState(false);
@@ -30,7 +31,8 @@ export default function PortalPaciente() {
           return;
         }
         const res = await base44.functions.invoke("indicacaoPaciente", { acao: "portal", codigo });
-        setProfissional(res?.data?.profissional || null);
+        setTemIndicacaoDireta(!!res?.data?.paciente?.profissional_indicacao_id);
+        setProfissional(res?.data?.profissional_indicado || res?.data?.profissional || null);
         setConsultas(res?.data?.consultas || []);
         setErro("");
         if (codigo) window.history.replaceState(null, "", "/portal");
@@ -119,7 +121,9 @@ Você ainda não está vinculado a um profissional. Escolha um profissional abai
         </div>
       )}
 
-      {(!profissional || escolhendo) ? (
+      {temIndicacaoDireta ? (
+        !profissional ? <p className="text-sm text-rose-600 mb-5">Seu vínculo por indicação precisa ser conferido pela clínica.</p> : null
+      ) : (!profissional || escolhendo) ? (
         <EscolherProfissional onEscolhido={(p) => { setProfissional(p); setEscolhendo(false); setRefreshKey(v => v + 1); }}
           onCancelar={profissional ? () => setEscolhendo(false) : undefined} />
       ) : (
