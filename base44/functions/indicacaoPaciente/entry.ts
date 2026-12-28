@@ -98,41 +98,66 @@ export default async function (req) {
       return Response.json({ profissional: publicFields(profissional) });
     }
 
-    // Portal do paciente: somente o profissional que o indicou e as consultas dele com esse profissional.
-    let profissionalId = profissional?.id || user.data?.profissional_id || user.profissional_id || null;
-    // O vínculo principal também pode estar salvo no cadastro do paciente,
-    // mesmo quando o campo profissional_id da conta ainda está vazio.
-    if (!profissionalId) {
-      const email = String(user.email || '').trim().toLowerCase();
-      if (email) {
-        const encontradosPaciente = await base44.asServiceRole.entities.Paciente.filter({ email }, { limit: 10 });
-        const pacientes = lista(encontradosPaciente);
-        const pacienteVinculado = pacientes.find((item) =>
-          item.id === user.data?.paciente_id || item.id === user.paciente_id
-        ) || pacientes[0] || null;
-        const idsVinculados = Array.isArray(pacienteVinculado?.profissional_ids)
-          ? pacienteVinculado.profissional_ids.filter(Boolean)
-          : [];
-        profissionalId = idsVinculados[0] || null;
-      }
+    // Portal do paciente: listar todas as consultas vinculadas ao cadastro do paciente,
+    // independentemente de quem realizou o agendamento ou de qual profissional atenderá.
+    const emailPaciente = String(user.email || '').trim().toLowerCase();
+    const pacientePorId = user.data?.paciente_id || user.paciente_id || null;
+    let pacienteVinculado = null;
+
+    if (pacientePorId) {
+      pacienteVinculado = await base44.asServiceRole.entities.Paciente.get(pacientePorId)
+        .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     }
-    if (!profissional) {
-      profissional = profissionalId
-        ? await base44.asServiceRole.entities.Profissional.get(profissionalId).catch((e) => (e.status === 404 ? null : Promise.reject(e)))
-        : null;
+    if (!pacienteVinculado && emailPaciente) {
+      const encontradosPaciente = await base44.asServiceRole.entities.Paciente.filter({ email: emailPaciente }, { limit: 10 });
+      const pacientes = lista(encontradosPaciente);
+      pacienteVinculado = pacientes.find((item) => String(item.email || '').trim().toLowerCase() === emailPaciente) || null;
     }
 
-    const consultas = profissionalId
-      ? await base44.asServiceRole.entities.Consulta.filter(
-          { created_by_id: user.id, profissional_id: profissionalId },
-          { sort: '-data', limit: 50 },
-        )
-      : { items: [] };
+    const idsProfissionais = new Set([
+      ...(Array.isArray(pacienteVinculado?.profissional_ids) ? pacienteVinculado.profissional_ids : []),
+      user.data?.profissional_id,
+      user.profissional_id,
+      profissional?.id,
+    ].filter(Boolean));
 
-    return Response.json({
-      profissional: profissional ? publicFields(profissional) : null,
-      consultas: lista(consultas),
-    });
+    if (!profissional && idsProfissionais.size) {
+      profissional = await base44.asServiceRole.entities.Profissional.get([...idsProfissionais][0])
+        .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+    }
+
+    const consultasEncontradas = [];
+    if (pacienteVinculado?.id) {
+      const porPaciente = await base44.asServiceRole.entities.Consulta.filter(
+        { paciente_id: pacienteVinculado.id }, { sort: '-data', limit: 100 }
+      );
+      consultasEncontradas.push(...lista(porPaciente));
+    }
+
+    // Compatibilidade com agendamentos antigos criados diretamente pela conta do paciente.
+    const porCriador = await base44.asServiceRole.entities.Consulta.filter(
+      { created_by_id: user.id }, { sort: '-data', limit: 100 }
+    );
+    consultasEncontradas.push(...lista(porCriador));
+
+    const consultasUnicas = [...new Map(consultasEncontradas.map((consulta) => [consulta.id, consulta])).values()]
+      .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')) || String(b.horario || '').localeCompare(String(a.horario || '')))
+      .slice(0, 100)
+      .map((consulta) => ({
+        id: consulta.id,
+        profissional_id: consulta.profissional_id,
+        profissional_nome: consulta.profissional_nome,
+        tipo_consulta: consulta.tipo_consulta,
+        data: consulta.data,
+        horario: consulta.horario,
+        duracao_minutos: consulta.duracao_minutos,
+        modalidade: consulta.modalidade,
+        status: consulta.status,
+        valor: consulta.valor,
+        meet_link: consulta.meet_link || null,
+      }));
+
+    return Response.json({ profissional: profissional ? publicFields(profissional) : null, consultas: consultasUnicas });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
