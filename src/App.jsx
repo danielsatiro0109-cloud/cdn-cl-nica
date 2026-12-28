@@ -10,6 +10,7 @@ import RealtimeDataSync from '@/components/RealtimeDataSync';
 // Add page imports here
 import Layout from '@/components/Layout';
 import Home from './pages/Home';
+import Relatorios from './pages/Relatorios';
 import Agendamento from './pages/Agendamento';
 import AgendaNutricionista from './pages/AgendaNutricionista';
 import MeuConsultorio from './pages/MeuConsultorio';
@@ -85,6 +86,7 @@ const AuthenticatedApp = () => {
         <Route path="/comprovantes" element={<RoleGuard allowedRoles={["admin", "recepcao", "profissional"]}><Comprovantes /></RoleGuard>} />
         <Route path="/configuracoes" element={<RoleGuard allowedRoles={["admin"]}><Configuracoes /></RoleGuard>} />
         <Route path="/usuarios" element={<RoleGuard allowedRoles={["admin"]}><UsuariosPermissoes /></RoleGuard>} />
+        <Route path="/relatorios" element={<RoleGuard allowedRoles={["admin"]}><Relatorios /></RoleGuard>} />
         <Route path="/pendencias" element={<RoleGuard allowedRoles={["admin"]}><Pendencias /></RoleGuard>} />
         <Route path="/portal" element={<PortalPaciente />} />
         <Route path="/convite" element={<RoleGuard allowedRoles={["profissional", "admin"]}><ConvitePaciente /></RoleGuard>} />
