@@ -1,8 +1,9 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Clock, Loader2, MessageCircle, RefreshCw, Video } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 
-export default function ConsultaLinha({ consulta, onGerarLink, gerando }) {
+export default function ConsultaLinha({ consulta, onGerarLink, gerando, nutricionista }) {
   const telefone = String(consulta.paciente_telefone || "").replace(/\D/g, "");
   const whatsapp = telefone ? `https://wa.me/55${telefone}` : null;
   const podeEntrar = consulta.status === "PAGA" && consulta.meet_link;
@@ -35,6 +36,7 @@ export default function ConsultaLinha({ consulta, onGerarLink, gerando }) {
 
       {(podeEntrar || consulta.status === "PAGA") && (
         <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-50">
+          {nutricionista && <Link to={"/anamnese?consulta=" + encodeURIComponent(consulta.id)} className="text-xs font-medium text-emerald-700 underline">Anamnese nutricional</Link>}
           {podeEntrar && (
             <a
               href={consulta.meet_link}
