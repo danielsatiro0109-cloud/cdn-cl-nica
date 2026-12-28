@@ -5,8 +5,6 @@ import { toast } from "@/components/ui/use-toast";
 import { AlertCircle, Check, Copy, Loader2, MessageCircle, QrCode } from "lucide-react";
 import { linkIndicacaoPaciente } from "@/lib/appLinks";
 
-const gerarCodigo = () => `pcv-${Math.random().toString(36).slice(2, 8)}`;
-
 export default function ConvitePaciente() {
   const [profissional, setProfissional] = useState(null);
   const [loading, setLoading] = useState(true);
