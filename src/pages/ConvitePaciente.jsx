@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import QrCodeImage from "@/components/QrCodeImage";
-import { useUserRole } from "@/hooks/useUserRole";
 import { toast } from "@/components/ui/use-toast";
 import { AlertCircle, Check, Copy, Loader2, MessageCircle, QrCode } from "lucide-react";
 import { linkIndicacaoPaciente } from "@/lib/appLinks";
@@ -9,32 +8,25 @@ import { linkIndicacaoPaciente } from "@/lib/appLinks";
 const gerarCodigo = () => `pcv-${Math.random().toString(36).slice(2, 8)}`;
 
 export default function ConvitePaciente() {
-  const { profissionalId } = useUserRole();
   const [profissional, setProfissional] = useState(null);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
   const [copiado, setCopiado] = useState(false);
 
   useEffect(() => {
-    if (!profissionalId) {
-      setErro("Sua conta ainda não está vinculada a um cadastro de profissional. Peça ao administrador da clínica para fazer o vínculo.");
-      setLoading(false);
-      return;
-    }
     (async () => {
       try {
-        let prof = await base44.entities.Profissional.get(profissionalId);
-        if (!prof.codigo_indicacao) {
-          prof = await base44.entities.Profissional.update(prof.id, { codigo_indicacao: gerarCodigo() });
-        }
+        const resposta = await base44.functions.invoke("indicacaoPaciente", { acao: "meu_link" });
+        const prof = resposta?.data?.profissional || null;
+        if (!prof?.codigo_indicacao) throw new Error("Link individual indisponível.");
         setProfissional(prof);
       } catch (e) {
-        setErro("Não foi possível carregar seu link de indicação.");
+        setErro(e?.response?.data?.error || e?.data?.error || "Não foi possível carregar seu link de indicação.");
       } finally {
         setLoading(false);
       }
     })();
-  }, [profissionalId]);
+  }, []);
 
   const link = profissional
     ? linkIndicacaoPaciente(profissional.codigo_indicacao)
