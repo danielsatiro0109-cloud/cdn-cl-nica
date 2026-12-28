@@ -162,7 +162,7 @@ Você ainda não está vinculado a um profissional. Escolha um profissional abai
                 </div>
                 <StatusBadge status={c.status} />
               </div>
-              {c.anamnese_disponivel && <Link to={"/anamnese?consulta=" + encodeURIComponent(c.id)} className="inline-flex mt-3 mr-3 text-sm font-medium text-emerald-700 underline">Anamnese nutricional (se aplicável)</Link>}
+              {c.anamnese_disponivel && <Link to={"/anamnese?consulta=" + encodeURIComponent(c.id)} className="inline-flex mt-3 mr-3 text-sm font-medium text-emerald-700 underline">Anamnese nutricional{c.anamnese_status === "aguardando_avaliacao" ? " — Em análise" : c.anamnese_status === "concluida" ? " — Concluída" : ""}</Link>}
               {c.status === "PAGA" && c.modalidade === "online" && c.meet_link && (
                 <a
                   href={c.meet_link}
