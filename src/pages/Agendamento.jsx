@@ -43,6 +43,7 @@ export default function Agendamento() {
   const [servicos, setServicos] = useState([]);
   const [profissionais, setProfissionais] = useState([]);
   const [profissionalVinculado, setProfissionalVinculado] = useState(null);
+  const [pacienteComVinculo, setPacienteComVinculo] = useState(false);
   const [loadingServicos, setLoadingServicos] = useState(true);
   const [selectedServico, setSelectedServico] = useState(null);
   const [profissional, setProfissional] = useState(null);
@@ -82,6 +83,7 @@ export default function Agendamento() {
             if (itens.length < 100) break;
           }
           setProfissionais(todos);
+          setPacienteComVinculo(false);
           const registrosPaciente = await base44.entities.Paciente
             .filter({ email: usuario.email }, { limit: 1 })
             .catch(() => []);
@@ -92,10 +94,10 @@ export default function Agendamento() {
         }
         // Recupera o profissional principal da indicação para pré-selecionar a agenda.
         const vinculo = await base44.functions.invoke("indicacaoPaciente", { acao: "portal" }).catch(() => null);
-        const profissionalDoVinculo = vinculo?.data?.profissional || null;
+        const profissionalDoVinculo = vinculo?.data?.profissional_indicado || null;
+        const possuiIndicacao = !!(vinculo?.data?.paciente?.profissional_indicacao_id || profissionalDoVinculo?.id);
         setProfissionalVinculado(profissionalDoVinculo?.id || null);
-        // O paciente sempre pode escolher entre os profissionais ativos do catálogo.
-        // Se houver indicação/vínculo, ela serve apenas como sugestão inicial; não bloqueia a escolha.
+        setPacienteComVinculo(possuiIndicacao);
         const catalogo = await base44.functions.invoke("indicacaoPaciente", { acao: "catalogo" }).catch(() => null);
         const listaCatalogo = catalogo?.data?.profissionais || [];
         const listaComIndicacao = profissionalDoVinculo?.id && !listaCatalogo.some((p) => p.id === profissionalDoVinculo.id)
@@ -103,6 +105,7 @@ export default function Agendamento() {
           : listaCatalogo;
         setProfissionais(listaComIndicacao);
         if (profissionalDoVinculo?.id) setProfissional(profissionalDoVinculo);
+        else setProfissional(null);
         // O portal recupera o cadastro completo do paciente com permissão segura
         // (inclusive quando o registro foi criado pela clínica).
         let existente = vinculo?.data?.paciente || null;
@@ -211,9 +214,6 @@ export default function Agendamento() {
       ? (datasDisponiveis.find((item) => item.data === data)?.horarios || [])
       : horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s))
     : [];
-  // A indicação não restringe o paciente: ele pode selecionar qualquer profissional ativo.
-  const pacienteComVinculo = false;
-
   const dadosPacienteOk =
     paciente.nome_completo.trim().length > 2 &&
     paciente.telefone.replace(/\D/g, "").length >= 10 &&
@@ -417,6 +417,12 @@ export default function Agendamento() {
       {/* Step 2: Patients with a referral go directly to the professional's available dates. */}
       {step === 2 && (
         <div>
+          {pacienteComVinculo && (
+            <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <p className="text-sm font-semibold text-emerald-800">Atendimento por indicação</p>
+              <p className="text-sm text-emerald-700 mt-1">Seu cadastro está vinculado diretamente a {profissional?.nome_completo || "um profissional indicado"}. O agendamento seguirá com esse profissional.</p>
+            </div>
+          )}
           {!pacienteComVinculo && (
             <>
               <label className="text-sm font-medium text-slate-700 mb-2 block">Quem vai atender? *</label>
