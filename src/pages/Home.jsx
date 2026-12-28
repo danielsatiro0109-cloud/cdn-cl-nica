@@ -20,18 +20,14 @@ export default function Home() {
   const [convitePacienteOpen, setConvitePacienteOpen] = useState(false);
 
   useEffect(() => {
-    if (!isProfissional) return;
+    if (!isProfissional || !user?.email) return;
     let ativo = true;
     const carregarNomeProfissional = async () => {
       try {
-        let profissional = null;
-        if (profissionalId) {
-          profissional = await base44.entities.Profissional.get(profissionalId).catch(() => null);
-        }
-        if (!profissional?.nome_completo && user?.email) {
-          const correspondentes = await base44.entities.Profissional.filter({ email: user.email }).catch(() => []);
-          profissional = correspondentes.find((item) => item.nome_completo) || profissional;
-        }
+        const correspondentes = await base44.entities.Profissional.filter({
+          email: user.email.trim()
+        });
+        const profissional = correspondentes.find((item) => item.nome_completo?.trim()) || null;
         if (ativo) setProfissionalAtual(profissional);
       } catch {
         if (ativo) setProfissionalAtual(null);
@@ -39,7 +35,7 @@ export default function Home() {
     };
     carregarNomeProfissional();
     return () => { ativo = false; };
-  }, [isProfissional, profissionalId, user?.email]);
+  }, [isProfissional, user?.email]);
 
   const nomeProfissional = profissionalAtual?.nome_completo || "";
   const mensagemIndicacaoPaciente = isProfissional
