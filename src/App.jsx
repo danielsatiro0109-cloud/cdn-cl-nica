@@ -37,6 +37,7 @@ import ResetPassword from './pages/ResetPassword';
 import Mfa from './pages/Mfa';
 import Indicacao from './pages/Indicacao';
 import PortalPaciente from './pages/PortalPaciente';
+import AnamneseNutricional from './pages/AnamneseNutricional';
 import ConvitePaciente from './pages/ConvitePaciente';
 import SejaProfissional from './pages/SejaProfissional';
 import SejaPaciente from './pages/SejaPaciente';
@@ -93,6 +94,7 @@ const AuthenticatedApp = () => {
         <Route path="/relatorios" element={<RoleGuard allowedRoles={["admin"]}><Relatorios /></RoleGuard>} />
         <Route path="/pendencias" element={<RoleGuard allowedRoles={["admin"]}><Pendencias /></RoleGuard>} />
         <Route path="/portal" element={<PortalPaciente />} />
+        <Route path="/anamnese" element={<AnamneseNutricional />} />
         <Route path="/convite" element={<RoleGuard allowedRoles={["profissional", "admin"]}><ConvitePaciente /></RoleGuard>} />
       </Route>
       <Route path="/indicacao/:codigo" element={<Indicacao />} />
