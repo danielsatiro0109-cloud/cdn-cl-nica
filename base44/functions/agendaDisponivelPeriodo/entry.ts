@@ -1,8 +1,25 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
 const DIAS = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
-const STATUS_BLOQUEIA = ['SOLICITADA', 'AGUARDANDO_PAGAMENTO', 'PAGA', 'CONCLUIDA'];
+const STATUS_BLOQUEIA = ['SOLICITADA', 'ACEITA', 'AGUARDANDO_PAGAMENTO', 'PAGA', 'CONCLUIDA'];
 const JANELA_PENDENTE_MS = 30 * 60 * 1000;
+
+const dataHoraLocal = (timeZone) => {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date());
+  const valor = Object.fromEntries(partes.map((p) => [p.type, p.value]));
+  return {
+    data: `${valor.year}-${valor.month}-${valor.day}`,
+    minutos: Number(valor.hour) * 60 + Number(valor.minute),
+  };
+};
 
 const paraMinutos = (hora) => {
   const [h, m] = String(hora || '00:00').split(':').map(Number);
@@ -26,6 +43,9 @@ export default async function (req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const profissionalId = String(body.profissional_id || '').trim();
     const duracao = Math.max(5, Math.min(240, Number(body.duracao_minutos || 30)));
+    let timeZone = String(body.timezone || 'America/Manaus');
+    try { new Intl.DateTimeFormat('pt-BR', { timeZone }).format(new Date()); }
+    catch { timeZone = 'UTC'; }
     if (!profissionalId) return Response.json({ error: 'Profissional não informado.' }, { status: 400 });
 
     const profissional = await base44.asServiceRole.entities.Profissional.get(profissionalId)
@@ -34,17 +54,23 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: 'Profissional não encontrado ou inativo.' }, { status: 404 });
     }
 
-    const encontrados = await base44.asServiceRole.entities.Disponibilidade.filter(
+    let encontrados = await base44.asServiceRole.entities.Disponibilidade.filter(
       { profissional_id: profissionalId },
-      { limit: 100 }
+      { limit: 500 }
     );
-    const disponibilidades = lista(encontrados);
-    if (!disponibilidades.length) return Response.json({ datas: [] });
+    let disponibilidades = lista(encontrados);
+    // Compatibilidade com registros antigos: recupera pela listagem e filtra pelo ID canônico.
+    if (!disponibilidades.length) {
+      const todos = await base44.asServiceRole.entities.Disponibilidade.list();
+      disponibilidades = lista(todos).filter((item) => String(item.profissional_id || '') === profissionalId);
+    }
+    if (!disponibilidades.length) return Response.json({ datas: [], profissional_id: profissionalId });
 
-    const hoje = new Date();
+    const hoje = dataHoraLocal(timeZone);
+    const [ano, mes, diaMes] = hoje.data.split('-').map(Number);
     const datasCandidatas = [];
     for (let offset = 0; offset < 60; offset++) {
-      const dia = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), hoje.getUTCDate() + offset));
+      const dia = new Date(Date.UTC(ano, mes - 1, diaMes + offset));
       const diaSemana = DIAS[dia.getUTCDay()];
       if (!disponibilidades.some((bloco) => bloco.dia_semana === diaSemana)) continue;
       datasCandidatas.push({
@@ -78,6 +104,7 @@ export default async function (req: Request): Promise<Response> {
           const inicioMinutos = paraMinutos(bloco.horario_inicio);
           const fimMinutos = paraMinutos(bloco.horario_fim);
           for (let minuto = inicioMinutos; minuto + duracao <= fimMinutos; minuto += duracao) {
+            if (item.data === hoje.data && minuto <= hoje.minutos) continue;
             const horario = paraHora(minuto);
             if (!ocupados.has(horario)) horarios.push(horario);
           }
