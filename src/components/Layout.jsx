@@ -19,6 +19,7 @@ const allMenuItems = [
   { to: "/comprovantes", label: "Comprovantes", icon: Receipt, roles: ["admin", "recepcao"] },
   { to: "/configuracoes", label: "Configurações", icon: Settings, roles: ["admin"] },
   { to: "/usuarios", label: "Usuários", icon: UserCog, roles: ["admin"] },
+  { to: "/relatorios", label: "Relatórios", icon: Activity, roles: ["admin"] },
   { to: "/pendencias", label: "Pendências", icon: AlertCircle, roles: ["admin"] },
 ];
 
