@@ -1,0 +1,34 @@
+{
+  "name": "Receituario",
+  "type": "object",
+  "properties": {
+    "paciente_id": { "type": "string", "title": "ID do paciente" },
+    "paciente_nome": { "type": "string", "title": "Paciente" },
+    "paciente_email": { "type": "string", "title": "E-mail do paciente" },
+    "profissional_id": { "type": "string", "title": "ID do profissional" },
+    "profissional_nome": { "type": "string", "title": "Profissional" },
+    "crn": { "type": "string", "title": "CRN" },
+    "tipo": { "type": "string", "enum": ["fitoterapico", "planta_in_natura"], "title": "Tipo" },
+    "prescricao_json": { "type": "string", "title": "Dados estruturados da prescrição" },
+    "pdf_rascunho_uri": { "type": "string", "title": "PDF original privado" },
+    "pdf_assinado_uri": { "type": "string", "title": "PDF assinado privado" },
+    "status": { "type": "string", "enum": ["RASCUNHO", "AGUARDANDO_ASSINATURA", "AGUARDANDO_VALIDACAO", "VALIDADA", "ENVIADA", "CANCELADA"], "default": "RASCUNHO", "title": "Status" },
+    "validacao_assinatura": { "type": "string", "enum": ["NAO_VALIDADA", "VALIDADA_MANUALMENTE", "REJEITADA"], "default": "NAO_VALIDADA", "title": "Validação da assinatura" },
+    "validacao_por": { "type": "string", "title": "Administrador que validou" },
+    "validacao_em": { "type": "string", "format": "date-time", "title": "Data da validação" },
+    "observacao_validacao": { "type": "string", "title": "Evidência/observação da validação" },
+    "compartilhar_farmacia": { "type": "boolean", "default": false, "title": "Enviar à farmácia" },
+    "autorizacao_farmacia": { "type": "boolean", "default": false, "title": "Autorização para compartilhar com farmácia" },
+    "farmacia_nome": { "type": "string", "title": "Farmácia" },
+    "farmacia_email": { "type": "string", "title": "E-mail da farmácia" },
+    "eventos": { "type": "array", "items": { "type": "object" }, "title": "Trilha de auditoria" },
+    "enviado_em": { "type": "string", "format": "date-time", "title": "Data do envio" }
+  },
+  "required": ["paciente_id", "paciente_nome", "profissional_id", "tipo", "prescricao_json", "status"],
+  "rls": {
+    "read": { "user_condition": { "role": "admin" } },
+    "create": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -61,6 +61,13 @@
         }
       }
     },
+    "crn": { "type": "string", "title": "Número do CRN" },
+    "crn_ativo": { "type": "boolean", "default": false, "title": "CRN ativo validado" },
+    "crn_validado_em": { "type": "string", "format": "date-time", "title": "Data da validação do CRN" },
+    "fitoterapia_status": { "type": "string", "enum": ["PENDENTE", "APROVADA", "REJEITADA"], "default": "PENDENTE", "title": "Habilitação em Fitoterapia" },
+    "fitoterapia_documento_uri": { "type": "string", "title": "Comprovante de habilitação em Fitoterapia" },
+    "fitoterapia_validada_em": { "type": "string", "format": "date-time", "title": "Data da validação da habilitação" },
+    "fitoterapia_observacao_validacao": { "type": "string", "title": "Evidência da validação documental" },
     "whatsapp": {
       "type": "string",
       "title": "WhatsApp"
