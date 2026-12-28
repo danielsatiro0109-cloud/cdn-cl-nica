@@ -76,6 +76,10 @@
     "user_id": {
       "type": "string",
       "title": "ID da conta de acesso vinculada"
+    },
+    "profissional_indicacao_id": {
+      "type": "string",
+      "title": "Profissional de indica\u00e7\u00e3o (v\u00ednculo direto)"
     }
   },
   "required": [
