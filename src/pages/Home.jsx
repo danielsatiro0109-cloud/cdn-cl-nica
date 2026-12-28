@@ -6,7 +6,7 @@ import { HeartPulse, CalendarPlus, Apple, Stethoscope, UserPlus, Users } from "l
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ConviteProfissionalCard from "@/components/ConviteProfissionalCard";
 import ConviteLinkCard from "@/components/ConviteLinkCard";
-import { LINK_CADASTRO_PACIENTE } from "@/lib/appLinks";
+import { LINK_CADASTRO_PACIENTE, linkIndicacaoPaciente } from "@/lib/appLinks";
 import { useUserRole } from "@/hooks/useUserRole";
 
 export default function Home() {
@@ -14,6 +14,7 @@ export default function Home() {
   const isProfissional = role === "profissional";
   const isPaciente = role === "paciente";
   const [profissionalAtual, setProfissionalAtual] = useState(null);
+  const [erroConvite, setErroConvite] = useState("");
   const [profissionais, setProfissionais] = useState([]);
   const [loading, setLoading] = useState(true);
   const [conviteOpen, setConviteOpen] = useState(false);
@@ -22,22 +23,30 @@ export default function Home() {
   useEffect(() => {
     if (!isProfissional || !user?.email) return;
     let ativo = true;
-    const carregarNomeProfissional = async () => {
+    const carregarProfissional = async () => {
       try {
-        const correspondentes = await base44.entities.Profissional.filter({
-          email: user.email.trim()
-        });
-        const profissional = correspondentes.find((item) => item.nome_completo?.trim()) || null;
-        if (ativo) setProfissionalAtual(profissional);
-      } catch {
-        if (ativo) setProfissionalAtual(null);
+        const resposta = await base44.functions.invoke("indicacaoPaciente", { acao: "meu_link" });
+        const profissional = resposta?.data?.profissional || null;
+        if (!profissional?.codigo_indicacao) throw new Error("Não foi possível gerar o link individual.");
+        if (ativo) {
+          setProfissionalAtual(profissional);
+          setErroConvite("");
+        }
+      } catch (e) {
+        if (ativo) {
+          setProfissionalAtual(null);
+          setErroConvite(e?.response?.data?.error || e?.data?.error || "Não foi possível preparar seu link de indicação.");
+        }
       }
     };
-    carregarNomeProfissional();
+    carregarProfissional();
     return () => { ativo = false; };
   }, [isProfissional, user?.email]);
 
   const nomeProfissional = profissionalAtual?.nome_completo || "";
+  const linkConviteProfissional = profissionalAtual?.codigo_indicacao
+    ? linkIndicacaoPaciente(profissionalAtual.codigo_indicacao)
+    : "";
   const mensagemIndicacaoPaciente = isProfissional
     ? `Olá! Tudo bem? 😊\n\nAqui é o(a) Dr(a). ${nomeProfissional}.\n\nEstou utilizando um novo aplicativo para realizar meus atendimentos online: a CDN-CLÍNICA VIRTUAL.\n\nPor meio dele, você poderá realizar seu cadastro e ter acesso às informações necessárias para agendar seu atendimento comigo.\n\nSerá um prazer cuidar de você!\n\nAcesse o link e faça seu cadastro:`
     : "Olá! Cadastre seus dados na CDN-CLÍNICA VIRTUAL:";
@@ -199,12 +208,27 @@ export default function Home() {
           <DialogHeader>
             <DialogTitle className="font-display text-lg">Indique um paciente</DialogTitle>
           </DialogHeader>
-          <ConviteLinkCard
-            link={LINK_CADASTRO_PACIENTE}
-            titulo="Link e QR Code de cadastro de paciente"
-            descricao="Compartilhe com o paciente para ele mesmo preencher os dados."
-            whatsappTexto={mensagemIndicacaoPaciente}
-          />
+{isProfissional ? (
+            linkConviteProfissional ? (
+              <ConviteLinkCard
+                link={linkConviteProfissional}
+                titulo="Link e QR Code de indicação do paciente"
+                descricao="Este link identifica seu cadastro profissional e vincula o paciente à sua carteira após criar ou acessar a conta."
+                whatsappTexto={mensagemIndicacaoPaciente}
+              />
+            ) : (
+              <p className="text-sm text-rose-600 bg-rose-50 rounded-xl p-4">
+                {erroConvite || "Preparando seu link individual..."}
+              </p>
+            )
+          ) : (
+            <ConviteLinkCard
+              link={LINK_CADASTRO_PACIENTE}
+              titulo="Link e QR Code de cadastro de paciente"
+              descricao="Compartilhe com o paciente para ele mesmo preencher os dados."
+              whatsappTexto={mensagemIndicacaoPaciente}
+            />
+          )}
           <Link
             to="/seja-paciente"
             className="flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium text-sm py-3 rounded-xl hover:bg-emerald-600 transition-all"
