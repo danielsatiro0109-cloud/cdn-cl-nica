@@ -33,10 +33,16 @@ export default function ListaPacientes() {
   };
 
   useEffect(() => {
-    base44.entities.Paciente.list("-created_date")
+    const load = () => base44.entities.Paciente.list("-created_date")
       .then(setPacientes)
       .catch(() => setPacientes([]))
       .finally(() => setLoading(false));
+    load();
+    const handleRealtime = (event) => {
+      if (["Paciente", "*"].includes(event.detail?.entityName)) load();
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
   }, []);
 
   const filtered = pacientes.filter((p) =>
