@@ -664,6 +664,7 @@ export default function Agendamento() {
           {initPoint && (
             <div className="mt-4 bg-white rounded-2xl border border-emerald-100 p-4 shadow-sm">
               <p className="text-xs font-semibold text-emerald-700 mb-1">Link de pagamento pronto</p>
+              <p className="text-[11px] text-slate-500 mb-3">Após pagar, esta tela da CDN verificará a confirmação automaticamente e abrirá o comprovante da consulta. Mantenha esta aba aberta.</p>
               <p className="text-[11px] text-slate-500 break-all mb-3">{initPoint}</p>
               <div className="flex flex-wrap gap-2">
                 <button
