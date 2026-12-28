@@ -119,6 +119,38 @@ export default function Agendamento() {
     }).finally(() => setLoadingSlots(false));
   }, [profissional, data]);
 
+  useEffect(() => {
+    const handleRealtime = async (event) => {
+      const entityName = event.detail?.entityName;
+      if (entityName === "Servico") {
+        const lista = await base44.entities.Servico.filter({ ativo: true }).catch(() => []);
+        setServicos(Array.isArray(lista) ? lista : (lista?.items || []));
+      }
+      if (entityName === "Profissional") {
+        let lista = [];
+        if (user?.role === "admin") {
+          const pagina = await base44.entities.Profissional.list("nome_completo", 100).catch(() => []);
+          lista = Array.isArray(pagina) ? pagina : (pagina?.items || []);
+        } else {
+          const res = await base44.entities.Profissional.filter({ ativo: true }).catch(() => []);
+          lista = Array.isArray(res) ? res : (res?.items || []);
+        }
+        setProfissionais(lista);
+      }
+      if (["Disponibilidade", "Consulta"].includes(entityName) && profissional?.id && data) {
+        const [disp, ocupados] = await Promise.all([
+          base44.entities.Disponibilidade.filter({ profissional_id: profissional.id }).catch(() => []),
+          base44.functions.invoke("horariosOcupados", { profissional_id: profissional.id, data })
+            .then((res) => res?.data?.ocupados || []).catch(() => []),
+        ]);
+        setDisponibilidades(Array.isArray(disp) ? disp : (disp?.items || []));
+        setHorariosOcupados(ocupados);
+      }
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
+  }, [profissional, data, user]);
+
   const availableSlots = selectedServico && profissional
     ? horariosDoDia(disponibilidades, data, selectedServico.duracao_minutos).filter((s) => !horariosOcupados.includes(s))
     : [];
