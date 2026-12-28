@@ -53,14 +53,21 @@ export default async function (req) {
 
     let paciente = correspondencias[0] || null;
     if (paciente) {
-      if (profissionalId) {
-        const ids = [...new Set([...(paciente.profissional_ids || []), profissionalId])];
-        paciente = await base44.asServiceRole.entities.Paciente.update(paciente.id, { profissional_ids: ids });
+      if (profissionalId && paciente.profissional_indicacao_id && paciente.profissional_indicacao_id !== profissionalId) {
+        return Response.json({ error: 'Este cadastro já possui outro profissional de indicação vinculado. A equipe deve validar a alteração.' }, { status: 409 });
       }
+      const ids = new Set(Array.isArray(paciente.profissional_ids) ? paciente.profissional_ids : []);
+      if (profissionalId) ids.add(profissionalId);
+      paciente = await base44.asServiceRole.entities.Paciente.update(paciente.id, {
+        ...dados,
+        profissional_ids: [...ids],
+        ...(profissionalId ? { profissional_indicacao_id: paciente.profissional_indicacao_id || profissionalId } : {}),
+      });
     } else {
       paciente = await base44.asServiceRole.entities.Paciente.create({
         ...dados,
-        ...(profissionalId ? { profissional_ids: [profissionalId] } : {}),
+        profissional_ids: profissionalId ? [profissionalId] : [],
+        ...(profissionalId ? { profissional_indicacao_id: profissionalId } : {}),
       });
     }
 
@@ -72,6 +79,9 @@ export default async function (req) {
         ...(profissionalId ? { profissional_id: profissionalId } : {}),
       },
     }).catch(() => null);
+    if (usuario && paciente.user_id !== usuario.id) {
+      paciente = await base44.asServiceRole.entities.Paciente.update(paciente.id, { user_id: usuario.id });
+    }
 
     return Response.json({
       id: paciente.id,
