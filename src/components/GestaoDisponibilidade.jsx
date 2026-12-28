@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { CalendarClock, Loader2, Plus, Trash2, RefreshCw } from "lucide-react";
+import { CalendarClock, Loader2, Plus, Trash2, RefreshCw, Pencil, X } from "lucide-react";
+import { useUserRole } from "@/hooks/useUserRole";
 
 const DIAS = [
   { value: "segunda", label: "Segunda" },
@@ -18,6 +19,8 @@ const normalizarLista = (resultado) => Array.isArray(resultado)
   : (resultado?.items || resultado?.entities || []);
 
 export default function GestaoDisponibilidade() {
+  const { isAdmin, isProfissional, profissionalId: meuId } = useUserRole();
+  const [editando, setEditando] = useState(null);
   const [profissionais, setProfissionais] = useState([]);
   const [slots, setSlots] = useState([]);
   const [profissionalId, setProfissionalId] = useState("");
@@ -33,8 +36,10 @@ export default function GestaoDisponibilidade() {
     setErro("");
     try {
       const [profs, disponibilidades] = await Promise.all([
-        base44.entities.Profissional.filter({ ativo: true }, { limit: 500 }),
-        base44.entities.Disponibilidade.list(),
+        isAdmin ? base44.entities.Profissional.filter({ ativo: true }, { limit: 500 }) :
+          (meuId ? base44.entities.Profissional.filter({ id: meuId }, { limit: 1 }) : Promise.resolve([])),
+        isAdmin ? base44.entities.Disponibilidade.list() :
+          (meuId ? base44.entities.Disponibilidade.filter({ profissional_id: meuId }) : Promise.resolve([])),
       ]);
       const listaProfs = normalizarLista(profs);
       const listaDisponibilidades = normalizarLista(disponibilidades);
@@ -50,7 +55,7 @@ export default function GestaoDisponibilidade() {
     }
   };
 
-  useEffect(() => { carregar(); }, []);
+  useEffect(() => { if (isAdmin || isProfissional) carregar(); }, [isAdmin, isProfissional, meuId]);
 
   useEffect(() => {
     const unsubscribe = base44.entities.Disponibilidade.subscribe(() => carregar());
@@ -70,20 +75,29 @@ export default function GestaoDisponibilidade() {
   const adicionar = async () => {
     const prof = profissionais.find((p) => p.id === profissionalId);
     if (!prof) return;
-    if (inicio >= fim) {
+    if (!isAdmin && (!isProfissional || prof.id !== meuId)) return;
+    if (!inicio || !fim || inicio >= fim) {
       setErro("O horário final precisa ser posterior ao horário inicial.");
+      return;
+    }
+    if (slotsDoProfissional.some(s => s.id !== editando && s.dia_semana === dia &&
+      inicio < String(s.horario_fim).slice(0,5) && String(s.horario_inicio).slice(0,5) < fim)) {
+      setErro("Este intervalo se sobrepõe a outro horário cadastrado.");
       return;
     }
     setSalvando(true);
     setErro("");
     try {
-      await base44.entities.Disponibilidade.create({
+      const dados = {
         profissional_id: prof.id,
         profissional_nome: prof.nome_completo,
         dia_semana: dia,
         horario_inicio: inicio,
         horario_fim: fim,
-      });
+      };
+      if (editando) await base44.entities.Disponibilidade.update(editando, dados);
+      else await base44.entities.Disponibilidade.create(dados);
+      setEditando(null);
       await carregar();
     } catch (e) {
       setErro(e?.response?.data?.error || e?.message || "Não foi possível salvar a disponibilidade.");
@@ -123,7 +137,7 @@ export default function GestaoDisponibilidade() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
-        <select value={profissionalId} onChange={(e) => setProfissionalId(e.target.value)} className={inputClass}>
+        <select value={profissionalId} disabled={!isAdmin || !!editando} onChange={(e) => setProfissionalId(e.target.value)} className={inputClass}>
           {profissionais.length === 0 && <option value="">Nenhum profissional ativo</option>}
           {profissionais.map((p) => <option key={p.id} value={p.id}>{p.nome_completo}</option>)}
         </select>
@@ -137,10 +151,11 @@ export default function GestaoDisponibilidade() {
         <input type="time" value={fim} onChange={(e) => setFim(e.target.value)} className={inputClass} />
         <button type="button" onClick={adicionar} disabled={salvando || carregando || !profissionalId} className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 text-sm font-semibold bg-teal-600 text-white px-4 py-2.5 rounded-xl hover:bg-teal-700 transition-colors disabled:opacity-50">
           {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-          Adicionar
+          {editando ? "Salvar alteração" : "Adicionar"}
         </button>
       </div>
 
+      {editando && <button type="button" className="mt-2 text-sm text-slate-600" onClick={() => { setEditando(null); setErro(""); }}><X className="inline w-4 h-4"/> Cancelar edição</button>}
       {erro && <p role="alert" className="mt-3 text-xs text-rose-600">{erro}</p>}
 
       <div className="mt-4 space-y-2">
@@ -157,7 +172,12 @@ export default function GestaoDisponibilidade() {
                 </p>
                 <p className="text-xs text-slate-500">{labelDia(s.dia_semana)} · {String(s.horario_inicio || "").slice(0, 5)} às {String(s.horario_fim || "").slice(0, 5)}</p>
               </div>
-              <button type="button" onClick={() => remover(s.id)} aria-label="Remover horário" className="w-8 h-8 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center flex-shrink-0">
+              <button type="button" aria-label="Editar horário" onClick={() => {
+                setEditando(s.id); setDia(s.dia_semana);
+                setInicio(String(s.horario_inicio || "").slice(0,5));
+                setFim(String(s.horario_fim || "").slice(0,5)); setErro("");
+              }} className="w-8 h-8 rounded-lg text-teal-600 hover:bg-teal-50 flex items-center justify-center"><Pencil className="w-4 h-4"/></button>
+              <button type="button" onClick={() => { if (window.confirm("Remover este horário de atendimento?")) { setEditando(null); remover(s.id); } }} aria-label="Remover horário" className="w-8 h-8 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center flex-shrink-0">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
