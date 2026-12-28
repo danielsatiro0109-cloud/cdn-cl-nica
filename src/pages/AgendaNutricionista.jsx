@@ -13,7 +13,7 @@ const todayStr = () => new Date().toISOString().split("T")[0];
 const formatCurrency = (v) => `R$ ${Number(v || 0).toFixed(2)}`;
 
 export default function AgendaNutricionista() {
-  const { canSeePayments, isAdmin } = useUserRole();
+  const { canSeePayments, isAdmin, role } = useUserRole();
   const [data, setData] = useState(todayStr());
   const [contagens, setContagens] = useState({});
   const [mesVisivel, setMesVisivel] = useState(() => {
@@ -242,7 +242,7 @@ export default function AgendaNutricionista() {
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-emerald-400" /></div>
       ) : consultas.length === 0 ? (
-        <AgendaVazia />
+        <AgendaVazia showNewConsultation={role !== "profissional"} />
       ) : (
         <div className="space-y-3">
           {consultas.map((c) => (
