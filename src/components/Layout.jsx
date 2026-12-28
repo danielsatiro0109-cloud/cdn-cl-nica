@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useUserRole } from "@/hooks/useUserRole";
 import {
   HeartPulse, Home, CalendarDays, Users, Stethoscope, Wallet,
-  Receipt, Settings, UserCog, AlertCircle, Menu, X, LogOut, LogIn, Activity, MessageCircle,
+  Receipt, Settings, UserCog, AlertCircle, Menu, X, LogOut, LogIn, Activity, MessageCircle, ChevronUp,
 } from "lucide-react";
 
 const allMenuItems = [
@@ -42,6 +42,8 @@ export default function Layout() {
   const { logout } = useAuth();
   const { user, role } = useUserRole();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [professionalMenuOpen, setProfessionalMenuOpen] = useState(false);
+  const isProfissional = role === "profissional";
 
   const menuItems = allMenuItems.filter((item) => item.roles.includes(role));
   const isActive = (path) => location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
@@ -121,11 +123,13 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex bg-gradient-to-br from-emerald-50/30 via-white to-teal-50/20">
-      <aside className="hidden md:flex w-64 flex-shrink-0 bg-white border-r border-slate-100 sticky top-0 h-screen">
-        <SidebarContent />
-      </aside>
+      {!isProfissional && (
+        <aside className="hidden md:flex w-64 flex-shrink-0 bg-white border-r border-slate-100 sticky top-0 h-screen">
+          <SidebarContent />
+        </aside>
+      )}
 
-      {drawerOpen && (
+      {!isProfissional && drawerOpen && (
         <>
           <div className="md:hidden fixed inset-0 z-50 bg-black/30" onClick={() => setDrawerOpen(false)} />
           <aside className="md:hidden fixed top-0 left-0 bottom-0 z-50 w-72 bg-white shadow-xl">
@@ -136,9 +140,11 @@ export default function Layout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 backdrop-blur-md border-b border-slate-100">
-          <button onClick={() => setDrawerOpen(true)} className="p-2 -ml-2 text-slate-600">
-            <Menu className="w-5 h-5" />
-          </button>
+          {!isProfissional ? (
+            <button onClick={() => setDrawerOpen(true)} className="p-2 -ml-2 text-slate-600">
+              <Menu className="w-5 h-5" />
+            </button>
+          ) : <div className="w-9" />}
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
               <HeartPulse className="w-4 h-4 text-white" />
@@ -148,7 +154,7 @@ export default function Layout() {
           <div className="w-9" />
         </header>
 
-        <main className="flex-1 pb-20 md:pb-0">
+        <main className={`flex-1 ${isProfissional ? "pb-28" : "pb-20 md:pb-0"}`}>
           <Outlet />
         </main>
       </div>
