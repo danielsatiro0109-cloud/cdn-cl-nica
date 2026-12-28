@@ -230,10 +230,12 @@ export default function Home() {
             />
           )}
           <Link
-            to="/seja-paciente"
+            to={isProfissional && profissionalAtual?.codigo_indicacao
+              ? `/indicacao/${encodeURIComponent(profissionalAtual.codigo_indicacao)}`
+              : "/seja-paciente"}
             className="flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium text-sm py-3 rounded-xl hover:bg-emerald-600 transition-all"
           >
-            <Users className="w-4 h-4" /> Ir para o cadastro do paciente
+            <Users className="w-4 h-4" /> {isProfissional ? "Abrir convite individual" : "Ir para o cadastro do paciente"}
           </Link>
         </DialogContent>
       </Dialog>
