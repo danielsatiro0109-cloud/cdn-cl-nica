@@ -8,12 +8,24 @@ export default async function (req: Request) {
     const email = String(body.email || '').trim().toLowerCase();
     if (!email) return Response.json({ role: null });
 
-    const pacientes = await base44.asServiceRole.entities.Paciente.list();
-    const paciente = pacientes.find((p: any) => String(p.email || '').trim().toLowerCase() === email);
-    if (paciente) return Response.json({ role: 'paciente' });
+    const resultadoPacientes = await base44.asServiceRole.entities.Paciente.filter({ email }, { limit: 2 });
+    const pacientes = Array.isArray(resultadoPacientes) ? resultadoPacientes : (resultadoPacientes?.items || []);
+    if (pacientes.length > 1) {
+      return Response.json({ role: 'paciente', paciente_id: '', profissional_id: '' });
+    }
+    const paciente = pacientes[0] || null;
+    if (paciente) {
+      const profissionalIds = Array.isArray(paciente.profissional_ids) ? paciente.profissional_ids : [];
+      return Response.json({
+        role: 'paciente',
+        paciente_id: paciente.id,
+        profissional_id: profissionalIds.length === 1 ? profissionalIds[0] : '',
+      });
+    }
 
-    const profissionais = await base44.asServiceRole.entities.Profissional.list();
-    const profissional = profissionais.find((p: any) => String(p.email || '').trim().toLowerCase() === email);
+    const resultadoProfissionais = await base44.asServiceRole.entities.Profissional.filter({ email }, { limit: 2 });
+    const profissionais = Array.isArray(resultadoProfissionais) ? resultadoProfissionais : (resultadoProfissionais?.items || []);
+    const profissional = profissionais.length === 1 ? profissionais[0] : null;
     if (profissional) return Response.json({ role: 'profissional', profissional_id: profissional.id });
 
     return Response.json({ role: null });
