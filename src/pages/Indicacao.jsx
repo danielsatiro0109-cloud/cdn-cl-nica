@@ -24,7 +24,7 @@ export default function Indicacao() {
   }, [codigo]);
 
   const destino = `/portal?indicacao=${encodeURIComponent(codigo)}`;
-  const linkCadastro = `/register?returnTo=${encodeURIComponent(destino)}`;
+  const linkCadastro = `/seja-paciente?indicacao=${encodeURIComponent(codigo)}`;
   const linkLogin = `/login?returnTo=${encodeURIComponent(destino)}`;
 
   if (loading) {
@@ -92,7 +92,7 @@ export default function Indicacao() {
                   to={linkCadastro}
                   className="flex items-center justify-center gap-2 w-full bg-emerald-500 text-white font-medium py-3 rounded-xl shadow-md hover:bg-emerald-600 transition-all"
                 >
-                  <UserPlus className="w-4 h-4" /> Criar minha conta
+                  <UserPlus className="w-4 h-4" /> Fazer cadastro de paciente
                 </Link>
                 <Link
                   to={linkLogin}
