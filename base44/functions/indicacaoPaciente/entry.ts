@@ -96,17 +96,27 @@ export default async function (req) {
       const pacientes = lista(encontrados);
       if (pacientes.length > 1) return Response.json({ error: 'Cadastro duplicado. Contate a clínica.' }, { status: 409 });
       let paciente = pacientes[0];
+      const ehIndicacao = !!codigo && acao !== 'escolher';
+      if (paciente?.profissional_indicacao_id && ehIndicacao && paciente.profissional_indicacao_id !== profissional.id) {
+        return Response.json({ error: 'Este cadastro já está vinculado por indicação a outro profissional. Solicite à clínica a conferência do vínculo.' }, { status: 409 });
+      }
       if (paciente) {
-        const ids = new Set([...(paciente.profissional_ids || []), profissional.id]);
-        await base44.asServiceRole.entities.Paciente.update(paciente.id, { profissional_ids: [...ids] });
+        const ids = new Set([...(Array.isArray(paciente.profissional_ids) ? paciente.profissional_ids : []), profissional.id]);
+        paciente = await base44.asServiceRole.entities.Paciente.update(paciente.id, {
+          profissional_ids: [...ids],
+          user_id: user.id,
+          ...(ehIndicacao ? { profissional_indicacao_id: paciente.profissional_indicacao_id || profissional.id } : {}),
+        });
       } else {
         paciente = await base44.asServiceRole.entities.Paciente.create({
           nome_completo: user.full_name || email, email,
-          telefone: user.data?.telefone || 'não informado', profissional_ids: [profissional.id],
+          telefone: user.data?.telefone || 'não informado', user_id: user.id,
+          profissional_ids: [profissional.id],
+          ...(ehIndicacao ? { profissional_indicacao_id: profissional.id } : {}),
         });
       }
       await base44.asServiceRole.entities.User.update(user.id, {
-        data: { ...(user.data || {}), paciente_id: paciente.id, profissional_id: acao === 'escolher' ? profissional.id : (user.data?.profissional_id || profissional.id) },
+        data: { ...(user.data || {}), paciente_id: paciente.id, ...(ehIndicacao ? { profissional_id: profissional.id } : acao === 'escolher' ? { profissional_id: profissional.id } : {}) },
         role: 'paciente',
       });
     }
@@ -140,6 +150,10 @@ export default async function (req) {
       pacienteVinculado = pacientes.find((item) => String(item.email || '').trim().toLowerCase() === emailPaciente) || null;
     }
 
+    const profissionalIndicadoId = pacienteVinculado?.profissional_indicacao_id || null;
+    const profissionalIndicado = profissionalIndicadoId
+      ? await base44.asServiceRole.entities.Profissional.get(profissionalIndicadoId).catch(() => null)
+      : null;
     const idsProfissionais = new Set([
       ...(Array.isArray(pacienteVinculado?.profissional_ids) ? pacienteVinculado.profissional_ids : []),
       user.data?.profissional_id,
@@ -191,6 +205,7 @@ export default async function (req) {
     }
     return Response.json({
       profissional: profissional ? publicFields(profissional) : null,
+      profissional_indicado: profissionalIndicado ? publicFields(profissionalIndicado) : null,
       consultas: consultasUnicas.map(c => ({...c, anamnese_disponivel: c.status === 'PAGA' && idsNutri.has(c.profissional_id)})), 
       paciente: pacienteVinculado ? {
         nome_completo: pacienteVinculado.nome_completo || '',
@@ -207,6 +222,7 @@ export default async function (req) {
         observacoes: pacienteVinculado.observacoes || '',
         historico: pacienteVinculado.historico || '',
         consentimento_lgpd_em: pacienteVinculado.consentimento_lgpd_em || null,
+        profissional_indicacao_id: pacienteVinculado.profissional_indicacao_id || null,
       } : null,
     });
   } catch (error) {
