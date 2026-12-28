@@ -328,7 +328,7 @@ export default function Agendamento() {
         consultando = false;
       }
 
-      // Continua por até 20 minutos em primeiro plano; em segundo plano reduz a frequência.
+      // Continua por até 30 minutos em primeiro plano; em segundo plano reduz a frequência.
       if (ativo && !finalizado && tentativas < 360) {
         agendarConsulta(document.visibilityState === "visible" ? 5000 : 15000);
       }
