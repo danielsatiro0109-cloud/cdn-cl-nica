@@ -19,7 +19,7 @@ export default async function (req: Request) {
       return Response.json({
         role: 'paciente',
         paciente_id: paciente.id,
-        profissional_id: profissionalIds.length === 1 ? profissionalIds[0] : '',
+        profissional_id: paciente.profissional_indicacao_id || (profissionalIds.length === 1 ? profissionalIds[0] : ''),
       });
     }
 
