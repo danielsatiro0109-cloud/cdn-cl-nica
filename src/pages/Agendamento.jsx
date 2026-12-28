@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, ArrowRight, Calendar, Loader2, Video, MapPin, CreditCard, Stethoscope, ShieldCheck, Copy, Check, MessageCircle } from "lucide-react";
 import ServicoCard from "@/components/ServicoCard";
@@ -22,6 +22,7 @@ const objetivoOptions = [
 const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim());
 
 export default function Agendamento() {
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [user, setUser] = useState(null);
   const [servicos, setServicos] = useState([]);
@@ -255,6 +256,36 @@ export default function Agendamento() {
       setCheckoutLoading(false);
     }
   };
+
+  // Mantém a tela da clínica aberta enquanto o paciente paga em outra aba.
+  // O Pix nem sempre redireciona automaticamente do Checkout Pro para a back_url.
+  useEffect(() => {
+    if (step !== 5 || !initPoint || !agendamento?.id) return undefined;
+    let ativo = true;
+    let timer;
+    let tentativas = 0;
+    const consultar = async () => {
+      if (!ativo || tentativas >= 45) return;
+      tentativas += 1;
+      try {
+        const resposta = await base44.functions.invoke("verificarPagamentoRetorno", { consulta_id: agendamento.id });
+        const dados = resposta?.data || resposta || {};
+        if (dados.status === "aprovado") {
+          navigate(`/pagamento/sucesso?external_reference=${encodeURIComponent(agendamento.id)}`, { replace: true });
+          return;
+        }
+        if (dados.status === "falha") {
+          navigate(`/pagamento/falha?external_reference=${encodeURIComponent(agendamento.id)}`, { replace: true });
+          return;
+        }
+      } catch (error) {
+        console.warn("Ainda não foi possível consultar a confirmação do pagamento.", error);
+      }
+      if (ativo && tentativas < 45) timer = setTimeout(consultar, 8000);
+    };
+    timer = setTimeout(consultar, 8000);
+    return () => { ativo = false; clearTimeout(timer); };
+  }, [step, initPoint, agendamento?.id, navigate]);
 
   const textoCobranca = () => textoPagamento(agendamento || {}, initPoint);
 
@@ -613,6 +644,8 @@ export default function Agendamento() {
                 </button>
                 <a
                   href={initPoint}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-1.5 text-xs bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-600 transition-all"
                 >
                   <CreditCard className="w-3 h-3" /> Ir para o pagamento
