@@ -18,6 +18,10 @@
       "type": "string",
       "title": "ID do profissional vinculado"
     },
+    "paciente_id": {
+      "type": "string",
+      "title": "ID do cadastro de paciente vinculado"
+    },
     "ativo": {
       "type": "boolean",
       "default": true,
