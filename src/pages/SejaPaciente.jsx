@@ -54,7 +54,7 @@ export default function SejaPaciente() {
             <p className="text-sm text-slate-500 mt-3">
               Crie seu acesso com este mesmo e-mail para entrar em Usuários do app e acompanhar suas consultas.
             </p>
-            <Link to={codigo ? `/register?returnTo=${encodeURIComponent(`/portal?indicacao=${codigo}`)}` : "/register"} className="inline-block mt-4 text-sm font-medium text-emerald-600 hover:underline">
+            <Link to={codigo ? `/register?returnTo=${encodeURIComponent(`/portal?indicacao=${codigo}`)}` : `/register?returnTo=${encodeURIComponent("/portal")}`} className="inline-block mt-4 text-sm font-medium text-emerald-600 hover:underline">
               Criar acesso
             </Link>
             <div>
