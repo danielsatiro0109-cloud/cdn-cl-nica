@@ -50,7 +50,14 @@ export default function CentralMensagens() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    const handleRealtime = (event) => {
+      if (["Consulta", "Pagamento", "ComprovanteConsulta", "MensagemWhatsApp", "*"].includes(event.detail?.entityName)) load();
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => window.removeEventListener("base44:realtime", handleRealtime);
+  }, [load]);
 
   const garantirMeet = async (consulta) => {
     if (consulta.meet_link) return consulta;
