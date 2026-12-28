@@ -64,9 +64,9 @@ export default async function (req) {
       ],
       external_reference: consulta.id,
       back_urls: {
-        success: `${origin}/pagamento/sucesso`,
-        failure: `${origin}/pagamento/falha`,
-        pending: `${origin}/pagamento/pendente`,
+        success: `${origin}/pagamento/sucesso?external_reference=${encodeURIComponent(consulta.id)}`,
+        failure: `${origin}/pagamento/falha?external_reference=${encodeURIComponent(consulta.id)}`,
+        pending: `${origin}/pagamento/pendente?external_reference=${encodeURIComponent(consulta.id)}`,
       },
       auto_return: 'approved',
       notification_url: `${origin}/functions/mercadopagoWebhook`,
