@@ -1,0 +1,73 @@
+{
+  "name": "AnamneseNutricional",
+  "type": "object",
+  "properties": {
+    "consulta_id": {
+      "type": "string"
+    },
+    "paciente_id": {
+      "type": "string"
+    },
+    "profissional_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pendente",
+        "em_preenchimento",
+        "aguardando_avaliacao",
+        "concluida"
+      ]
+    },
+    "respostas": {
+      "type": "object"
+    },
+    "observacoes": {
+      "type": "string"
+    },
+    "enviado_em": {
+      "type": "string"
+    },
+    "concluido_em": {
+      "type": "string"
+    },
+    "assinatura": {
+      "type": "string"
+    },
+    "consentimento_em": {
+      "type": "string"
+    },
+    "versao_termo": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "consulta_id",
+    "paciente_id",
+    "profissional_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
