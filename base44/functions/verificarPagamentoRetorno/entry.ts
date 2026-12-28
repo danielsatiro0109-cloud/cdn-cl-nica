@@ -3,6 +3,7 @@ import { secrets } from 'base44:runtime';
 import { appOrigin, mpRequest, firstItem } from '../../shared/mercadopago.ts';
 import { usuarioPodeAcessarConsulta } from '../../shared/consultaAccess.ts';
 import { enviarComprovanteEmail } from '../../shared/emailPagamento.ts';
+import { notificarAnamnese } from '../../shared/notificarAnamnese.ts';
 import { gerarLinkMeetComRegistro } from '../../shared/meet.ts';
 
 export default async function (req) {
@@ -84,6 +85,7 @@ export default async function (req) {
         });
       }
 
+      await notificarAnamnese(base44, consulta).catch(() => null);
       await enviarComprovanteEmail(base44, consulta, pagamentoMP).catch(() => null);
 
       const registroEmail = firstItem(await base44.asServiceRole.entities.Pagamento.filter({payment_id: String(pagamentoMP.id)}, {limit:1}));
