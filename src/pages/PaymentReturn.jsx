@@ -31,6 +31,7 @@ export default function PaymentReturn({ status }) {
   const [consulta, setConsulta] = useState(null);
   const [paymentStatus, setPaymentStatus] = useState(status === "falha" ? "falha" : "pendente");
   const [loading, setLoading] = useState(true);
+  const [emailEnviado, setEmailEnviado] = useState(false);
   const [tentativas, setTentativas] = useState(0);
   const consultaId = new URLSearchParams(window.location.search).get("external_reference");
 
@@ -47,6 +48,7 @@ export default function PaymentReturn({ status }) {
         const resposta = await base44.functions.invoke("verificarPagamentoRetorno", { consulta_id: consultaId });
         const dados = resposta?.data || {};
         resultadoFinal = dados;
+        setEmailEnviado(Boolean(dados.email_enviado));
         if (dados.consulta) setConsulta(dados.consulta);
         setPaymentStatus(dados.status || "pendente");
         setTentativas(tentativa + 1);
@@ -83,6 +85,8 @@ export default function PaymentReturn({ status }) {
       </div>
       <h1 className="font-display text-xl font-bold text-slate-800">{loading ? "Verificando pagamento..." : result.title}</h1>
       <p className="text-sm text-slate-500 mt-2 leading-relaxed">{result.msg}</p>
+
+      {paymentStatus === "aprovado" && <p className="mt-3 text-sm text-emerald-700">{emailEnviado ? "O comprovante foi enviado para o e-mail cadastrado. Verifique também o spam." : "O envio do comprovante por e-mail ainda não foi confirmado. Consulte novamente ou entre em contato com a clínica."}</p>}
 
       {consulta && (
         <div className="mt-5 rounded-2xl border border-slate-100 bg-white p-4 text-left text-sm text-slate-600 space-y-1.5">
