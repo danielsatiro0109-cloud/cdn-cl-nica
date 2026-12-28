@@ -87,9 +87,9 @@ export default async function (req) {
         await base44.asServiceRole.entities.Consulta.update(consulta.id, { status: 'PAGA' });
       }
       let linkMeet = consulta.meet_link || null;
-      if (!linkMeet) {
-        const resultadoMeet = await gerarLinkMeetComRegistro(base44, consulta);
-        linkMeet = resultadoMeet.link;
+      if (!linkMeet && consulta.modalidade === 'online') {
+        const resultadoMeet = await gerarLinkMeetComRegistro(base44, consulta).catch(() => null);
+        linkMeet = resultadoMeet?.link || null;
       }
       const comprovante = firstItem(
         await base44.asServiceRole.entities.ComprovanteConsulta.filter({ consulta_id: consulta.id }, { limit: 1 })
