@@ -91,7 +91,16 @@ export default function AgendaNutricionista() {
       load(true);
       carregarContagens(mesVisivel.ano, mesVisivel.mes);
     });
-    return unsubscribe;
+    const handleRealtime = (event) => {
+      if (["Pagamento", "ComprovanteConsulta", "MensagemWhatsApp", "*"].includes(event.detail?.entityName)) {
+        load(true);
+      }
+    };
+    window.addEventListener("base44:realtime", handleRealtime);
+    return () => {
+      unsubscribe?.();
+      window.removeEventListener("base44:realtime", handleRealtime);
+    };
   }, [data, mesVisivel, carregarContagens]);
 
   const updateLocal = (id, changes) => {
